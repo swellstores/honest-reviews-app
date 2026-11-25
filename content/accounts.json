@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/content.bundled.json",
+  "collection": "accounts",
+  "fields": [
+    {
+      "id": "customer_reviews",
+      "label": "Reviews",
+      "type": "component",
+      "component": "CustomerReviews"
+    }
+  ],
+  "views": [
+    {
+      "id": "edit",
+      "tabs": [
+        {
+          "id": "reviews",
+          "label": "Reviews",
+          "fields": [{ "id": "customer_reviews" }]
+        }
+      ]
+    }
+  ]
+}

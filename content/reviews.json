@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/content.bundled.json",
+  "collection": "reviews",
+  "views": [
+    {
+      "id": "list",
+      "nav": { "parent": "products", "label": "Reviews", "link": "frontend://reviews" }
+    }
+  ]
+}

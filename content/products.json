@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/content.bundled.json",
+  "collection": "products",
+  "fields": [
+    {
+      "id": "rating",
+      "label": "Rating",
+      "type": "number",
+      "digits": 1,
+      "readonly": true,
+      "description": "Average stars of the product's published reviews"
+    },
+    {
+      "id": "review_count",
+      "label": "Reviews",
+      "type": "integer",
+      "readonly": true,
+      "description": "Number of published reviews"
+    },
+    {
+      "id": "reviews_panel",
+      "label": "Reviews",
+      "type": "component",
+      "component": "ProductReviews"
+    },
+    {
+      "id": "open_reviews",
+      "label": "Open in Honest Reviews",
+      "type": "action",
+      "link": "frontend://reviews?product={id}&status="
+    }
+  ],
+  "views": [
+    {
+      "id": "list",
+      "fields": [{ "id": "rating" }, { "id": "review_count" }],
+      "tabs": [
+        {
+          "id": "reviewed",
+          "label": "Reviewed",
+          "query": { "review_count": { "$gt": 0 } },
+          "fields": [{ "id": "rating" }, { "id": "review_count" }]
+        }
+      ]
+    },
+    {
+      "id": "edit",
+      "tabs": [
+        {
+          "id": "reviews",
+          "label": "Reviews",
+          "fields": [{ "id": "reviews_panel" }, { "id": "open_reviews" }]
+        }
+      ]
+    }
+  ]
+}
