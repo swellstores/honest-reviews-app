@@ -19,7 +19,7 @@
       "reply"
     ],
     "query": {
-      "where": { "status": "approved" },
+      "where": { "status": "approved", "deleted": { "$ne": true } },
       "sort": "date_published desc"
     }
   },

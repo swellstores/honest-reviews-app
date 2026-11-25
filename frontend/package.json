@@ -1,0 +1,38 @@
+{
+  "name": "honest-reviews-frontend",
+  "version": "0.1.8",
+  "private": true,
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vinext": "1.4.5",
+    "react-server-dom-webpack": "19.3.1",
+    "@vinext/cloudflare": "1.3.4",
+    "@swell/apps-sdk": "2.1.5",
+    "@swell/swell-ui": "0.1.3"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "@vitejs/plugin-react": "6.1.1",
+    "@vitejs/plugin-rsc": "0.5.39",
+    "@cloudflare/vite-plugin": "1.68.0",
+    "wrangler": "4.160.0"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "wrangler dev --config dist/server/wrangler.json",
+    "preview": "npm run build && npm run start --",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv ./worker-configuration.d.ts",
+    "typecheck": "vinext typegen && tsc --noEmit --incremental false",
+    "check": "npm run typecheck && npm run build"
+  },
+  "engines": {
+    "node": ">=22.22.2"
+  }
+}

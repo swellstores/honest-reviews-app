@@ -1,13 +1,78 @@
 {
 	"id": "honest_reviews",
-	"version": "1.0.6",
+	"version": "2.0.0",
 	"name": "Honest Reviews",
-	"description": "Honest reviews from honest people",
+	"description": "Collect, moderate and show product reviews, with stars on your products and in search results",
 	"type": "admin",
-	"permissions": [
-		"write_products",
-		"read_orders",
-		"write_accounts",
-		"public"
-	]
+	"permissions": [],
+	"frontend": {
+		"hosting": "managed"
+	},
+	"storefront": {
+		"embeds": {
+			"version": 1,
+			"blocks": [
+				{
+					"id": "product_reviews",
+					"label": "Product reviews",
+					"description": "The product's rating, its reviews with photos and store replies, and a form to write one. Styled by your theme.",
+					"icon": "star",
+					"pages": ["product"],
+					"props": [
+						{ "id": "heading", "type": "text", "label": "Heading", "description": "Leave empty for the heading in the app's Storefront text settings." },
+						{ "id": "page_size", "type": "number", "label": "Reviews per page", "min": 3, "max": 30, "default": 5 },
+						{ "id": "show_form", "type": "boolean", "label": "Let shoppers write reviews here", "default": true }
+					]
+				},
+				{
+					"id": "featured_reviews",
+					"label": "Featured reviews",
+					"description": "Reviews you featured, or else the newest highly rated ones, with your store's rating across all products.",
+					"icon": "star",
+					"pages": ["home", "content", "category", "category_list"],
+					"props": [
+						{ "id": "heading", "type": "text", "label": "Heading", "description": "Leave empty for the heading in the app's Storefront text settings." },
+						{ "id": "count", "type": "number", "label": "Reviews shown", "min": 1, "max": 12, "default": 6 },
+						{
+							"id": "min_stars",
+							"type": "select",
+							"label": "When there aren't enough featured reviews, add reviews with at least",
+							"default": "4",
+							"options": [
+								{ "value": "4", "label": "4 stars" },
+								{ "value": "5", "label": "5 stars" }
+							]
+						}
+					]
+				}
+			],
+			"script": "frontend://embed.js?v=1",
+			"integrity": "auto"
+		},
+		"data": [
+			{
+				"id": "reviews",
+				"label": "Product reviews",
+				"description": "The product's 10 newest published reviews",
+				"scope": "product",
+				"from": {
+					"collection": "reviews",
+					"where": { "product_id": "$product.id", "status": "approved", "deleted": false },
+					"fields": ["rating", "title", "body", "name", "date_published", "verified_buyer"],
+					"sort": "date_published desc",
+					"limit": 10
+				},
+				"cache": 300,
+				"sample": [
+					{ "rating": 5, "title": "Lovely and warm", "body": "Fits well and the wool is soft.", "name": "Jane D.", "date_published": "2026-11-01T12:00:00.000Z", "verified_buyer": true },
+					{ "rating": 4, "title": "Good value", "body": "Runs a little long in the sleeves.", "name": "Sam K.", "date_published": "2026-10-20T12:00:00.000Z", "verified_buyer": false }
+				]
+			}
+		],
+		"product_rating": {
+			"average": "rating",
+			"count": "review_count",
+			"reviews": "reviews"
+		}
+	}
 }

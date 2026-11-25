@@ -7,11 +7,16 @@
   "devDependencies": {
     "@swell/app-types": "^1.4.1",
     "@swell/apps-sdk": "2.1.5",
-    "typescript": "^5.9.3",
-    "preact": "^10.28.0"
+    "preact": "^10.28.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
   },
   "workspaces": [
     "frontend"
   ],
-  "private": true
+  "private": true,
+  "scripts": {
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p components/tsconfig.json && npm run typecheck --workspace frontend"
+  }
 }

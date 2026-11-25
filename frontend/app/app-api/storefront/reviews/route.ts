@@ -1,0 +1,176 @@
+import { loadSettings, policyLines, readSettings, readText } from "@/lib/settings";
+import {
+  cleanText,
+  displayName,
+  findProduct,
+  findRequest,
+  hasOrdered,
+  isEmail,
+  listPublished,
+  publicReview,
+  requireInt,
+  SORTS,
+  type Review,
+  type Sort,
+} from "@/lib/reviews";
+import { appPath, backendOf, fail, handle, ipHash, json, readJson, storefrontContext } from "@/lib/swell";
+
+// The Product reviews block's data: the product's rating, a page of its published reviews, and what the block needs
+// to draw itself. The same for every shopper, so browsers may keep it a minute.
+export function GET(request: Request) {
+  return handle(async () => {
+    const context = await storefrontContext(request);
+    const backend = backendOf(context);
+    const url = new URL(request.url);
+    const productRef = url.searchParams.get("product") || "";
+    const [raw, product] = await Promise.all([loadSettings(backend), findProduct(backend, context, productRef)]);
+    if (!product) return json({ error: "Product not found" }, 404);
+    const settings = readSettings(raw);
+    const sort = (url.searchParams.get("sort") || "newest") as Sort;
+    const stars = Number(url.searchParams.get("stars")) || undefined;
+    const page = Math.min(500, Math.max(1, Number(url.searchParams.get("page")) || 1));
+    const limit = Math.min(30, Math.max(1, Number(url.searchParams.get("limit")) || 10));
+    const list = await listPublished(backend, context, product.id, {
+      sort: sort in SORTS ? sort : "newest",
+      stars: stars && stars >= 1 && stars <= 5 ? stars : undefined,
+      page,
+      limit,
+    });
+    return json(
+      {
+        product: { id: product.id, rating: product.rating, count: product.count, counts: product.counts },
+        ...list,
+        settings: { photos: settings.photos, helpful: settings.helpfulVotes, who: settings.whoCanReview },
+        text: readText(raw, url.searchParams.get("locale") || undefined),
+        policy: policyLines(settings),
+      },
+      200,
+      "public, max-age=60",
+    );
+  });
+}
+
+interface Submission {
+  product?: string;
+  rating?: unknown;
+  title?: unknown;
+  body?: unknown;
+  name?: unknown;
+  email?: unknown;
+  photos?: unknown;
+  token?: unknown;
+  website?: unknown; // a field shoppers never see: only bots fill it
+}
+
+const HOUR = 3_600_000;
+
+export function POST(request: Request) {
+  return handle(async () => {
+    const context = await storefrontContext(request);
+    const input = await readJson<Submission>(request);
+    // A bot filled the hidden field: answer as if it worked, save nothing
+    if (typeof input.website === "string" && input.website.trim()) return json({ status: "submitted" });
+
+    const backend = backendOf(context);
+    const [raw, product] = await Promise.all([loadSettings(backend), findProduct(backend, context, String(input.product || ""))]);
+    if (!product) fail("This product can't be reviewed.", 404);
+    const settings = readSettings(raw);
+    const hash = await ipHash(context);
+
+    const rating = requireInt(input.rating, 1, 5, "Choose from 1 to 5 stars.");
+    const body = cleanText(input.body, 5000);
+    if (body.length < 10) fail("Tell other shoppers a little more: at least 10 characters.");
+    const title = cleanText(input.title, 150).replace(/\n/g, " ");
+
+    // Who's writing: a review request link, a signed-in customer, or a guest
+    const link = input.token ? await findRequest(backend, context, input.token) : null;
+    if (input.token && (!link || !link.items.some((i) => i.product_id === product.id))) {
+      fail("This review link has expired or is for another product.", 400);
+    }
+    const accountId = context.accountId || link?.account_id || null;
+    const account = accountId
+      ? await backend.get<Record<string, any> | null>(`/accounts/${accountId}`, { fields: "email,first_name,last_name" })
+      : null;
+
+    let orderId: string | null = link?.order_id ?? null;
+    if (!orderId && context.accountId) orderId = await hasOrdered(backend, context.accountId, product.id);
+    const verified = Boolean(orderId);
+
+    if (settings.whoCanReview === "signed_in" && !context.accountId && !link) fail("Sign in to write a review.", 401);
+    if (settings.whoCanReview === "verified" && !verified) fail("Only customers who bought this product can review it.", 403);
+
+    let email = String(account?.email || link?.email || "").trim().toLowerCase();
+    if (!email) {
+      email = cleanText(input.email, 254).toLowerCase();
+      if (!isEmail(email)) fail("Enter your email address. It isn't shown with your review.");
+    }
+    const name =
+      cleanText(input.name, 60).replace(/\n/g, " ") ||
+      displayName(account?.first_name, account?.last_name) ||
+      displayName(link?.first_name) ||
+      "A shopper";
+
+    const reviews = appPath(context, "reviews");
+    const mine = accountId ? { account_id: accountId } : { email };
+    const already = await backend.get<{ id: string } | null>(`${reviews}/:last`, {
+      product_id: product.id,
+      deleted: { $ne: true },
+      ...mine,
+      fields: "id",
+    });
+    if (already) fail("You've already reviewed this product.", 409);
+
+    if (hash) {
+      const recent = await backend.get<{ count: number }>(reviews, {
+        where: { ip_hash: hash, date_created: { $gt: new Date(Date.now() - HOUR).toISOString() } },
+        limit: 1,
+        fields: "id",
+      });
+      if ((recent?.count ?? 0) >= 5) fail("You've written several reviews in the last hour. Please try again later.", 429);
+    }
+
+    const photos = settings.photos ? await ownPhotos(backend, input.photos, hash) : [];
+    const publish = verified && settings.publishing === "verified_now";
+    const now = new Date().toISOString();
+    const created = await backend.post<Review>(reviews, {
+      product_id: product.id,
+      account_id: accountId,
+      order_id: orderId,
+      rating,
+      title,
+      body,
+      name,
+      email,
+      photos,
+      status: publish ? "approved" : "submitted",
+      ...(publish ? { date_published: now } : {}),
+      verified_buyer: verified,
+      source: link ? "request" : "form",
+      storefront_id: context.storefrontId,
+      ip_hash: hash,
+      history: [{ action: publish ? "published" : "submitted", date: now }],
+    });
+    if (!created?.id) fail("Your review couldn't be saved. Please try again.", 500);
+
+    if (link) {
+      const items = link.items.map((i) => (i.product_id === product.id ? { ...i, reviewed: true } : i));
+      await backend.put(`${appPath(context, "review-requests")}/${link.id}`, { items: { $set: items } }).catch(() => null);
+    }
+    return json({ status: created.status, review: publish ? publicReview(created) : null });
+  });
+}
+
+// Photos this shopper uploaded through /photos just now (their file names carry the shopper's address hash), at most 4
+async function ownPhotos(backend: ReturnType<typeof backendOf>, ids: unknown, hash: string | null) {
+  if (!Array.isArray(ids) || !hash) return [];
+  const prefix = `hr-${hash.slice(0, 12)}-`;
+  const photos = [];
+  for (const id of ids.slice(0, 4)) {
+    if (typeof id !== "string" || !/^[a-f0-9]{24}$/.test(id)) continue;
+    const file = await backend.get<Record<string, any> | null>(`/:files/${id}`, { fields: "id,url,filename,content_type,width,height" }).catch(() => null);
+    if (file?.url && String(file.filename || "").startsWith(prefix)) {
+      photos.push({ file: { id: file.id, url: file.url, filename: file.filename, content_type: file.content_type, width: file.width, height: file.height }, hidden: false });
+    }
+  }
+  return photos;
+}
