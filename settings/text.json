@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/setting.bundled.json",
+  "label": "Storefront text",
+  "description": "The words shoppers see in the review blocks. Leave a field empty to use the default shown. Each can be translated for your store's languages.",
+  "position": 3,
+  "fields": [
+    { "id": "heading", "label": "Reviews heading", "type": "text", "localized": true, "placeholder": "Customer reviews" },
+    { "id": "write", "label": "Write button", "type": "text", "localized": true, "placeholder": "Write a review" },
+    { "id": "empty", "label": "No reviews yet", "type": "text", "localized": true, "placeholder": "No reviews yet. Be the first to review this product." },
+    { "id": "featured_heading", "label": "Featured reviews heading", "type": "text", "localized": true, "placeholder": "What customers say" },
+    { "id": "thanks_published", "label": "After a published review", "type": "text", "localized": true, "placeholder": "Thanks! Your review is now on this page." },
+    { "id": "thanks_pending", "label": "After a review held for approval", "type": "text", "localized": true, "placeholder": "Thanks! Your review will appear once the store has checked it." }
+  ]
+}

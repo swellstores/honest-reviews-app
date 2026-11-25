@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/model.bundled.json",
+  "label": "Helpful votes",
+  "description": "One shopper's \"helpful\" vote on a review",
+  "fields": {
+    "review_id": { "type": "objectid", "required": true },
+    "review": { "type": "link", "model": "apps/honest_reviews/reviews", "key": "review_id" },
+    "voter": {
+      "type": "string",
+      "required": true,
+      "unique": "review_id",
+      "private": true,
+      "description": "The customer id, or a hash of the shopper's address for guests"
+    }
+  }
+}

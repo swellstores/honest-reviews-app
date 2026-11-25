@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/model.bundled.json",
+  "label": "Reviews",
+  "description": "Product reviews written by shoppers or imported from another app",
+  "name_pattern": "{title}",
+  "public_permissions": {
+    "fields": [
+      "product_id",
+      "rating",
+      "title",
+      "body",
+      "name",
+      "photos",
+      "date_published",
+      "verified_buyer",
+      "employee",
+      "featured",
+      "helpful_count",
+      "reply"
+    ],
+    "query": {
+      "where": { "status": "approved" },
+      "sort": "date_published desc"
+    }
+  },
+  "fields": {
+    "product_id": { "type": "objectid", "required": true },
+    "product": { "type": "link", "model": "products", "key": "product_id" },
+    "account_id": { "type": "objectid", "description": "The signed-in customer who wrote it, if any" },
+    "account": { "type": "link", "model": "accounts", "key": "account_id" },
+    "order_id": { "type": "objectid", "description": "The order a review request link proved" },
+    "order": { "type": "link", "model": "orders", "key": "order_id" },
+    "rating": { "type": "int", "min": 1, "max": 5, "required": true },
+    "title": { "type": "string", "maxlength": 150 },
+    "body": { "type": "string", "maxlength": 5000, "required": true },
+    "name": { "type": "string", "maxlength": 60, "description": "Display name shown with the review" },
+    "email": { "type": "string", "format": "email", "private": true },
+    "photos": {
+      "type": "array",
+      "value_type": "object",
+      "fields": {
+        "file": { "type": "file" },
+        "hidden": { "type": "bool", "default": false }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["submitted", "approved", "rejected"],
+      "default": "submitted",
+      "description": "submitted = Pending, approved = Published, rejected = Hidden"
+    },
+    "rejected_reason": {
+      "type": "string",
+      "enum": ["spam", "abusive", "private_info", "unrelated", "illegal", "trade_secret"]
+    },
+    "date_published": { "type": "date", "description": "When it was published, or its original date when imported" },
+    "verified_buyer": { "type": "bool", "default": false },
+    "employee": { "type": "bool", "default": false, "description": "Written by an employee or someone connected to the store" },
+    "featured": { "type": "bool", "default": false },
+    "helpful_count": { "type": "int", "default": 0 },
+    "reply": {
+      "type": "object",
+      "fields": {
+        "body": { "type": "string", "maxlength": 5000 },
+        "date": { "type": "date" },
+        "user_id": { "type": "objectid", "private": true }
+      }
+    },
+    "source": { "type": "string", "enum": ["form", "request", "import"], "default": "form" },
+    "import_ref": { "type": "string", "private": true, "description": "The review's id in the app it was imported from" },
+    "storefront_id": { "type": "string" },
+    "ip_hash": { "type": "string", "private": true, "description": "Deleted after 60 days" },
+    "deleted": { "type": "bool", "default": false, "description": "Soft-deleted: kept for history, never shown" },
+    "history": {
+      "type": "array",
+      "value_type": "object",
+      "private": true,
+      "fields": {
+        "action": { "type": "string" },
+        "reason": { "type": "string" },
+        "user_id": { "type": "objectid" },
+        "date": { "type": "date" }
+      }
+    }
+  },
+  "events": {
+    "types": [
+      { "id": "created" },
+      { "id": "updated" },
+      { "id": "deleted" },
+      {
+        "id": "submitted",
+        "conditions": { "$formula": "and($record.status != 'submitted', status == 'submitted')" }
+      },
+      {
+        "id": "approved",
+        "conditions": { "$formula": "and($record.status != 'approved', status == 'approved')" }
+      },
+      {
+        "id": "rejected",
+        "conditions": { "$formula": "and($record.status != 'rejected', status == 'rejected')" }
+      }
+    ]
+  }
+}

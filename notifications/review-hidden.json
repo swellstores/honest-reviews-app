@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/notification.bundled.json",
+  "collection": "reviews",
+  "label": "Review not published",
+  "description": "Tells the reviewer their review won't be shown, and why",
+  "method": "email",
+  "event": "rejected",
+  "contact": "email",
+  "conditions": { "source": { "$ne": "import" }, "email": { "$exists": true } },
+  "subject": "About your review of {{ product.name }}",
+  "query": { "expand": ["product"] },
+  "repeat": true,
+  "sample": {
+    "rating": 2,
+    "title": "Not for me",
+    "name": "Jane D.",
+    "email": "jane@example.com",
+    "rejected_reason": "private_info",
+    "product": { "name": "Harbor Sweater" }
+  }
+}

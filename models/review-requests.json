@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/model.bundled.json",
+  "label": "Review requests",
+  "description": "One email per fulfilled order asking the buyer to review what they bought",
+  "fields": {
+    "order_id": { "type": "objectid", "required": true, "unique": true },
+    "order": { "type": "link", "model": "orders", "key": "order_id" },
+    "account_id": { "type": "objectid" },
+    "account": { "type": "link", "model": "accounts", "key": "account_id" },
+    "email": { "type": "string", "format": "email", "private": true },
+    "first_name": { "type": "string" },
+    "token": { "type": "string", "private": true, "unique": true, "description": "Proves the buyer in review links" },
+    "items": {
+      "type": "array",
+      "value_type": "object",
+      "fields": {
+        "product_id": { "type": "objectid" },
+        "name": { "type": "string" },
+        "image_url": { "type": "string" },
+        "url": { "type": "string" },
+        "reviewed": { "type": "bool", "default": false }
+      }
+    },
+    "unsubscribe_url": { "type": "string" },
+    "status": {
+      "type": "string",
+      "enum": ["scheduled", "sent", "skipped"],
+      "default": "scheduled"
+    },
+    "skipped_reason": { "type": "string" },
+    "date_scheduled": { "type": "date" },
+    "date_sent": { "type": "date" }
+  },
+  "events": {
+    "types": [
+      { "id": "created" },
+      { "id": "updated" },
+      {
+        "id": "sent",
+        "conditions": { "$formula": "and($record.status != 'sent', status == 'sent')" }
+      }
+    ]
+  }
+}

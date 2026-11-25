@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/notification.bundled.json",
+  "collection": "review-requests",
+  "label": "Review request",
+  "description": "Asks a buyer, once per order, to review what they bought. Sent only when Review requests are on in the app's settings.",
+  "method": "email",
+  "event": "sent",
+  "contact": "email",
+  "subject": "How do you like your order from {{ store.name }}?",
+  "fields": [
+    {
+      "id": "intro",
+      "label": "Message",
+      "type": "long_text",
+      "default": "Your order arrived a few days ago. Would you tell other shoppers what you think? It takes a minute, and every honest review helps."
+    }
+  ],
+  "sample": {
+    "first_name": "Jane",
+    "email": "jane@example.com",
+    "items": [
+      { "name": "Harbor Sweater", "url": "https://example.com/products/harbor-sweater?review=abc#write-review", "image_url": "" },
+      { "name": "Wool Socks", "url": "https://example.com/products/wool-socks?review=abc#write-review", "image_url": "" }
+    ],
+    "unsubscribe_url": "https://example.com/.swell/apps/honest_reviews/unsubscribe?t=abc"
+  }
+}

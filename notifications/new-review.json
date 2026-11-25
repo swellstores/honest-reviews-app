@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/notification.bundled.json",
+  "collection": "reviews",
+  "label": "New review",
+  "description": "Tells the store about each new review a shopper writes (not imported ones)",
+  "method": "email",
+  "event": "created",
+  "admin": true,
+  "conditions": { "source": { "$ne": "import" } },
+  "subject": "New {{ rating }}-star review of {{ product.name }}",
+  "query": { "expand": ["product"] },
+  "repeat": true,
+  "sample": {
+    "rating": 4,
+    "title": "Lovely and warm",
+    "body": "Fits well and the wool is soft. The sleeves run a little long.",
+    "name": "Jane D.",
+    "status": "submitted",
+    "verified_buyer": true,
+    "product": { "name": "Harbor Sweater" }
+  }
+}

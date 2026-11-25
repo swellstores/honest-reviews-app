@@ -1,10 +1,17 @@
 {
   "name": "honest-reviews",
-  "version": "1.0.1",
-  "description": "Example reviews app for Swell",
+  "version": "2.0.0",
+  "description": "Product reviews for Swell stores: storefront blocks, admin pages and emails",
   "author": "Swell",
   "license": "MIT",
   "devDependencies": {
-    "@swell/app-types": "^1.0.5"
-  }
+    "@swell/app-types": "^1.4.1",
+    "@swell/apps-sdk": "2.1.5",
+    "typescript": "^5.9.3",
+    "preact": "^10.28.0"
+  },
+  "workspaces": [
+    "frontend"
+  ],
+  "private": true
 }

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/model.bundled.json",
+  "fields": {
+    "requests_optout": {
+      "type": "bool",
+      "description": "Unsubscribed from review request emails"
+    }
+  }
+}

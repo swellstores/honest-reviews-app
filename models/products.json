@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/model.bundled.json",
+  "fields": {
+    "rating": {
+      "type": "float",
+      "scale": 1,
+      "public": true,
+      "description": "Average stars of the product's published reviews"
+    },
+    "review_count": {
+      "type": "int",
+      "public": true,
+      "description": "Number of published reviews"
+    },
+    "rating_counts": {
+      "type": "object",
+      "public": true,
+      "description": "Published reviews per star",
+      "fields": {
+        "1": { "type": "int" },
+        "2": { "type": "int" },
+        "3": { "type": "int" },
+        "4": { "type": "int" },
+        "5": { "type": "int" }
+      }
+    }
+  }
+}

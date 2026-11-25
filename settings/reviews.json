@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/setting.bundled.json",
+  "label": "Reviews",
+  "description": "Who can write reviews and when they appear on your store. You can hide a review only for a listed reason (spam, abuse, private information, unrelated, illegal, trade secret), never for its rating. Shoppers can read these rules under \"How reviews work\" next to your reviews.",
+  "position": 1,
+  "fields": [
+    {
+      "id": "who_can_review",
+      "label": "Who can write a review",
+      "type": "select",
+      "default": "anyone",
+      "options": [
+        { "value": "anyone", "label": "Anyone" },
+        { "value": "signed_in", "label": "Signed-in customers" },
+        { "value": "verified", "label": "Verified buyers only" }
+      ]
+    },
+    {
+      "id": "publishing",
+      "label": "When reviews appear",
+      "type": "select",
+      "default": "verified_now",
+      "description": "Verified buyers bought the product: a signed-in customer with an order for it, or a buyer who used the link in a review request.",
+      "options": [
+        { "value": "verified_now", "label": "Publish verified buyers' reviews at once, hold the rest for approval" },
+        { "value": "hold_all", "label": "Hold every review for approval" }
+      ]
+    },
+    {
+      "id": "photos",
+      "label": "Shoppers can add photos",
+      "type": "toggle",
+      "default": true
+    },
+    {
+      "id": "helpful_votes",
+      "label": "Shoppers can mark reviews helpful",
+      "type": "toggle",
+      "default": true
+    }
+  ]
+}
