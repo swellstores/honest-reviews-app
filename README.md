@@ -1,60 +1,70 @@
 # Honest Reviews
 
-Honest Reviews is an example for developing Swell Apps.
+Collect, moderate and show product reviews on a Swell store. Honest Reviews is a free app, and an example of how a
+Swell app is built today: data models, settings, emails, functions, storefront app blocks, admin pages built with
+[Swell UI](https://developers.swell.is/apps/swell-ui), and app components inside the dashboard's own pages.
 
-Swell Apps is currently in closed alpha phase, available to select partners. Read more in the [alpha documentation](https://www.notion.so/swellcorp/Swell-Apps-4dc8e6e696e14778973a8e5a1bc3575c?pvs=4).
+Version 2.0 is a rebuild. Version 1, the original example with a bundled Next.js storefront, is tagged `v1-legacy`.
+2.0 changes the data (guests can review, statuses are shown as Pending / Published / Hidden), so a store running a copy
+of version 1 should export its reviews first.
 
+## What it does
 
-## Getting Started
+**For shoppers**, in any storefront that supports Swell app blocks (Wave themes today), with no theme changes:
 
-During alpha and beta phases, you'll install a local copy of the app in your own store using the CLI. This allows you to make changes to the code and help improve things for the community. Pull requests welcome.
+- **Product reviews** block: the rating with a bar per star, reviews with photos, "Verified buyer", helpful votes and
+  the store's replies, sorting and star filters, and a form to write a review (with up to 4 photos).
+- **Featured reviews** block: reviews the store picked, with the store's rating across all products.
+- Stars under the product title, on product cards and in search results, where the storefront reads the app's
+  `product_rating` declaration (Wave does).
+- A "How reviews work" notice generated from the store's settings.
 
-1. Clone this repository.
-2. Install the Swelll CLI.
+**For the store**, in the Swell dashboard:
+
+- Products › Reviews: an overview, an inbox to publish or hide reviews (hiding needs a reason from a fixed list, never
+  the rating), review pages with replies, featuring and history, CSV import (Judge.me, Shopify Product Reviews,
+  Yotpo, Okendo, Stamped, Loox) and export, and review requests.
+- A Reviews tab on each product and customer page; rating columns in the product list.
+- Emails: a new review (to the store), published and not published (to the reviewer), and one review request per
+  fulfilled order, with an unsubscribe link.
+
+**Trust rules built in:** verified buyers are signed-in customers with an order for the product, or buyers who use the
+link in their review request; verified reviews can publish at once and the rest wait for approval; reviews aren't
+rewarded; shoppers' address hashes are deleted after 60 days, and a deleted customer's reviews are anonymized.
+
+## Project layout
+
+| Path | What it is |
+|---|---|
+| `swell.json` | The app: its blocks (`storefront.embeds`), its product reviews data source and `product_rating` declaration |
+| `models/` | Reviews, helpful votes, review requests; rating fields on products |
+| `settings/` | Who can review, when reviews appear, photos, votes, review requests, storefront text |
+| `notifications/` | The four emails |
+| `functions/` | Product ratings, review requests, privacy cleanup |
+| `frontend/` | The app's Worker (Vinext): admin pages, `/app-api/storefront/*` (the blocks' backend, reached through the storefront's app proxy), `/app-api/admin/*`, and `public/embed.js` (the blocks) |
+| `components/` | The Reviews tabs on the dashboard's product and customer pages |
+| `content/` | Where the dashboard shows the app: the Products › Reviews link, tabs and list columns |
+| `test/` | Unit tests (`npm test`) |
+
+## Develop
 
 ```bash
-npm install @swell/cli@alpha
-```
-
-3. Log in and push the app to your test store.
-
-```bash
-cd /path/to/honest-reviews-app
-
-swell login
-
+npm install
+npm test
+npm run typecheck
 swell app push
 ```
 
-## Storefront setup
+Then install the app on a test store, open Products › Reviews, and add the Product reviews block to a product page in
+your storefront editor.
 
-Honest Reviews is bundled with a [Next.js 14](https://nextjs.org/blog/next-14) app that shows how a frontend can integrate with models, fetch data and interact with app functions.
+## Use it on a headless storefront
 
-1. In the Swell dashboard, navigate to `Developer > API keys` and create a public key with permissions for Honest Reviews. Enter your store ID and public key in `/path/to/honest-reviews-app/storefront/.env.local`.
-
-```
-NEXT_PUBLIC_SWELL_STORE_ID=...
-NEXT_PUBLIC_SWELL_STORE_KEY=pk_test_...
-```
-
-5. Install dependencies and run it locally.
-
-```bash
-cd storefront/
-
-npm install
-
-npm run dev
-```
-
-## Important note
-
-The app isn't ready for production use at this time, but should serve as an example with code patterns you can learn from. 
-
-## Contributing
-
-Contributions are welcome! Visit the [Swell Discord](https://discord.gg/VakSbyjDGZ) or [GitHub discussions](https://github.com/orgs/swellstores/discussions/) to get help and share ideas.
+Product ratings are public product fields (`$app.honest_reviews.rating`, `review_count`, `rating_counts`), and
+published reviews are readable through the Storefront API at `/apps/honest_reviews/reviews`. To show the blocks
+themselves, host them with `@swell/apps-sdk/blocks` and forward `/.swell/apps/*` on your domain to your Swell
+storefront address.
 
 ## License
 
-This project is licensed under the MIT License - see [LICENSE.md](LICENSE.md) file for details.
+MIT. See [LICENSE.md](LICENSE.md).
