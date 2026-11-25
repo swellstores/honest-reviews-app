@@ -173,6 +173,8 @@
 
     var box = h('section', { class: 'hr', 'aria-label': 'Reviews' });
     root.replaceChildren(box);
+    // The Star rating block links here
+    if (!document.getElementById('reviews')) element.id = 'reviews';
     if (!ref) {
       box.append(h('p', { class: 'muted' }, 'Reviews show on product pages.'));
       return function () {};
@@ -547,6 +549,43 @@
     });
   }
 
+  // ---------- Star rating (inline, in the product's info column) ----------
+
+  function mountStarRating(element, context) {
+    var root = element.shadowRoot || element.attachShadow({ mode: 'open' });
+    styles(root);
+    var props = context.props || {};
+    var ref = productRef(context);
+    var alive = true;
+    root.replaceChildren();
+    if (!ref) return function () {};
+    api(context.proxy, '/rating' + qs({ product: ref }))
+      .then(function (d) {
+        if (!alive) return;
+        var label = ratedLabel(d.rating, d.count);
+        if (!d.count) {
+          if (props.show_empty === false) return;
+          root.replaceChildren(h('p', { class: 'meta small' }, h('a', { href: '#write-review', class: 'muted' }, 'Be the first to review this product')));
+          return;
+        }
+        var line = h(
+          'p',
+          { class: 'meta small' },
+          stars(d.rating, label),
+          h('span', { 'aria-hidden': 'true' }, (Math.round(d.rating * 10) / 10).toFixed(1)),
+          props.show_count === false ? null : h('span', { class: 'muted', 'aria-hidden': 'true' }, '(' + d.count + ')'),
+        );
+        root.replaceChildren(props.link === false ? line : h('a', { href: '#reviews', style: 'color:inherit;text-decoration:none', 'aria-label': label + '. Read the reviews' }, line));
+      })
+      .catch(function () {
+        if (alive) root.replaceChildren();
+      });
+    return function () {
+      alive = false;
+      root.replaceChildren();
+    };
+  }
+
   // ---------- Featured reviews ----------
 
   function mountFeaturedReviews(element, context) {
@@ -601,6 +640,7 @@
     blocks: {
       product_reviews: { mount: mountProductReviews },
       featured_reviews: { mount: mountFeaturedReviews },
+      star_rating: { mount: mountStarRating },
     },
   });
 })();

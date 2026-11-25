@@ -13,15 +13,66 @@
 			"version": 1,
 			"blocks": [
 				{
+					"id": "star_rating",
+					"label": "Star rating",
+					"description": "The product's stars and review count, linking to its reviews. Place it under the product title.",
+					"icon": "star",
+					"pages": [
+						"product"
+					],
+					"placements": [
+						"inline"
+					],
+					"props": [
+						{
+							"id": "show_count",
+							"type": "boolean",
+							"label": "Show the number of reviews",
+							"default": true
+						},
+						{
+							"id": "link",
+							"type": "boolean",
+							"label": "Link to the reviews on the page",
+							"default": true
+						},
+						{
+							"id": "show_empty",
+							"type": "boolean",
+							"label": "Invite the first review when there are none",
+							"default": true
+						}
+					]
+				},
+				{
 					"id": "product_reviews",
 					"label": "Product reviews",
 					"description": "The product's rating, its reviews with photos and store replies, and a form to write one. Styled by your theme.",
 					"icon": "star",
-					"pages": ["product"],
+					"pages": [
+						"product"
+					],
 					"props": [
-						{ "id": "heading", "type": "text", "label": "Heading", "description": "Leave empty for the heading in the app's Storefront text settings." },
-						{ "id": "page_size", "type": "number", "label": "Reviews per page", "min": 3, "max": 30, "default": 5 },
-						{ "id": "show_form", "type": "boolean", "label": "Let shoppers write reviews here", "default": true }
+						{
+							"id": "heading",
+							"type": "text",
+							"label": "Heading",
+							"description": "Leave empty for the heading in the app's Storefront text settings."
+						},
+						{
+							"id": "page_size",
+							"type": "number",
+							"label": "Reviews per page",
+							"min": 3,
+							"max": 30,
+							"default": 5
+						},
+						{
+							"id": "show_form",
+							"type": "boolean",
+							"label": "Let shoppers write reviews here",
+							"default": true
+						}
 					]
 				},
 				{
@@ -29,18 +80,41 @@
 					"label": "Featured reviews",
 					"description": "Reviews you featured, or else the newest highly rated ones, with your store's rating across all products.",
 					"icon": "star",
-					"pages": ["home", "content", "category", "category_list"],
+					"pages": [
+						"home",
+						"content",
+						"category",
+						"category_list"
+					],
 					"props": [
-						{ "id": "heading", "type": "text", "label": "Heading", "description": "Leave empty for the heading in the app's Storefront text settings." },
-						{ "id": "count", "type": "number", "label": "Reviews shown", "min": 1, "max": 12, "default": 6 },
+						{
+							"id": "heading",
+							"type": "text",
+							"label": "Heading",
+							"description": "Leave empty for the heading in the app's Storefront text settings."
+						},
+						{
+							"id": "count",
+							"type": "number",
+							"label": "Reviews shown",
+							"min": 1,
+							"max": 12,
+							"default": 6
+						},
 						{
 							"id": "min_stars",
 							"type": "select",
 							"label": "When there aren't enough featured reviews, add reviews with at least",
 							"default": "4",
 							"options": [
-								{ "value": "4", "label": "4 stars" },
-								{ "value": "5", "label": "5 stars" }
+								{
+									"value": "4",
+									"label": "4 stars"
+								},
+								{
+									"value": "5",
+									"label": "5 stars"
+								}
 							]
 						}
 					]
@@ -57,15 +131,39 @@
 				"scope": "product",
 				"from": {
 					"collection": "reviews",
-					"where": { "product_id": "$product.id", "published": true },
-					"fields": ["rating", "title", "body", "name", "date_published", "verified_buyer"],
+					"where": {
+						"product_id": "$product.id",
+						"published": true
+					},
+					"fields": [
+						"rating",
+						"title",
+						"body",
+						"name",
+						"date_published",
+						"verified_buyer"
+					],
 					"sort": "date_published desc",
 					"limit": 10
 				},
 				"cache": 300,
 				"sample": [
-					{ "rating": 5, "title": "Lovely and warm", "body": "Fits well and the wool is soft.", "name": "Jane D.", "date_published": "2026-11-01T12:00:00.000Z", "verified_buyer": true },
-					{ "rating": 4, "title": "Good value", "body": "Runs a little long in the sleeves.", "name": "Sam K.", "date_published": "2026-10-20T12:00:00.000Z", "verified_buyer": false }
+					{
+						"rating": 5,
+						"title": "Lovely and warm",
+						"body": "Fits well and the wool is soft.",
+						"name": "Jane D.",
+						"date_published": "2026-11-01T12:00:00.000Z",
+						"verified_buyer": true
+					},
+					{
+						"rating": 4,
+						"title": "Good value",
+						"body": "Runs a little long in the sleeves.",
+						"name": "Sam K.",
+						"date_published": "2026-10-20T12:00:00.000Z",
+						"verified_buyer": false
+					}
 				]
 			}
 		],
