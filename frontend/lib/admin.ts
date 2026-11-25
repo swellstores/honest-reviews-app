@@ -115,7 +115,7 @@ export function parseAction(input: Record<string, unknown>): Action {
     case "delete":
       return { action: input.action };
     case "hide":
-      if (typeof input.reason !== "string" || !(input.reason in REJECT_REASONS)) fail("Choose why this review is hidden.");
+      if (typeof input.reason !== "string" || !Object.hasOwn(REJECT_REASONS, input.reason)) fail("Choose why this review is hidden.");
       return { action: "hide", reason: input.reason as RejectReason };
     case "feature":
     case "employee":
@@ -145,10 +145,10 @@ export async function applyAction(backend: SwellBackendAPI, context: SwellReques
   let update: Record<string, unknown>;
   switch (act.action) {
     case "publish":
-      update = { status: "approved", rejected_reason: null, date_published: review.date_published || now, history: { $push: entry("published") } };
+      update = { status: "approved", published: true, rejected_reason: null, date_published: review.date_published || now, history: { $push: entry("published") } };
       break;
     case "hide":
-      update = { status: "rejected", rejected_reason: act.reason, featured: false, history: { $push: entry("hidden", act.reason) } };
+      update = { status: "rejected", published: false, rejected_reason: act.reason, featured: false, history: { $push: entry("hidden", act.reason) } };
       break;
     case "feature":
       if (act.value && review.status !== "approved") fail("Publish a review before featuring it.");
@@ -170,7 +170,7 @@ export async function applyAction(backend: SwellBackendAPI, context: SwellReques
       break;
     }
     case "delete":
-      update = { deleted: true, featured: false, history: { $push: entry("deleted") } };
+      update = { deleted: true, published: false, featured: false, history: { $push: entry("deleted") } };
       break;
   }
   return adminReview(await backend.put<Review>(path, update));
@@ -226,28 +226,43 @@ export async function overview(backend: SwellBackendAPI, context: SwellRequestCo
   };
 }
 
-// A customer's reviews made anonymous: for privacy requests. Their words stay; their name, email, photos and account
-// link go.
+// A customer made anonymous, for a privacy request: their reviews keep their words but lose their name, email, photos
+// and account link (guest reviews written with the same email included); their review requests and helpful votes
+// lose what identifies them.
 export async function anonymizeCustomer(backend: SwellBackendAPI, context: SwellRequestContext, userId: string, accountId: string) {
   if (!ID.test(accountId)) fail("Unknown customer", 404);
+  const account = await backend.get<{ email?: string } | null>(`/accounts/${accountId}`, { fields: "email" });
+  const email = account?.email?.toLowerCase();
+  const date = new Date().toISOString();
   const reviews = appPath(context, "reviews");
+  const done = await eachPage(backend, reviews, email ? { $or: [{ account_id: accountId }, { email }] } : { account_id: accountId }, (id) =>
+    backend.put(`${reviews}/${id}`, {
+      account_id: null,
+      name: "Former customer",
+      email: null,
+      email_confirmed: false,
+      ip_hash: null,
+      photos: { $set: [] },
+      history: { $push: { action: "anonymized", user_id: userId, date } },
+    }),
+  );
+  const requests = appPath(context, "review-requests");
+  await eachPage(backend, requests, email ? { $or: [{ account_id: accountId }, { email }] } : { account_id: accountId }, (id) =>
+    backend.put(`${requests}/${id}`, { account_id: null, email: null, first_name: null }),
+  );
+  const votes = appPath(context, "votes");
+  await eachPage(backend, votes, { voter: `account:${accountId}` }, (id) => backend.put(`${votes}/${id}`, { voter: `expired:${id}` }));
+  return done;
+}
+
+// Runs a change on every record matching `where`, 100 at a time; the change must make the record stop matching
+async function eachPage(backend: SwellBackendAPI, path: string, where: Record<string, unknown>, change: (id: string) => Promise<unknown>) {
   let done = 0;
   for (let round = 0; round < 50; round++) {
-    const page = await backend.get<{ results: { id: string }[] }>(reviews, { where: { account_id: accountId }, fields: "id", limit: 100 });
+    const page = await backend.get<{ results: { id: string }[] }>(path, { where, fields: "id", limit: 100 });
     const ids = (page?.results ?? []).map((r) => r.id);
     if (!ids.length) break;
-    await Promise.all(
-      ids.map((id) =>
-        backend.put(`${reviews}/${id}`, {
-          account_id: null,
-          name: "Former customer",
-          email: null,
-          ip_hash: null,
-          photos: { $set: [] },
-          history: { $push: { action: "anonymized", user_id: userId, date: new Date().toISOString() } },
-        }),
-      ),
-    );
+    await Promise.all(ids.map(change));
     done += ids.length;
   }
   return done;

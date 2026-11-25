@@ -179,11 +179,14 @@
     }
     box.append(h('p', { class: 'muted', role: 'status' }, 'Loading reviews…'));
 
+    // Loads a page of reviews: the next one appended (Load more), else page 1. The page only moves once it loaded.
     function load(append) {
-      var params = { product: ref, sort: state.sort, stars: state.stars, page: state.page, limit: limit, locale: locale };
+      var page = append ? state.page + 1 : 1;
+      var params = { product: ref, sort: state.sort, stars: state.stars, page: page, limit: limit, locale: locale };
       if (state.fresh) params.t = state.fresh;
       return api(proxy, '/reviews' + qs(params)).then(function (data) {
         if (!alive) return;
+        state.page = page;
         state.data = data;
         state.reviews = append ? state.reviews.concat(data.reviews) : data.reviews;
         render(append ? data.reviews.length : 0);
@@ -203,7 +206,7 @@
         showForm &&
         h('button', { class: 'btn', type: 'button', 'aria-expanded': formBox ? 'true' : 'false', onclick: function () { openForm(true); } }, text.write);
 
-      if (!p.count) {
+      if (!p.count && !d.count && !state.stars) {
         nodes.push(h('div', { class: 'head' }, heading, write), h('p', { class: 'muted' }, text.empty));
       } else {
         var bars = h('ul', { class: 'bars', 'aria-label': 'Filter by stars' });
@@ -225,8 +228,7 @@
                     'aria-label': s + ' stars: ' + count + (count === 1 ? ' review' : ' reviews') + (state.stars === s ? ', showing only these' : ''),
                     onclick: function () {
                       state.stars = state.stars === s ? null : s;
-                      state.page = 1;
-                      load(false);
+                      load(false).catch(showError);
                     },
                   },
                   h('span', { 'aria-hidden': 'true' }, s + ' ★'),
@@ -253,8 +255,7 @@
             'aria-label': 'Sort reviews',
             onchange: function (e) {
               state.sort = e.target.value;
-              state.page = 1;
-              load(false);
+              load(false).catch(showError);
             },
           },
           h('option', { value: 'newest' }, 'Newest'),
@@ -268,7 +269,7 @@
           h(
             'div',
             { class: 'controls' },
-            h('p', { class: 'muted small' }, state.stars ? 'Showing ' + d.count + ' ' + state.stars + '-star ' + (d.count === 1 ? 'review' : 'reviews') + ' ' : 'Showing ' + state.reviews.length + ' of ' + d.count, state.stars ? h('button', { class: 'btn link', type: 'button', onclick: function () { state.stars = null; state.page = 1; load(false); } }, 'Show all') : null),
+            h('p', { class: 'muted small' }, state.stars ? 'Showing ' + d.count + ' ' + state.stars + '-star ' + (d.count === 1 ? 'review' : 'reviews') + ' ' : 'Showing ' + state.reviews.length + ' of ' + d.count, state.stars ? h('button', { class: 'btn link', type: 'button', onclick: function () { state.stars = null; load(false).catch(showError); } }, 'Show all') : null),
             sort,
           ),
         );
@@ -286,9 +287,12 @@
               class: 'btn secondary',
               type: 'button',
               onclick: function (e) {
-                e.target.disabled = true;
-                state.page += 1;
-                load(true).catch(showError);
+                var btn = e.currentTarget;
+                btn.disabled = true;
+                load(true).catch(function (err) {
+                  btn.disabled = false;
+                  statusLine.textContent = 'More reviews couldn’t load. ' + (err.message || '');
+                });
               },
             }, 'Load more reviews')),
           );
@@ -383,12 +387,15 @@
 
     function reviewForm(viewer) {
       var d = state.data;
-      var uploads = [];
+      var uploads = []; // {id, ticket}: the ticket proves this shopper uploaded it
+      var pending = 0;
       var rate = h('div', { class: 'rate' });
       for (var s = 5; s >= 1; s--) {
         var id = 'hr-star-' + s + '-' + Math.random().toString(36).slice(2, 7);
         rate.append(h('input', { type: 'radio', name: 'rating', value: s, id: id, required: true }), h('label', { for: id }, h('span', { 'aria-hidden': 'true' }, '★'), h('span', { class: 'sr' }, s + (s === 1 ? ' star' : ' stars'))));
       }
+      var formStatus = h('p', { class: 'status', role: 'status', 'aria-live': 'polite' });
+      var submit = h('button', { class: 'btn', type: 'submit' }, 'Submit review');
       var photoInput = null;
       var photoNote = h('p', { class: 'muted small', role: 'status', 'aria-live': 'polite' });
       if (viewer.photos) {
@@ -397,15 +404,17 @@
           accept: 'image/jpeg,image/png,image/webp',
           multiple: true,
           onchange: function (e) {
-            var files = Array.prototype.slice.call(e.target.files || [], 0, 4 - uploads.length);
+            var files = Array.prototype.slice.call(e.target.files || [], 0, 4 - uploads.length - pending);
             if (!files.length) return;
+            pending += files.length;
+            submit.disabled = true;
             photoNote.textContent = 'Adding ' + files.length + (files.length === 1 ? ' photo…' : ' photos…');
             files
               .reduce(function (chain, file) {
                 return chain.then(function () {
                   return shrink(file).then(function (photo) {
                     return api(proxy, '/photos', { body: photo }).then(function (res) {
-                      uploads.push(res.id);
+                      uploads.push({ id: res.id, ticket: res.ticket });
                     });
                   });
                 });
@@ -417,13 +426,13 @@
                 photoNote.textContent = err.message;
               })
               .finally(function () {
+                pending -= files.length;
+                if (!pending) submit.disabled = false;
                 e.target.value = '';
               });
           },
         });
       }
-      var formStatus = h('p', { class: 'status', role: 'status', 'aria-live': 'polite' });
-      var submit = h('button', { class: 'btn', type: 'submit' }, 'Submit review');
       var form = h(
         'form',
         {
@@ -436,6 +445,7 @@
             if (!rating) return (formStatus.textContent = 'Choose a star rating.'), f.querySelector('input[name=rating]').focus();
             if (body.length < 10) return (formStatus.textContent = 'Tell other shoppers a little more: at least 10 characters.'), f.elements.body.focus();
             if (viewer.needsEmail && !f.elements.email.value.trim()) return (formStatus.textContent = 'Enter your email address.'), f.elements.email.focus();
+            if (pending) return (formStatus.textContent = 'Wait for your photos to finish adding.');
             submit.disabled = true;
             formStatus.textContent = 'Sending your review…';
             api(proxy, '/reviews', {
@@ -456,7 +466,6 @@
                 formBox.firstChild.focus();
                 if (res.status === 'approved') {
                   state.fresh = Date.now();
-                  state.page = 1;
                   load(false).catch(function () {});
                 }
               })

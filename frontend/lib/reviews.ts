@@ -61,7 +61,8 @@ export const SORTS = {
 } as const;
 export type Sort = keyof typeof SORTS;
 
-export const published = (extra: Record<string, unknown> = {}) => ({ status: "approved", deleted: { $ne: true }, ...extra });
+// Shown to shoppers: published and not deleted (kept in one field so storefronts can filter on it)
+export const published = (extra: Record<string, unknown> = {}) => ({ published: true, ...extra });
 
 interface Page<T> {
   count: number;
@@ -117,12 +118,14 @@ export async function findProduct(backend: SwellBackendAPI, context: SwellReques
   };
 }
 
-// Verified buyer: the signed-in customer has an order for the product that wasn't canceled
+// Verified buyer: the signed-in customer has a paid order for the product that wasn't canceled
 export async function hasOrdered(backend: SwellBackendAPI, accountId: string, productId: string): Promise<string | null> {
   const order = await backend.get<{ id: string } | null>("/orders/:last", {
     account_id: accountId,
     items: { $elemMatch: { product_id: productId } },
     canceled: { $ne: true },
+    draft: { $ne: true },
+    paid: true,
     fields: "id",
   });
   return order?.id ?? null;

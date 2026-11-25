@@ -21,6 +21,7 @@ const FIELD_LABELS: Record<Field, string> = {
   status: "Published",
   reply: "Store reply",
   reply_date: "Reply date",
+  reason: "Hidden reason",
   photos: "Photos",
 };
 

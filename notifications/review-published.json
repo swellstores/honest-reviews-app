@@ -2,18 +2,29 @@
   "$schema": "https://json.swell.store/schema-bundle/notification.bundled.json",
   "collection": "reviews",
   "label": "Review published",
-  "description": "Tells the reviewer their review is on the store",
+  "description": "Tells the reviewer their review is on the store. Sent only when the email came from the customer's account or a review request, never one a guest typed.",
   "method": "email",
   "event": "approved",
   "contact": "email",
-  "conditions": { "source": { "$ne": "import" }, "email": { "$exists": true } },
+  "conditions": {
+    "source": {
+      "$ne": "import"
+    },
+    "email_confirmed": true
+  },
   "subject": "Your review of {{ product.name }} is published",
-  "query": { "expand": ["product"] },
+  "query": {
+    "expand": [
+      "product"
+    ]
+  },
   "sample": {
     "rating": 5,
     "title": "Works like a charm",
     "name": "Jane D.",
     "email": "jane@example.com",
-    "product": { "name": "Harbor Sweater" }
+    "product": {
+      "name": "Harbor Sweater"
+    }
   }
 }

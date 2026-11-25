@@ -13,7 +13,7 @@ import {
   type Review,
   type Sort,
 } from "@/lib/reviews";
-import { appPath, backendOf, fail, handle, ipHash, json, readJson, storefrontContext } from "@/lib/swell";
+import { appPath, backendOf, fail, handle, ipHash, json, readJson, sha256, storefrontContext } from "@/lib/swell";
 
 // The Product reviews block's data: the product's rating, a page of its published reviews, and what the block needs
 // to draw itself. The same for every shopper, so browsers may keep it a minute.
@@ -31,7 +31,7 @@ export function GET(request: Request) {
     const page = Math.min(500, Math.max(1, Number(url.searchParams.get("page")) || 1));
     const limit = Math.min(30, Math.max(1, Number(url.searchParams.get("limit")) || 10));
     const list = await listPublished(backend, context, product.id, {
-      sort: sort in SORTS ? sort : "newest",
+      sort: Object.hasOwn(SORTS, sort) ? sort : "newest",
       stars: stars && stars >= 1 && stars <= 5 ? stars : undefined,
       page,
       limit,
@@ -100,6 +100,8 @@ export function POST(request: Request) {
     if (settings.whoCanReview === "verified" && !verified) fail("Only customers who bought this product can review it.", 403);
 
     let email = String(account?.email || link?.email || "").trim().toLowerCase();
+    // Only an address from the customer's account or their review request is written to; a typed one never is
+    const emailConfirmed = Boolean(email);
     if (!email) {
       email = cleanText(input.email, 254).toLowerCase();
       if (!isEmail(email)) fail("Enter your email address. It isn't shown with your review.");
@@ -129,7 +131,7 @@ export function POST(request: Request) {
       if ((recent?.count ?? 0) >= 5) fail("You've written several reviews in the last hour. Please try again later.", 429);
     }
 
-    const photos = settings.photos ? await ownPhotos(backend, input.photos, hash) : [];
+    const photos = settings.photos ? await ownPhotos(backend, context, input.photos) : [];
     const publish = verified && settings.publishing === "verified_now";
     const now = new Date().toISOString();
     const created = await backend.post<Review>(reviews, {
@@ -141,8 +143,10 @@ export function POST(request: Request) {
       body,
       name,
       email,
+      email_confirmed: emailConfirmed,
       photos,
       status: publish ? "approved" : "submitted",
+      published: publish,
       ...(publish ? { date_published: now } : {}),
       verified_buyer: verified,
       source: link ? "request" : "form",
@@ -160,17 +164,21 @@ export function POST(request: Request) {
   });
 }
 
-// Photos this shopper uploaded through /photos just now (their file names carry the shopper's address hash), at most 4
-async function ownPhotos(backend: ReturnType<typeof backendOf>, ids: unknown, hash: string | null) {
-  if (!Array.isArray(ids) || !hash) return [];
-  const prefix = `hr-${hash.slice(0, 12)}-`;
+// Photos this shopper uploaded through /photos, each named with the ticket only they got back: at most 4, each used once
+async function ownPhotos(backend: ReturnType<typeof backendOf>, context: Parameters<typeof appPath>[0], list: unknown) {
+  if (!Array.isArray(list)) return [];
+  const uploads = appPath(context, "photo-uploads");
   const photos = [];
-  for (const id of ids.slice(0, 4)) {
-    if (typeof id !== "string" || !/^[a-f0-9]{24}$/.test(id)) continue;
-    const file = await backend.get<Record<string, any> | null>(`/:files/${id}`, { fields: "id,url,filename,content_type,width,height" }).catch(() => null);
-    if (file?.url && String(file.filename || "").startsWith(prefix)) {
-      photos.push({ file: { id: file.id, url: file.url, filename: file.filename, content_type: file.content_type, width: file.width, height: file.height }, hidden: false });
-    }
+  for (const item of list.slice(0, 4)) {
+    const id = (item as { id?: unknown })?.id;
+    const ticket = (item as { ticket?: unknown })?.ticket;
+    if (typeof id !== "string" || !/^[a-f0-9]{24}$/.test(id) || typeof ticket !== "string" || !/^[a-f0-9]{48}$/.test(ticket)) continue;
+    const upload = await backend.get<{ id: string } | null>(`${uploads}/:last`, { file_id: id, ticket_hash: await sha256(ticket), used: { $ne: true }, fields: "id" });
+    if (!upload) continue;
+    const file = await backend.get<Record<string, any> | null>(`/:files/${id}`, { fields: "id,url,content_type,width,height" }).catch(() => null);
+    if (!file?.url) continue;
+    await backend.put(`${uploads}/${upload.id}`, { used: true });
+    photos.push({ file: { id: file.id, url: file.url, content_type: file.content_type, width: file.width, height: file.height }, hidden: false });
   }
   return photos;
 }

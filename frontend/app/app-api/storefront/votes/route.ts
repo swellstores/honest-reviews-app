@@ -11,8 +11,8 @@ export function POST(request: Request) {
     if (!readSettings(await loadSettings(backend)).helpfulVotes) fail("Helpful votes are off", 403);
 
     const reviews = appPath(context, "reviews");
-    const found = await backend.get<{ id: string; status: string; deleted?: boolean } | null>(`${reviews}/${review}`, { fields: "id,status,deleted" });
-    if (!found || found.status !== "approved" || found.deleted) fail("Unknown review", 404);
+    const found = await backend.get<{ id: string; published?: boolean } | null>(`${reviews}/${review}`, { fields: "id,published" });
+    if (!found?.published) fail("Unknown review", 404);
 
     const voter = context.accountId
       ? `account:${context.accountId}`

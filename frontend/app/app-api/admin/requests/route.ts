@@ -56,13 +56,21 @@ export function POST(request: Request) {
       limit: 500,
     });
     const path = appPath(context, "review-requests");
+    const list = orders?.results ?? [];
     let queued = 0;
-    for (const order of orders?.results ?? []) {
-      const existing = await backend.get(`${path}/:last`, { order_id: order.id, fields: "id" });
-      if (existing) continue;
-      // The app's queue-request function builds it, with the same rules as when an order is fulfilled
-      await backend.functions.call(context.appId, "queue-request", { order_id: order.id, now: true }).catch((e) => console.error(e));
-      queued += 1;
+    // Five at a time; the app's queue-request function builds each, with the same rules as when an order is fulfilled
+    for (let i = 0; i < list.length; i += 5) {
+      const results = await Promise.all(
+        list.slice(i, i + 5).map(async (order) => {
+          const existing = await backend.get(`${path}/:last`, { order_id: order.id, fields: "id" });
+          if (existing) return "exists";
+          const res = await backend.functions
+            .call<{ result?: string }>(context.appId, "queue-request", { order_id: order.id, now: true })
+            .catch((e) => (console.error(e), null));
+          return res?.result ?? "failed";
+        }),
+      );
+      queued += results.filter((r) => r === "queued").length;
     }
     return json({ queued });
   });

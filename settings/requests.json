@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.swell.store/schema-bundle/setting.bundled.json",
   "label": "Review requests",
-  "description": "Email each buyer once, a few days after their order is fulfilled, asking them to review what they bought. Every buyer gets it, except customers who opted out of marketing email or unsubscribed from these requests.",
+  "description": "Email each buyer once, a few days after their order is fulfilled, asking them to review what they bought. Every buyer gets it except those who unsubscribed from these requests (each email has the link). The email asks only for a review: add no offers to it.",
   "position": 2,
   "fields": [
     {
@@ -17,14 +17,18 @@
       "default": 7,
       "min": 0,
       "max": 60,
-      "conditions": { "requests.enabled": true }
+      "conditions": {
+        "requests.enabled": true
+      }
     },
     {
       "id": "store_url",
       "label": "Store address for review links",
       "type": "url",
       "description": "Optional. Links go to the storefront the order came from; set this to use your own domain instead, such as https://shop.example.com.",
-      "conditions": { "requests.enabled": true }
+      "conditions": {
+        "requests.enabled": true
+      }
     }
   ]
 }

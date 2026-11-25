@@ -138,3 +138,14 @@ test('admin search escapes regex characters and filters soft-deleted reviews', (
   assert.equal(where.rating, undefined);
   assert.equal(where.$or[0].title.$regex, 'a\\.b\\(');
 });
+
+test('import: rows without an id get a content id, stable across files; hidden reasons come back', () => {
+  const a = readRows(parseCsv('rating,body,product_handle\n5,Great socks,socks\n4,Good hat,hat\n'));
+  const b = readRows(parseCsv('rating,body,product_handle\n3,Different review,socks\n'));
+  const again = readRows(parseCsv('rating,body,product_handle\n5,Great socks,socks\n'));
+  assert.notEqual(a.rows[0].ref, b.rows[0].ref);
+  assert.equal(a.rows[0].ref, again.rows[0].ref);
+  const hidden = readRows(parseCsv('rating,body,product_handle,status,hidden_reason\n1,Call me 555,socks,hidden,private_info\n'));
+  assert.equal(hidden.rows[0].status, 'rejected');
+  assert.equal(hidden.rows[0].reason, 'private_info');
+});

@@ -1,5 +1,6 @@
 import type { SwellBackendAPI, SwellRequestContext } from "@swell/apps-sdk";
 import type { ImportRow } from "@/lib/import-format";
+import { REJECT_REASONS } from "@/lib/labels";
 import { adminContext, appPath, backendOf, fail, handle, json } from "@/lib/swell";
 
 const MAX_ROWS = 25;
@@ -68,7 +69,8 @@ async function importRow(
   if (!pid) return { line: row.line, result: "failed", message: "No matching product" };
 
   const reviews = appPath(context, "reviews");
-  const ref = String(row.ref || `line-${row.line}`).slice(0, 200);
+  const ref = String(row.ref || "").slice(0, 200);
+  if (!ref) return { line: row.line, result: "failed", message: "No review id" };
   const existing = await backend.get(`${reviews}/:last`, { import_ref: ref, product_id: pid, fields: "id" });
   if (existing) return { line: row.line, result: "skipped", message: "Imported before" };
 
@@ -85,7 +87,10 @@ async function importRow(
     ...(email ? { email } : {}),
     photos,
     status,
-    ...(status === "rejected" ? { rejected_reason: "spam" } : {}),
+    published: status === "approved",
+    // A hidden review keeps the reason it was hidden for, when the file says (this app's export does); spam from
+    // other apps' moderation is spam
+    ...(status === "rejected" ? { rejected_reason: Object.hasOwn(REJECT_REASONS, row.reason) ? row.reason : "spam" } : {}),
     date_published: row.date || now,
     verified_buyer: row.verified === true,
     ...(row.reply ? { reply: { body: String(row.reply).slice(0, 5000), date: row.replyDate || row.date || now } } : {}),

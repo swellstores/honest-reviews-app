@@ -57,7 +57,7 @@
 				"scope": "product",
 				"from": {
 					"collection": "reviews",
-					"where": { "product_id": "$product.id", "status": "approved", "deleted": false },
+					"where": { "product_id": "$product.id", "published": true },
 					"fields": ["rating", "title", "body", "name", "date_published", "verified_buyer"],
 					"sort": "date_published desc",
 					"limit": 10

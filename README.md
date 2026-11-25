@@ -30,7 +30,10 @@ of version 1 should export its reviews first.
 
 **Trust rules built in:** verified buyers are signed-in customers with an order for the product, or buyers who use the
 link in their review request; verified reviews can publish at once and the rest wait for approval; reviews aren't
-rewarded; shoppers' address hashes are deleted after 60 days, and a deleted customer's reviews are anonymized.
+rewarded; emails about a review go only to addresses from an account or a review request; shoppers' address hashes
+are deleted after 60 days, and a deleted customer's reviews, requests and votes are anonymized.
+
+**Upgrading from version 1:** after pushing 2.0, run *Update ratings and older reviews* from the app's settings.
 
 ## Project layout
 
@@ -61,7 +64,8 @@ your storefront editor.
 ## Use it on a headless storefront
 
 Product ratings are public product fields (`$app.honest_reviews.rating`, `review_count`, `rating_counts`), and
-published reviews are readable through the Storefront API at `/apps/honest_reviews/reviews`. To show the blocks
+published reviews (without photos or anything private) are readable through the Storefront API at
+`/apps/honest_reviews/reviews`. To show the blocks
 themselves, host them with `@swell/apps-sdk/blocks` and forward `/.swell/apps/*` on your domain to your Swell
 storefront address.
 

@@ -5,6 +5,7 @@
 export interface ImportRow {
   line: number;
   ref: string;
+  reason: string;
   product: { id?: string; handle?: string; sku?: string };
   rating: number;
   title: string;
@@ -36,6 +37,7 @@ const COLUMNS = {
   status: ["status", "state", "published", "curated", "approved", "is_published"],
   reply: ["reply", "store_reply", "merchant_reply", "public_reply", "comment_content", "response"],
   reply_date: ["reply_date", "replied_at", "reply date", "comment_created_at"],
+  reason: ["hidden_reason", "rejected_reason", "hide_reason"],
   photos: ["picture_urls", "photos", "images", "image_urls", "photo_urls", "pictures", "media", "image"],
 } as const;
 
@@ -125,7 +127,10 @@ export function readRows(table: string[][]): { map: Partial<Record<Field, number
       .slice(0, 4);
     rows.push({
       line,
-      ref: (cell(row, "ref") || "").trim() || `line-${line}`,
+      // Without an id column, the review's own content names it, so importing the same file twice skips it while
+      // another file's rows on the same lines don't collide
+      ref: (cell(row, "ref") || "").trim() || `h-${hash([product.id, product.handle, product.sku, rating, body, cell(row, "date"), cell(row, "name")].join("|"))}`,
+      reason: (cell(row, "reason") || "").trim(),
       product,
       rating,
       title: (cell(row, "title") || "").trim().slice(0, 150),
@@ -166,3 +171,17 @@ export const EXPORT_HEADERS = [
   "employee",
   "source",
 ];
+
+// cyrb53: a fast 53-bit string hash, enough to tell rows apart
+function hash(text: string): string {
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}

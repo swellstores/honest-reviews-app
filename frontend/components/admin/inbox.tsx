@@ -28,7 +28,7 @@ const TABS = [
   { value: "submitted", label: "Pending" },
   { value: "approved", label: "Published" },
   { value: "rejected", label: "Hidden" },
-  { value: "", label: "All" },
+  { value: "all", label: "All" },
 ];
 
 const FLAGS = [
@@ -46,11 +46,12 @@ export default function InboxPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [notice, setNotice] = useState<{ message: string; type?: "danger" | "success" } | null>(null);
   const [search, setSearch] = useState(params.get("search") || "");
-  const status = params.has("status") ? params.get("status")! : params.has("product") || params.has("account") ? "" : "submitted";
+  // Pending by default; "all" (or an empty status from a link) shows every status
+  const status = params.has("status") ? params.get("status") || "all" : params.has("product") || params.has("account") ? "all" : "submitted";
 
   const load = useCallback(() => {
     const q = new URLSearchParams(params);
-    if (status) q.set("status", status);
+    if (status !== "all") q.set("status", status);
     else q.delete("status");
     setError("");
     return api<List>(`/reviews?${q}`).then(
@@ -106,9 +107,9 @@ export default function InboxPage() {
         </SwellButton>
       }
     >
-      <SwellTabs value={status || "all"} aria-label="Review status" onChange={(e) => update({ status: e.currentTarget.value === "all" ? "" : e.currentTarget.value, product: params.get("product"), account: params.get("account") })}>
+      <SwellTabs value={status} aria-label="Review status" onChange={(e) => update({ status: e.currentTarget.value, product: params.get("product"), account: params.get("account") })}>
         {TABS.map((t) => (
-          <SwellTab key={t.label} value={t.value || "all"} label={t.label} />
+          <SwellTab key={t.label} value={t.value} label={t.label} />
         ))}
       </SwellTabs>
 

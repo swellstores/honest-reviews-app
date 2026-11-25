@@ -7,8 +7,8 @@ export const config: SwellConfig = {
   },
 };
 
-// Only changes that move the rating: a new or deleted review, or a change of status, stars, product or soft delete
-const RATING_FIELDS = ['status', 'rating', 'product_id', 'deleted'];
+// Only changes that move the rating: a new or deleted review, or a change of what's published, stars or product
+const RATING_FIELDS = ['published', 'rating', 'product_id'];
 
 export default async function (req: SwellRequest) {
   const { data } = req;

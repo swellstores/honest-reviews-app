@@ -19,20 +19,32 @@ export function summarize(ratings: number[]): ProductRating {
   return { rating: n ? Math.round((total / n) * 10) / 10 : 0, review_count: n, rating_counts: counts };
 }
 
-// Reads every published review's stars for the product (1,000 a page) and writes the summary onto the product.
-export async function updateProductRating(req: SwellRequest, productId: string): Promise<ProductRating> {
+async function readRatings(req: SwellRequest, productId: string): Promise<number[]> {
   const ratings: number[] = [];
   for (let page = 1; page <= 50; page++) {
     const result = await req.swell.get('/reviews', {
-      where: { product_id: productId, status: 'approved', deleted: { $ne: true } },
+      where: { product_id: productId, published: true },
       fields: 'rating',
       limit: 1000,
       page,
     });
-    for (const r of result?.results ?? []) ratings.push(r.rating);
-    if (!result?.pages?.[page + 1]) break;
+    const list = result?.results ?? [];
+    for (const r of list) ratings.push(r.rating);
+    if (list.length < 1000) break;
   }
-  const summary = summarize(ratings);
+  return ratings;
+}
+
+// Reads every published review's stars for the product and writes the summary onto the product. Many reviews of one
+// product can change at once (a bulk publish), each starting this; reading again until two reads agree keeps a run
+// that read early from writing an old summary last.
+export async function updateProductRating(req: SwellRequest, productId: string): Promise<ProductRating> {
+  let summary = summarize(await readRatings(req, productId));
+  for (let tries = 0; tries < 3; tries++) {
+    const again = summarize(await readRatings(req, productId));
+    if (JSON.stringify(again) === JSON.stringify(summary)) break;
+    summary = again;
+  }
   await req.swell.put(`/products/${productId}`, {
     $app: { [req.appId as string]: { rating: summary.rating, review_count: summary.review_count, rating_counts: { $set: summary.rating_counts } } },
   });

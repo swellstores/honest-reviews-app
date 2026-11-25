@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/model.bundled.json",
+  "label": "Photo uploads",
+  "description": "A shopper's photo, uploaded before their review is sent. Its ticket goes only to that shopper; unused uploads are removed after a day.",
+  "fields": {
+    "file_id": {
+      "type": "objectid",
+      "required": true
+    },
+    "ticket_hash": {
+      "type": "string",
+      "required": true,
+      "private": true,
+      "unique": true
+    },
+    "ip_hash": {
+      "type": "string",
+      "private": true
+    },
+    "used": {
+      "type": "bool",
+      "default": false
+    }
+  }
+}

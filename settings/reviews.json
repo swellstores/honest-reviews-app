@@ -10,9 +10,18 @@
       "type": "select",
       "default": "anyone",
       "options": [
-        { "value": "anyone", "label": "Anyone" },
-        { "value": "signed_in", "label": "Signed-in customers" },
-        { "value": "verified", "label": "Verified buyers only" }
+        {
+          "value": "anyone",
+          "label": "Anyone"
+        },
+        {
+          "value": "signed_in",
+          "label": "Signed-in customers"
+        },
+        {
+          "value": "verified",
+          "label": "Verified buyers only"
+        }
       ]
     },
     {
@@ -22,8 +31,14 @@
       "default": "verified_now",
       "description": "Verified buyers bought the product: a signed-in customer with an order for it, or a buyer who used the link in a review request.",
       "options": [
-        { "value": "verified_now", "label": "Publish verified buyers' reviews at once, hold the rest for approval" },
-        { "value": "hold_all", "label": "Hold every review for approval" }
+        {
+          "value": "verified_now",
+          "label": "Publish verified buyers' reviews at once, hold the rest for approval"
+        },
+        {
+          "value": "hold_all",
+          "label": "Hold every review for approval"
+        }
       ]
     },
     {
@@ -37,6 +52,14 @@
       "label": "Shoppers can mark reviews helpful",
       "type": "toggle",
       "default": true
+    }
+  ],
+  "actions": [
+    {
+      "id": "recalculate",
+      "label": "Update ratings and older reviews",
+      "function": "recalculate",
+      "hint": "Recalculates every product's rating, and brings reviews from Honest Reviews 1 up to date"
     }
   ]
 }
