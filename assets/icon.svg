@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100">
+  <title>Honest Reviews</title>
+  <rect width="100" height="100" fill="#F5B53D"/>
+  <path d="M50 20 L57.05 40.29 L78.53 40.73 L61.41 53.71 L67.63 74.27 L50 62 L32.37 74.27 L38.59 53.71 L21.47 40.73 L42.95 40.29 Z" fill="none" stroke="#1C1A17" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M50 20 L42.95 40.29 L21.47 40.73 L38.59 53.71 L32.37 74.27 L50 62 Z" fill="#1C1A17" stroke="#1C1A17" stroke-width="4.5" stroke-linejoin="round"/>
+</svg>
