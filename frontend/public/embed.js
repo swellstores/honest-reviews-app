@@ -36,7 +36,7 @@
     'textarea{width:100%;min-height:140px;resize:vertical}input[type=text],input[type=email]{width:100%}' +
     '.list{display:grid;gap:0;margin:0;padding:0;list-style:none}' +
     '.review{display:grid;gap:8px;padding:calc(var(--swell-space,8px)*2.5) 0;border-top:1px solid var(--swell-color-border,#e7e5e4)}' +
-    '.review:focus{outline:none}' +
+    '.review:focus{outline:none}.review>button{justify-self:start}' +
     '.meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}' +
     '.tag{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;background:var(--swell-color-surface,#f5f5f4);font-size:.8em;font-weight:600}' +
     '.body{white-space:pre-line;overflow-wrap:anywhere}' +
@@ -480,7 +480,7 @@
         h('label', null, 'Title', h('span', { class: 'hint muted small' }, 'Optional'), h('input', { type: 'text', name: 'title', maxlength: 150 })),
         h('label', null, 'Your review', h('textarea', { name: 'body', required: true, maxlength: 5000 })),
         h('label', null, 'Name shown with your review', h('input', { type: 'text', name: 'name', maxlength: 60, autocomplete: 'nickname', placeholder: 'For example, Jane D.' })),
-        viewer.needsEmail ? h('label', null, 'Email', h('span', { class: 'hint muted small' }, 'Not shown. Used only to tell you about your review.'), h('input', { type: 'email', name: 'email', required: true, autocomplete: 'email', maxlength: 254 })) : null,
+        viewer.needsEmail ? h('label', null, 'Email', h('span', { class: 'hint muted small' }, 'Not shown with your review.'), h('input', { type: 'email', name: 'email', required: true, autocomplete: 'email', maxlength: 254 })) : null,
         photoInput ? h('label', null, 'Photos', h('span', { class: 'hint muted small' }, 'Up to 4. Location data is removed.'), photoInput, photoNote) : null,
         h('div', { class: 'trap', 'aria-hidden': 'true' }, h('label', null, 'Leave this empty', h('input', { type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off' }))),
         viewer.verified ? h('p', { class: 'small muted' }, 'Your review will be marked “Verified buyer”.') : null,

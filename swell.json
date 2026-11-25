@@ -2,7 +2,7 @@
 	"id": "honest_reviews",
 	"version": "2.0.0",
 	"name": "Honest Reviews",
-	"description": "Collect, moderate and show product reviews, with stars on your products and in search results",
+	"description": "Collect, moderate and show product reviews, with stars on products",
 	"type": "admin",
 	"permissions": [],
 	"frontend": {
