@@ -1,0 +1,254 @@
+import type { SwellBackendAPI, SwellRequestContext } from "@swell/apps-sdk";
+import { REJECT_REASONS, type RejectReason, type Review } from "./reviews";
+import { appPath, fail } from "./swell";
+
+export const ADMIN_FIELDS =
+  "id,product_id,account_id,order_id,rating,title,body,name,email,photos,status,rejected_reason,date_published,date_created,verified_buyer,employee,featured,helpful_count,reply,source,storefront_id,history";
+
+export interface ListQuery {
+  status?: string;
+  search?: string;
+  stars?: number;
+  product?: string;
+  account?: string;
+  verified?: boolean;
+  photos?: boolean;
+  featured?: boolean;
+  imported?: boolean;
+  waiting?: boolean;
+  sort?: string;
+  page?: number;
+  limit?: number;
+}
+
+const ID = /^[a-f0-9]{24}$/;
+const WAIT_DAYS = 7;
+
+export function listQueryFrom(params: URLSearchParams): ListQuery {
+  const flag = (k: string) => (params.get(k) === "1" ? true : undefined);
+  return {
+    status: params.get("status") || undefined,
+    search: params.get("search") || undefined,
+    stars: Number(params.get("stars")) || undefined,
+    product: params.get("product") || undefined,
+    account: params.get("account") || undefined,
+    verified: flag("verified"),
+    photos: flag("photos"),
+    featured: flag("featured"),
+    imported: flag("imported"),
+    waiting: flag("waiting"),
+    sort: params.get("sort") || undefined,
+    page: Number(params.get("page")) || 1,
+    limit: Number(params.get("limit")) || 25,
+  };
+}
+
+function escapeRegex(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+export function whereFor(q: ListQuery): Record<string, unknown> {
+  const where: Record<string, unknown> = { deleted: { $ne: true } };
+  if (q.status && ["submitted", "approved", "rejected"].includes(q.status)) where.status = q.status;
+  if (q.stars && q.stars >= 1 && q.stars <= 5) where.rating = q.stars;
+  if (q.product && ID.test(q.product)) where.product_id = q.product;
+  if (q.account && ID.test(q.account)) where.account_id = q.account;
+  if (q.verified) where.verified_buyer = true;
+  if (q.photos) where["photos.0.file"] = { $exists: true };
+  if (q.featured) where.featured = true;
+  if (q.imported) where.source = "import";
+  if (q.waiting) {
+    where.status = "submitted";
+    where.date_created = { $lt: new Date(Date.now() - WAIT_DAYS * 86_400_000).toISOString() };
+  }
+  const search = (q.search || "").trim().slice(0, 100);
+  if (search) {
+    const re = { $regex: escapeRegex(search), $options: "i" };
+    where.$or = [{ title: re }, { body: re }, { name: re }, { email: re }];
+  }
+  return where;
+}
+
+const SORTS: Record<string, string> = {
+  newest: "date_created desc",
+  oldest: "date_created asc",
+  highest: "rating desc, date_created desc",
+  lowest: "rating asc, date_created desc",
+  helpful: "helpful_count desc, date_created desc",
+};
+
+export async function listReviews(backend: SwellBackendAPI, context: SwellRequestContext, q: ListQuery) {
+  const limit = Math.min(100, Math.max(1, q.limit || 25));
+  const page = Math.max(1, q.page || 1);
+  const result = await backend.get<{ count: number; results: Review[] }>(appPath(context, "reviews"), {
+    where: whereFor(q),
+    sort: SORTS[q.sort || "newest"] || SORTS.newest,
+    fields: ADMIN_FIELDS,
+    expand: "product",
+    limit,
+    page,
+  });
+  const count = result?.count ?? 0;
+  return { reviews: (result?.results ?? []).map(adminReview), count, page, pages: Math.max(1, Math.ceil(count / limit)) };
+}
+
+export function adminReview(r: Review) {
+  return {
+    ...r,
+    product: r.product ? { id: r.product.id, name: r.product.name ?? "", slug: r.product.slug ?? "", image: r.product.images?.[0]?.file?.url ?? null } : null,
+  };
+}
+export type AdminReview = ReturnType<typeof adminReview>;
+
+export type Action =
+  | { action: "publish" }
+  | { action: "hide"; reason: RejectReason }
+  | { action: "feature"; value: boolean }
+  | { action: "employee"; value: boolean }
+  | { action: "reply"; body: string }
+  | { action: "photo"; index: number; hidden: boolean }
+  | { action: "delete" };
+
+export function parseAction(input: Record<string, unknown>): Action {
+  switch (input.action) {
+    case "publish":
+    case "delete":
+      return { action: input.action };
+    case "hide":
+      if (typeof input.reason !== "string" || !(input.reason in REJECT_REASONS)) fail("Choose why this review is hidden.");
+      return { action: "hide", reason: input.reason as RejectReason };
+    case "feature":
+    case "employee":
+      return { action: input.action, value: input.value === true };
+    case "reply": {
+      const body = typeof input.body === "string" ? input.body.trim().slice(0, 5000) : "";
+      return { action: "reply", body };
+    }
+    case "photo": {
+      const index = Number(input.index);
+      if (!Number.isInteger(index) || index < 0 || index > 9) fail("Unknown photo");
+      return { action: "photo", index, hidden: input.hidden === true };
+    }
+    default:
+      fail("Unknown action");
+  }
+}
+
+// One change to one review, recorded in its history with who made it and when
+export async function applyAction(backend: SwellBackendAPI, context: SwellRequestContext, userId: string, id: string, act: Action) {
+  if (!ID.test(id)) fail("Unknown review", 404);
+  const path = `${appPath(context, "reviews")}/${id}`;
+  const review = await backend.get<Review | null>(path, { fields: ADMIN_FIELDS });
+  if (!review || review.deleted) fail("Unknown review", 404);
+  const now = new Date().toISOString();
+  const entry = (action: string, reason?: string) => ({ action, ...(reason ? { reason } : {}), user_id: userId, date: now });
+  let update: Record<string, unknown>;
+  switch (act.action) {
+    case "publish":
+      update = { status: "approved", rejected_reason: null, date_published: review.date_published || now, history: { $push: entry("published") } };
+      break;
+    case "hide":
+      update = { status: "rejected", rejected_reason: act.reason, featured: false, history: { $push: entry("hidden", act.reason) } };
+      break;
+    case "feature":
+      if (act.value && review.status !== "approved") fail("Publish a review before featuring it.");
+      update = { featured: act.value, history: { $push: entry(act.value ? "featured" : "unfeatured") } };
+      break;
+    case "employee":
+      update = { employee: act.value, history: { $push: entry(act.value ? "marked_employee" : "unmarked_employee") } };
+      break;
+    case "reply":
+      update = act.body
+        ? { reply: { body: act.body, date: now, user_id: userId }, history: { $push: entry(review.reply?.body ? "reply_edited" : "replied") } }
+        : { reply: null, history: { $push: entry("reply_removed") } };
+      break;
+    case "photo": {
+      const photos = [...(review.photos || [])];
+      if (!photos[act.index]) fail("Unknown photo");
+      photos[act.index] = { ...photos[act.index], hidden: act.hidden };
+      update = { photos: { $set: photos }, history: { $push: entry(act.hidden ? "photo_hidden" : "photo_shown") } };
+      break;
+    }
+    case "delete":
+      update = { deleted: true, featured: false, history: { $push: entry("deleted") } };
+      break;
+  }
+  return adminReview(await backend.put<Review>(path, update));
+}
+
+// The Overview: counts, the store's rating, and what needs attention
+export async function overview(backend: SwellBackendAPI, context: SwellRequestContext) {
+  const reviews = appPath(context, "reviews");
+  const live = { deleted: { $ne: true } };
+  const count = (where: Record<string, unknown>) =>
+    backend.get<{ count: number }>(reviews, { where: { ...live, ...where }, limit: 1, fields: "id" }).then((r) => r?.count ?? 0);
+  const monthStart = new Date();
+  monthStart.setUTCDate(1);
+  monthStart.setUTCHours(0, 0, 0, 0);
+  const waitBefore = new Date(Date.now() - WAIT_DAYS * 86_400_000).toISOString();
+  const stars = [1, 2, 3, 4, 5];
+
+  const [pending, publishedCount, hidden, thisMonth, waiting, starPublished, starHidden, newest, lowest] = await Promise.all([
+    count({ status: "submitted" }),
+    count({ status: "approved" }),
+    count({ status: "rejected" }),
+    count({ date_created: { $gte: monthStart.toISOString() } }),
+    count({ status: "submitted", date_created: { $lt: waitBefore } }),
+    Promise.all(stars.map((s) => count({ status: "approved", rating: s }))),
+    Promise.all(stars.map((s) => count({ status: "rejected", rating: s }))),
+    listReviews(backend, context, { limit: 5 }),
+    backend.get<{ results: Record<string, any>[] }>("/products", {
+      where: { [`$app.${context.appId}.review_count`]: { $gt: 0 } },
+      sort: `$app.${context.appId}.rating asc`,
+      fields: "id,name,slug,images,$app",
+      limit: 5,
+    }),
+  ]);
+  const total = starPublished.reduce((sum, n, i) => sum + n * (i + 1), 0);
+  return {
+    counts: { pending, published: publishedCount, hidden, thisMonth, waiting },
+    rating: publishedCount ? Math.round((total / publishedCount) * 10) / 10 : 0,
+    stars: stars.map((s, i) => ({
+      stars: s,
+      published: starPublished[i],
+      hidden: starHidden[i],
+      // Share of decided reviews that were published: a store hiding far more low-star reviews should look again
+      publishedRate: starPublished[i] + starHidden[i] ? Math.round((starPublished[i] / (starPublished[i] + starHidden[i])) * 100) : null,
+    })),
+    newest: newest.reviews,
+    lowest: (lowest?.results ?? []).map((p) => ({
+      id: p.id,
+      name: p.name,
+      image: p.images?.[0]?.file?.url ?? null,
+      rating: Number(p.$app?.[context.appId]?.rating) || 0,
+      count: Number(p.$app?.[context.appId]?.review_count) || 0,
+    })),
+  };
+}
+
+// A customer's reviews made anonymous: for privacy requests. Their words stay; their name, email, photos and account
+// link go.
+export async function anonymizeCustomer(backend: SwellBackendAPI, context: SwellRequestContext, userId: string, accountId: string) {
+  if (!ID.test(accountId)) fail("Unknown customer", 404);
+  const reviews = appPath(context, "reviews");
+  let done = 0;
+  for (let round = 0; round < 50; round++) {
+    const page = await backend.get<{ results: { id: string }[] }>(reviews, { where: { account_id: accountId }, fields: "id", limit: 100 });
+    const ids = (page?.results ?? []).map((r) => r.id);
+    if (!ids.length) break;
+    await Promise.all(
+      ids.map((id) =>
+        backend.put(`${reviews}/${id}`, {
+          account_id: null,
+          name: "Former customer",
+          email: null,
+          ip_hash: null,
+          photos: { $set: [] },
+          history: { $push: { action: "anonymized", user_id: userId, date: new Date().toISOString() } },
+        }),
+      ),
+    );
+    done += ids.length;
+  }
+  return done;
+}
