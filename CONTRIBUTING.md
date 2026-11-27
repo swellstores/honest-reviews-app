@@ -12,7 +12,7 @@ Open an issue at https://github.com/swellstores/honest-reviews-app/issues. Say w
 2. Install the dependencies with `npm install`, and the [Swell CLI](https://developers.swell.is/apps/cli).
 3. Sign in with `swell login` and choose a development store. Partners get development stores from the [partner dashboard](https://swell.is/partners).
 4. Run `swell app push` to install your copy in the store's test environment, and try your change there.
-5. Check your change on the test store before you open a pull request.
+5. Run `npm test` and `npm run typecheck`, and check your change on the test store before you open a pull request.
 6. Open a pull request that describes the change and how you tested it.
 
 Swell reviews pull requests and publishes accepted changes in a new version of the app on the Swell App Store.
