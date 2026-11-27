@@ -3,6 +3,7 @@
 	"version": "1.0.6",
 	"name": "Honest Reviews",
 	"description": "Honest reviews from honest people",
+	"repository_url": "https://github.com/swellstores/honest-reviews-app",
 	"type": "admin",
 	"permissions": [
 		"write_products",
