@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { SwellButton, SwellCard, SwellCheckbox, SwellStatus, SwellText } from "@swell/swell-ui/react";
 import { parseCsv } from "@/lib/csv";
 import { missingColumns, readRows, type Field, type ImportRow } from "@/lib/import-format";
-import { api, Shell, Stars } from "./shared";
+import { plural, Stars } from "./bits";
+import { K } from "./kit";
+import { api } from "./shell";
 
 const FIELD_LABELS: Record<Field, string> = {
   ref: "Review id",
@@ -81,37 +82,37 @@ export default function TransferPage() {
   };
 
   return (
-    <Shell title="Import & export" current="/import">
-      <SwellCard>
-        <div className="stack" style={{ padding: 16 }}>
-          <SwellText type="heading" level={2}>
-            Import reviews
-          </SwellText>
+    <div className="grid">
+      <div className="card">
+        <div className="card-head">
+          <h2>Import reviews</h2>
+        </div>
+        <div className="card-body stack">
           <p className="muted">
             Upload a CSV export from Judge.me, Shopify Product Reviews, Yotpo, Okendo, Stamped, Loox or this app. Columns are matched by name; you see
             what will be imported before anything is saved. Products are matched by handle, SKU or id. Dates, stars, names, replies, verified flags and
             photos come along; reviews that were unpublished stay pending, and spam stays hidden. Imported reviews don&apos;t send emails.
           </p>
           <input type="file" accept=".csv,text/csv" aria-label="CSV file" onChange={(e) => onFile(e.target.files?.[0])} disabled={running} />
-          {error && <SwellStatus type="danger">{error}</SwellStatus>}
+          {error && <div className="notice danger"><span>{error}</span></div>}
           {parsed && (
             <div className="stack">
               {parsed.missing.length ? (
-                <SwellStatus type="danger">
+                <div className="notice danger"><span>
                   This file has no column for {parsed.missing.join(", ")}. Its columns are: {parsed.headers.join(", ")}.
-                </SwellStatus>
+                </span></div>
               ) : (
-                <SwellStatus type="success">
+                <div className="notice ok"><span>
                   {parsed.rows.length} {parsed.rows.length === 1 ? "review" : "reviews"} ready to import from {parsed.file}
                   {parsed.problems.length ? `, ${parsed.problems.length} rows can't be read (listed below)` : ""}.
-                </SwellStatus>
+                </span></div>
               )}
               <p className="small muted">
                 Columns found:{" "}
                 {(Object.keys(parsed.map) as Field[]).map((f) => `${FIELD_LABELS[f]} ← “${parsed.headers[parsed.map[f]!]}”`).join(" · ") || "none"}
               </p>
               {!!parsed.rows.length && (
-                <table className="list">
+                <table className="tbl">
                   <thead>
                     <tr>
                       <th>Line</th>
@@ -126,7 +127,7 @@ export default function TransferPage() {
                         <td>{r.line}</td>
                         <td>
                           <Stars rating={r.rating} /> <strong>{r.title}</strong>
-                          <div className="clip">{r.body}</div>
+                          <div className="muted" style={{ maxWidth: 480, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.body}</div>
                           <div className="small muted">
                             {r.name || "A shopper"} {r.verified ? "· Verified" : ""} {r.photos.length ? `· ${r.photos.length} photos` : ""}
                           </div>
@@ -153,10 +154,10 @@ export default function TransferPage() {
               )}
               {!parsed.missing.length && !!parsed.rows.length && (
                 <div className="row">
-                  <SwellCheckbox label="Copy photos into your store" hint="Slower, but photos stay when the old app is removed" checked={photos} onChange={(e) => setPhotos(e.currentTarget.checked)} />
-                  <SwellButton loading={running} disabled={running} onClick={run}>
-                    Import {parsed.rows.length} {parsed.rows.length === 1 ? "review" : "reviews"}
-                  </SwellButton>
+                  <K as="swell-checkbox" label="Copy photos into your store" hint="Slower, but photos stay when the old app is removed" checked={photos} on={{ change: (e) => setPhotos(e.currentTarget.checked) }} />
+                  <K as="swell-button" loading={running} disabled={running} onClick={run}>
+                    Import {plural(parsed.rows.length, "review")}
+                  </K>
                 </div>
               )}
               {progress && (
@@ -175,29 +176,31 @@ export default function TransferPage() {
                     </ul>
                   )}
                   {!running && progress.imported > 0 && (
-                    <SwellButton href="/reviews?imported=1&status=" size="small" variant="secondary" appearance="outline">
-                      See imported reviews
-                    </SwellButton>
+                    <div>
+                      <a className="btn sm" href="/reviews?imported=1&status=all">
+                        See imported reviews
+                      </a>
+                    </div>
                   )}
                 </div>
               )}
             </div>
           )}
         </div>
-      </SwellCard>
-      <SwellCard>
-        <div className="stack" style={{ padding: 16 }}>
-          <SwellText type="heading" level={2}>
-            Export reviews
-          </SwellText>
+      </div>
+      <div className="card">
+        <div className="card-head">
+          <h2>Export reviews</h2>
+        </div>
+        <div className="card-body stack">
           <p className="muted">Every review with its status, reply, photos and reviewer email, as a CSV you can import again here or into another app.</p>
           <div>
-            <SwellButton href="/app-api/admin/export" variant="secondary" appearance="outline">
+            <a className="btn" href="/app-api/admin/export">
               Download CSV
-            </SwellButton>
+            </a>
           </div>
         </div>
-      </SwellCard>
-    </Shell>
+      </div>
+    </div>
   );
 }

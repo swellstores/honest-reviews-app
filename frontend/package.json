@@ -8,8 +8,7 @@
     "vinext": "1.4.5",
     "react-server-dom-webpack": "19.3.1",
     "@vinext/cloudflare": "1.3.4",
-    "@swell/apps-sdk": "2.1.5",
-    "@swell/swell-ui": "0.1.3"
+    "@swell/apps-sdk": "2.1.5"
   },
   "devDependencies": {
     "@types/node": "26.6.3",

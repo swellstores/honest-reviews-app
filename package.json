@@ -9,7 +9,8 @@
     "@swell/apps-sdk": "2.1.5",
     "preact": "^10.28.0",
     "tsx": "^4.23.15",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@swell/swell-ui": "0.1.3"
   },
   "workspaces": [
     "frontend"

@@ -1,5 +1,5 @@
-import ClientPage from "@/components/admin/loader";
+import Transfer from "@/components/admin/transfer";
 
 export default function ImportPage() {
-  return <ClientPage name="transfer" />;
+  return <Transfer />;
 }

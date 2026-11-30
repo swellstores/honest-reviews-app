@@ -1,5 +1,6 @@
 import type { SwellBackendAPI, SwellRequestContext } from "@swell/apps-sdk";
 import { REJECT_REASONS, type RejectReason, type Review } from "./reviews";
+import { loadSettings, readSettings } from "./settings";
 import { appPath, fail } from "./swell";
 
 export const ADMIN_FIELDS =
@@ -267,3 +268,39 @@ async function eachPage(backend: SwellBackendAPI, path: string, where: Record<st
   }
   return done;
 }
+
+// Review requests: whether they're on, how many were sent, skipped or are waiting, and the newest ones
+export async function requestsOverview(backend: SwellBackendAPI, context: SwellRequestContext) {
+  const path = appPath(context, "review-requests");
+  const count = (status: string) => backend.get<{ count: number }>(path, { where: { status }, limit: 1, fields: "id" }).then((r) => r?.count ?? 0);
+  const [raw, list, scheduled, sent, skipped] = await Promise.all([
+    loadSettings(backend),
+    backend.get<{ results: Record<string, any>[] }>(path, {
+      sort: "date_created desc",
+      limit: 50,
+      fields: "id,order_id,first_name,email,items,status,skipped_reason,date_scheduled,date_sent,date_created",
+      expand: "order",
+    }),
+    count("scheduled"),
+    count("sent"),
+    count("skipped"),
+  ]);
+  const settings = readSettings(raw);
+  return {
+    enabled: settings.requests.enabled,
+    days: settings.requests.days,
+    counts: { scheduled, sent, skipped },
+    requests: (list?.results ?? []).map((r) => ({
+      id: r.id as string,
+      order: (r.order ? { id: r.order.id, number: r.order.number } : { id: r.order_id }) as { id: string; number?: string },
+      name: (r.first_name || "") as string,
+      email: (r.email || "") as string,
+      items: ((r.items || []) as Record<string, any>[]).map((i): { name: string; reviewed: boolean } => ({ name: String(i.name ?? ""), reviewed: Boolean(i.reviewed) })),
+      status: r.status as "scheduled" | "sent" | "skipped",
+      skipped_reason: (r.skipped_reason || null) as string | null,
+      date_scheduled: (r.date_scheduled || null) as string | null,
+      date_sent: (r.date_sent || null) as string | null,
+    })),
+  };
+}
+export type RequestsOverview = Awaited<ReturnType<typeof requestsOverview>>;
