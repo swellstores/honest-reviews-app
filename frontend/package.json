@@ -28,7 +28,7 @@
     "start": "wrangler dev --config dist/server/wrangler.json",
     "preview": "npm run build && npm run start --",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv ./worker-configuration.d.ts",
-    "typecheck": "vinext typegen && tsc --noEmit --incremental false",
+    "typecheck": "npm run cf-typegen && vinext typegen && tsc --noEmit --incremental false",
     "check": "npm run typecheck && npm run build"
   },
   "engines": {
