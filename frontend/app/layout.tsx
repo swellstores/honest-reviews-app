@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 // Swell UI comes from the Swell platform, which serves it on every app's own address. Configured here, before any
 // element's code arrives, so the elements first appear in the dashboard's look.
 const KIT = "/.swell/ui/v1/index.js";
+const ELEMENTS = ["button", "input", "select", "select-option", "radio", "radio-option", "checkbox", "popover", "textarea", "switch", "chip"].map((name) => `swell-${name}`);
 
 // How many reviews wait for approval, next to the "All reviews" tab. It arrives after the page's frame.
 async function PendingCount() {
@@ -34,7 +35,8 @@ async function PendingCount() {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const scheme = await dashboardScheme();
-  const configure = `import{configure}from"${KIT}";configure(${JSON.stringify(kitConfig(scheme)).replace(/</g, "\\u003c")});`;
+  // Configure first, then fetch the elements these pages use while the page's own code loads
+  const configure = `import{configure,load}from"${KIT}";configure(${JSON.stringify(kitConfig(scheme)).replace(/</g, "\\u003c")});load(${JSON.stringify(ELEMENTS)}).catch(()=>{});`;
   return (
     <html lang="en" data-theme={scheme}>
       <head>

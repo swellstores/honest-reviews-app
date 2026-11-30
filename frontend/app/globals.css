@@ -679,6 +679,7 @@ table.tbl {
 :is(swell-radio-option:not(:defined), [data-kit="swell-radio-option"]) {
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   height: 26px;
   padding: 0 10px;
   border-radius: var(--hr-r-sm);

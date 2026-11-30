@@ -177,26 +177,48 @@ export async function applyAction(backend: SwellBackendAPI, context: SwellReques
   return adminReview(await backend.put<Review>(path, update));
 }
 
-// The Overview: counts, the store's rating, and what needs attention
+// The Overview: counts, the store's rating, and what needs attention. Three reads: every review's status, stars and
+// date (1,000 a page, counted here), the newest reviews, and the lowest-rated products.
 export async function overview(backend: SwellBackendAPI, context: SwellRequestContext) {
   const reviews = appPath(context, "reviews");
-  const live = { deleted: { $ne: true } };
-  const count = (where: Record<string, unknown>) =>
-    backend.get<{ count: number }>(reviews, { where: { ...live, ...where }, limit: 1, fields: "id" }).then((r) => r?.count ?? 0);
   const monthStart = new Date();
   monthStart.setUTCDate(1);
   monthStart.setUTCHours(0, 0, 0, 0);
-  const waitBefore = new Date(Date.now() - WAIT_DAYS * 86_400_000).toISOString();
-  const stars = [1, 2, 3, 4, 5];
+  const waitBefore = Date.now() - WAIT_DAYS * 86_400_000;
 
-  const [pending, publishedCount, hidden, thisMonth, waiting, starPublished, starHidden, newest, lowest] = await Promise.all([
-    count({ status: "submitted" }),
-    count({ status: "approved" }),
-    count({ status: "rejected" }),
-    count({ date_created: { $gte: monthStart.toISOString() } }),
-    count({ status: "submitted", date_created: { $lt: waitBefore } }),
-    Promise.all(stars.map((s) => count({ status: "approved", rating: s }))),
-    Promise.all(stars.map((s) => count({ status: "rejected", rating: s }))),
+  const tally = async () => {
+    const counts = { pending: 0, published: 0, hidden: 0, thisMonth: 0, waiting: 0 };
+    const stars = [1, 2, 3, 4, 5].map((n) => ({ stars: n, published: 0, hidden: 0 }));
+    for (let page = 1; page <= 20; page++) {
+      const result = await backend.get<{ results: { rating: number; status: string; date_created?: string }[] }>(reviews, {
+        where: { deleted: { $ne: true } },
+        fields: "rating,status,date_created",
+        limit: 1000,
+        page,
+      });
+      const list = result?.results ?? [];
+      for (const r of list) {
+        const created = r.date_created ? Date.parse(r.date_created) : 0;
+        const star = stars[r.rating - 1];
+        if (created >= monthStart.getTime()) counts.thisMonth++;
+        if (r.status === "approved") {
+          counts.published++;
+          if (star) star.published++;
+        } else if (r.status === "rejected") {
+          counts.hidden++;
+          if (star) star.hidden++;
+        } else {
+          counts.pending++;
+          if (created && created < waitBefore) counts.waiting++;
+        }
+      }
+      if (list.length < 1000) break;
+    }
+    return { counts, stars };
+  };
+
+  const [{ counts, stars }, newest, lowest] = await Promise.all([
+    tally(),
     listReviews(backend, context, { limit: 5 }),
     backend.get<{ results: Record<string, any>[] }>("/products", {
       where: { [`$app.${context.appId}.review_count`]: { $gt: 0 } },
@@ -205,22 +227,16 @@ export async function overview(backend: SwellBackendAPI, context: SwellRequestCo
       limit: 5,
     }),
   ]);
-  const total = starPublished.reduce((sum, n, i) => sum + n * (i + 1), 0);
+  const total = stars.reduce((sum, s) => sum + s.published * s.stars, 0);
   return {
-    counts: { pending, published: publishedCount, hidden, thisMonth, waiting },
-    rating: publishedCount ? Math.round((total / publishedCount) * 10) / 10 : 0,
-    stars: stars.map((s, i) => ({
-      stars: s,
-      published: starPublished[i],
-      hidden: starHidden[i],
-      // Share of decided reviews that were published: a store hiding far more low-star reviews should look again
-      publishedRate: starPublished[i] + starHidden[i] ? Math.round((starPublished[i] / (starPublished[i] + starHidden[i])) * 100) : null,
-    })),
+    counts,
+    rating: counts.published ? Math.round((total / counts.published) * 10) / 10 : 0,
+    stars,
     newest: newest.reviews,
     lowest: (lowest?.results ?? []).map((p) => ({
-      id: p.id,
-      name: p.name,
-      image: p.images?.[0]?.file?.url ?? null,
+      id: p.id as string,
+      name: p.name as string,
+      image: (p.images?.[0]?.file?.url ?? null) as string | null,
       rating: Number(p.$app?.[context.appId]?.rating) || 0,
       count: Number(p.$app?.[context.appId]?.review_count) || 0,
     })),
