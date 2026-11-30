@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AdminReview } from "@/lib/admin";
 import { REJECT_REASONS, type RejectReason } from "@/lib/labels";
-import { formatDate, Stars, StatusBadge } from "./bits";
+import { Email, formatDate, Stars, StatusBadge } from "./bits";
 import { K } from "./kit";
 import { api, useToast } from "./shell";
 
@@ -165,7 +165,12 @@ export default function ReviewPanel({
                 <dt>Reviewer</dt>
                 <dd>
                   {r.name || "A shopper"}
-                  {r.email && <span className="muted"> · {r.email}</span>}
+                  {r.email && (
+                    <span className="muted">
+                      {" · "}
+                      <Email value={r.email} />
+                    </span>
+                  )}
                   {r.account_id && (
                     <>
                       {" · "}
@@ -240,6 +245,12 @@ export default function ReviewPanel({
                   <span className="sk" style={{ height: 36 }} />
                 ) : (
                   <ul className="timeline small">
+                    {!detail.review.history?.length && (
+                      <li>
+                        <span>Submitted</span>
+                        <span className="muted">{formatDate(detail.review.date_created)}</span>
+                      </li>
+                    )}
                     {(detail.review.history || []).map((h, i) => (
                       <li key={i}>
                         <span>

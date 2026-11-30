@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { AdminReview } from "@/lib/admin";
 import { REJECT_REASONS, type RejectReason } from "@/lib/labels";
-import { formatDate, plural, Stars, StatusBadge, Thumb } from "./bits";
+import { Email, formatDate, plural, Stars, StatusBadge, Thumb } from "./bits";
 import { K } from "./kit";
 import ReviewPanel from "./review-panel";
 import { api, useToast } from "./shell";
@@ -277,7 +277,9 @@ export default function Inbox({
                     {r.email && (
                       <>
                         <br />
-                        <span className="muted small">{r.email}</span>
+                        <span className="muted small">
+                          <Email value={r.email} />
+                        </span>
                       </>
                     )}
                   </td>

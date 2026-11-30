@@ -42,7 +42,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <head>
         <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
         <link rel="modulepreload" href={KIT} />
-        <script type="module" dangerouslySetInnerHTML={{ __html: configure }} />
+        <script type="module" data-cfasync="false" dangerouslySetInnerHTML={{ __html: configure }} />
       </head>
       <body>
         <Shell

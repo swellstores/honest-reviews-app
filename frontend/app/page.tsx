@@ -95,7 +95,7 @@ export default async function OverviewPage() {
                         <span>
                           {r.product?.name ?? "Deleted product"}
                           <br />
-                          <span className="muted small">
+                          <span className="muted small" style={{ whiteSpace: "nowrap" }}>
                             {r.name || "A shopper"} · {formatDate(r.date_created)}
                           </span>
                         </span>
