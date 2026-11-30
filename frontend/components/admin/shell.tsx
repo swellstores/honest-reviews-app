@@ -36,7 +36,8 @@ export function Shell({ pending, children }: { pending: ReactNode; children: Rea
   const show = useCallback((message: string, tone?: "danger") => {
     if (timer.current) clearTimeout(timer.current);
     setToast({ message, tone });
-    timer.current = setTimeout(() => setToast(null), 4500);
+    // An error stays longer, and screen readers announce it at once
+    timer.current = setTimeout(() => setToast(null), tone ? 7000 : 4500);
   }, []);
 
   useEffect(() => {
@@ -73,7 +74,7 @@ export function Shell({ pending, children }: { pending: ReactNode; children: Rea
         {children}
       </main>
       {toast && (
-        <div className={`toast${toast.tone ? ` ${toast.tone}` : ""}`} role="status" aria-live="polite">
+        <div className={`toast${toast.tone ? ` ${toast.tone}` : ""}`} role={toast.tone ? "alert" : "status"} aria-live={toast.tone ? "assertive" : "polite"}>
           {toast.message}
         </div>
       )}

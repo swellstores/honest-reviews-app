@@ -57,7 +57,11 @@ export async function handle(work: () => Promise<Response>): Promise<Response> {
     if (error instanceof SwellError) {
       const status = error.code === "store_user_required" ? 401 : error.status && error.status >= 400 ? error.status : 500;
       if (status >= 500) console.error(error);
-      return json({ error: status >= 500 ? "Something went wrong. Please try again." : error.message }, status);
+      // A write the store's own rules refused carries a map of fields to messages, not words for a person
+      const body = error.body as Record<string, { message?: unknown }> | undefined;
+      const refused = body && typeof body === "object" && !("error" in body) ? Object.values(body)[0] : undefined;
+      const message = refused ? (typeof refused?.message === "string" ? refused.message : "Check what you entered and try again.") : error.message;
+      return json({ error: status >= 500 ? "Something went wrong. Please try again." : message }, status);
     }
     console.error(error);
     return json({ error: "Something went wrong. Please try again." }, 500);

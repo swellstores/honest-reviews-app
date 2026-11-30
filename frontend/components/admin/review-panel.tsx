@@ -76,13 +76,21 @@ export default function ReviewPanel({
 
   useEffect(() => {
     load();
+  }, [load]);
+
+  // Focus starts on the close button and goes back to where it was (the row) when the panel closes
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") close.current();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [load]);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      before?.focus?.();
+    };
+  }, []);
 
   const act = async (body: Record<string, unknown>, done: string, key = String(body.action)) => {
     setBusy(key);
