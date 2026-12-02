@@ -126,7 +126,7 @@
 					]
 				}
 			],
-			"script": "frontend://embed.js?v=2",
+			"script": "frontend://embed.js?v=3",
 			"integrity": "auto"
 		},
 		"data": [

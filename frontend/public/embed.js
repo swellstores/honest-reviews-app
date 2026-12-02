@@ -17,6 +17,8 @@
     '.small{font-size:.875em}' +
     '.stars{display:inline-flex;gap:1px;color:var(--swell-color-accent,#b7791f);font-size:1.1em;letter-spacing:0;line-height:1}' +
     '.stars .off{color:var(--swell-color-border,#d6d3d1)}' +
+    '.stars .half{background:linear-gradient(90deg,var(--swell-color-accent,#b7791f) 50%,var(--swell-color-border,#d6d3d1) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}' +
+    '.stars .half:dir(rtl){background-image:linear-gradient(270deg,var(--swell-color-accent,#b7791f) 50%,var(--swell-color-border,#d6d3d1) 50%)}' +
     '.summary{display:grid;gap:calc(var(--swell-space,8px)*3);grid-template-columns:minmax(0,1fr);align-items:start}' +
     '@media (min-width:640px){.summary{grid-template-columns:minmax(160px,220px) minmax(0,1fr) auto}}' +
     '.avg{display:grid;gap:4px}.avg strong{font-size:2.4em;line-height:1;font-family:var(--swell-font-heading,inherit)}' +
@@ -94,8 +96,9 @@
 
   function stars(rating, label) {
     var wrap = h('span', { class: 'stars', role: 'img', 'aria-label': label });
-    var full = Math.round(rating);
-    for (var i = 1; i <= 5; i++) wrap.append(h('span', { class: i <= full ? 'on' : 'off', 'aria-hidden': 'true' }, '★'));
+    // To the nearest half star: 4.3 shows four and a half
+    var shown = Math.round(rating * 2) / 2;
+    for (var i = 1; i <= 5; i++) wrap.append(h('span', { class: i <= shown ? 'on' : i - 0.5 === shown ? 'half' : 'off', 'aria-hidden': 'true' }, '★'));
     return wrap;
   }
 
