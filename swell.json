@@ -5,6 +5,7 @@
 	"description": "Collect, moderate and show product reviews, with stars on products",
 	"repository_url": "https://github.com/swellstores/honest-reviews-app",
 	"support_email": "support@swell.is",
+	"documentation_url": "https://developers.swell.is/app-guides/honest-reviews",
 	"images": [
 		{
 			"id": "product-reviews",
@@ -21,7 +22,7 @@
 		{
 			"id": "inbox",
 			"title": "One inbox for every review",
-			"description": "Publish, reply, feature or hide reviews, with search and filters by status and stars.",
+			"description": "Publish, feature or hide reviews, with search and filters by status and stars. Open one to reply.",
 			"image_src": "assets/screenshots/3-inbox.png"
 		},
 		{

@@ -15,4 +15,4 @@ Collect product reviews, decide which ones show, and put stars on your products.
 
 **Setup:** install the app, then add the Product reviews and Star rating blocks to your product page in your storefront's editor. The blocks need a storefront that supports Swell app blocks, such as any Wave theme.
 
-Honest Reviews is free and open source under the MIT license.
+Honest Reviews is free and open source under the MIT license. [See the source on GitHub](https://github.com/swellstores/honest-reviews-app).
