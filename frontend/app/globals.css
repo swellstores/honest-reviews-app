@@ -1,5 +1,12 @@
-/* The admin pages, drawn like the Swell dashboard around them. Colors come from --hr-* (lib/dashboard-theme.ts, set
-   in the layout); sizes follow the dashboard's own classes (13px text, 32px buttons, 34px fields, 8px cards). */
+/* The admin pages, drawn like the Swell dashboard around them. Colors and radii are the dashboard's own
+   --swell-dashboard-* tokens (/.swell/ui/v1/dashboard.css, loaded in the layout); sizes follow the dashboard's own
+   classes (13px text, 32px buttons, 34px fields, 8px cards). */
+:root {
+  --hr-star: #d98a0b;
+}
+:root[data-theme="dark"] {
+  --hr-star: #f0aa3c;
+}
 * {
   box-sizing: border-box;
 }
@@ -11,9 +18,9 @@ html[data-theme="dark"] {
 }
 body {
   margin: 0;
-  background: var(--hr-canvas);
-  color: var(--hr-text);
-  font-family: var(--hr-font);
+  background: var(--swell-dashboard-canvas);
+  color: var(--swell-dashboard-text);
+  font-family: var(--swell-dashboard-font);
   font-size: 13px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -56,7 +63,7 @@ button {
 .tabs {
   display: flex;
   gap: 2px;
-  border-bottom: 1px solid var(--hr-line);
+  border-bottom: 1px solid var(--swell-dashboard-border);
   margin-top: -8px;
 }
 .tabs a {
@@ -66,16 +73,16 @@ button {
   gap: 6px;
   height: 36px;
   padding: 0 12px;
-  color: var(--hr-muted);
+  color: var(--swell-dashboard-muted);
   font-weight: 500;
   text-decoration: none;
-  border-radius: var(--hr-r) var(--hr-r) 0 0;
+  border-radius: var(--swell-dashboard-radius) var(--swell-dashboard-radius) 0 0;
 }
 .tabs a:hover {
-  color: var(--hr-text);
+  color: var(--swell-dashboard-text);
 }
 .tabs a[aria-current="page"] {
-  color: var(--hr-text);
+  color: var(--swell-dashboard-text);
 }
 .tabs a[aria-current="page"]::after {
   content: "";
@@ -84,7 +91,7 @@ button {
   right: 6px;
   bottom: -1px;
   height: 2px;
-  background: var(--hr-accent);
+  background: var(--swell-dashboard-accent);
   border-radius: 2px 2px 0 0;
 }
 .tabs a:first-child {
@@ -98,8 +105,8 @@ button {
   height: 18px;
   padding: 0 5px;
   border-radius: 9px;
-  background: var(--hr-warn-soft);
-  color: var(--hr-warn);
+  background: var(--swell-dashboard-warning-soft);
+  color: var(--swell-dashboard-warning);
   font-size: 11px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -107,9 +114,9 @@ button {
 
 /* ----- cards ----- */
 .card {
-  background: var(--hr-surface);
-  border: 1px solid var(--hr-line);
-  border-radius: var(--hr-r-lg);
+  background: var(--swell-dashboard-surface);
+  border: 1px solid var(--swell-dashboard-border);
+  border-radius: var(--swell-dashboard-radius-lg);
   min-width: 0;
 }
 .card-head {
@@ -126,7 +133,7 @@ button {
 }
 .card-sub {
   margin-top: 2px;
-  color: var(--hr-muted);
+  color: var(--swell-dashboard-muted);
 }
 .card-body {
   padding: 14px 18px 16px;
@@ -158,10 +165,10 @@ button {
   text-decoration: none;
 }
 a.stat:hover {
-  border-color: var(--hr-line-strong);
+  border-color: var(--swell-dashboard-border-strong);
 }
 .stat-label {
-  color: var(--hr-muted);
+  color: var(--swell-dashboard-muted);
   font-size: 12.5px;
 }
 .stat-value {
@@ -177,23 +184,23 @@ a.stat:hover {
   gap: 12px;
   flex-wrap: wrap;
   padding: 12px 18px;
-  border-radius: var(--hr-r-lg);
+  border-radius: var(--swell-dashboard-radius-lg);
   border: 1px solid transparent;
 }
 .notice.warn {
-  background: var(--hr-warn-soft);
-  color: var(--hr-text);
+  background: var(--swell-dashboard-warning-soft);
+  color: var(--swell-dashboard-text);
 }
 .notice.ok {
-  background: var(--hr-ok-soft);
+  background: var(--swell-dashboard-success-soft);
 }
 .notice.danger {
-  background: var(--hr-danger-soft);
+  background: var(--swell-dashboard-danger-soft);
 }
 
 /* ----- text bits ----- */
 .muted {
-  color: var(--hr-muted);
+  color: var(--swell-dashboard-muted);
 }
 .small {
   font-size: 12.5px;
@@ -230,7 +237,7 @@ a.stat:hover {
   line-height: 1;
 }
 .stars .off {
-  color: var(--hr-line-strong);
+  color: var(--swell-dashboard-border-strong);
 }
 .badge {
   display: inline-flex;
@@ -238,35 +245,35 @@ a.stat:hover {
   height: 21px;
   padding: 0 8px;
   border-radius: 999px;
-  border: 1px solid var(--hr-line);
-  background: var(--hr-raised);
-  color: var(--hr-text-2);
+  border: 1px solid var(--swell-dashboard-border);
+  background: var(--swell-dashboard-raised);
+  color: var(--swell-dashboard-text-secondary);
   font-size: 11.5px;
   font-weight: 500;
   white-space: nowrap;
 }
 .badge.ok {
-  background: var(--hr-ok-soft);
-  color: var(--hr-ok);
+  background: var(--swell-dashboard-success-soft);
+  color: var(--swell-dashboard-success);
   border-color: transparent;
 }
 .badge.warn {
-  background: var(--hr-warn-soft);
-  color: var(--hr-warn);
+  background: var(--swell-dashboard-warning-soft);
+  color: var(--swell-dashboard-warning);
   border-color: transparent;
 }
 .badge.danger {
-  background: var(--hr-danger-soft);
-  color: var(--hr-danger);
+  background: var(--swell-dashboard-danger-soft);
+  color: var(--swell-dashboard-danger);
   border-color: transparent;
 }
 .thumb {
   width: 32px;
   height: 32px;
   flex: none;
-  border-radius: var(--hr-r-sm);
-  background: var(--hr-raised);
-  border: 1px solid var(--hr-line);
+  border-radius: var(--swell-dashboard-radius-sm);
+  background: var(--swell-dashboard-raised);
+  border: 1px solid var(--swell-dashboard-border);
   object-fit: cover;
   display: block;
 }
@@ -274,7 +281,7 @@ a.stat:hover {
   background: none;
   border: 0;
   padding: 0;
-  color: var(--hr-accent);
+  color: var(--swell-dashboard-accent);
   cursor: pointer;
   text-decoration: none;
 }
@@ -288,7 +295,7 @@ a.stat:hover {
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border-bottom: 1px solid var(--hr-line);
+  border-bottom: 1px solid var(--swell-dashboard-border);
   flex-wrap: wrap;
   min-height: 55px;
 }
@@ -311,15 +318,15 @@ table.tbl {
 .tbl th {
   text-align: left;
   font-weight: 500;
-  color: var(--hr-muted);
+  color: var(--swell-dashboard-muted);
   font-size: 12px;
   padding: 9px 12px;
-  border-bottom: 1px solid var(--hr-line);
+  border-bottom: 1px solid var(--swell-dashboard-border);
   white-space: nowrap;
 }
 .tbl td {
   padding: 10px 12px;
-  border-bottom: 1px solid var(--hr-line);
+  border-bottom: 1px solid var(--swell-dashboard-border);
   vertical-align: middle;
 }
 .tbl tr:last-child td {
@@ -332,10 +339,10 @@ table.tbl {
   cursor: pointer;
 }
 .tbl tbody tr.clickable:hover td {
-  background: var(--hr-hover);
+  background: var(--swell-dashboard-hover);
 }
 .tbl tbody tr.selected td {
-  background: var(--hr-accent-soft);
+  background: var(--swell-dashboard-accent-soft);
 }
 .tbl .check {
   width: 36px;
@@ -362,7 +369,7 @@ table.tbl {
   white-space: nowrap;
 }
 .review-cell .excerpt {
-  color: var(--hr-text-2);
+  color: var(--swell-dashboard-text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -379,8 +386,8 @@ table.tbl {
   justify-content: space-between;
   gap: 8px;
   padding: 10px 14px;
-  border-top: 1px solid var(--hr-line);
-  color: var(--hr-muted);
+  border-top: 1px solid var(--swell-dashboard-border);
+  color: var(--swell-dashboard-muted);
   font-size: 12.5px;
 }
 .empty {
@@ -410,9 +417,9 @@ table.tbl {
   right: 0;
   bottom: 0;
   width: min(520px, 100vw);
-  background: var(--hr-surface);
-  border-left: 1px solid var(--hr-line);
-  box-shadow: 0 24px 64px -16px var(--hr-pop);
+  background: var(--swell-dashboard-surface);
+  border-left: 1px solid var(--swell-dashboard-border);
+  box-shadow: var(--swell-dashboard-shadow-pop);
   display: flex;
   flex-direction: column;
   animation: slide 200ms cubic-bezier(0.2, 0, 0, 1) both;
@@ -423,7 +430,7 @@ table.tbl {
   justify-content: space-between;
   gap: 10px;
   padding: 14px 18px;
-  border-bottom: 1px solid var(--hr-line);
+  border-bottom: 1px solid var(--swell-dashboard-border);
 }
 .drawer-body {
   flex: 1 1 auto;
@@ -439,7 +446,7 @@ table.tbl {
   gap: 8px;
   flex-wrap: wrap;
   padding: 12px 18px;
-  border-top: 1px solid var(--hr-line);
+  border-top: 1px solid var(--swell-dashboard-border);
 }
 .drawer h2 {
   font-size: 17px;
@@ -449,7 +456,7 @@ table.tbl {
 .section-label {
   font-size: 12px;
   font-weight: 500;
-  color: var(--hr-muted);
+  color: var(--swell-dashboard-muted);
   margin-bottom: 6px;
 }
 .facts {
@@ -459,7 +466,7 @@ table.tbl {
   margin: 0;
 }
 .facts dt {
-  color: var(--hr-muted);
+  color: var(--swell-dashboard-muted);
 }
 .facts dd {
   margin: 0;
@@ -479,8 +486,8 @@ table.tbl {
   width: 96px;
   height: 96px;
   object-fit: cover;
-  border-radius: var(--hr-r);
-  border: 1px solid var(--hr-line);
+  border-radius: var(--swell-dashboard-radius);
+  border: 1px solid var(--swell-dashboard-border);
   display: block;
 }
 .photo.hidden img {
@@ -504,16 +511,16 @@ table.tbl {
   display: inline-grid;
   place-items: center;
   border: 0;
-  border-radius: var(--hr-r);
+  border-radius: var(--swell-dashboard-radius);
   background: none;
-  color: var(--hr-muted);
+  color: var(--swell-dashboard-muted);
   cursor: pointer;
   font-size: 18px;
   line-height: 1;
 }
 .x:hover {
-  background: var(--hr-hover);
-  color: var(--hr-text);
+  background: var(--swell-dashboard-hover);
+  color: var(--swell-dashboard-text);
 }
 
 /* ----- charts and toasts ----- */
@@ -527,7 +534,7 @@ table.tbl {
 .track {
   height: 6px;
   border-radius: 3px;
-  background: var(--hr-raised);
+  background: var(--swell-dashboard-raised);
   overflow: hidden;
 }
 .fill {
@@ -543,23 +550,23 @@ table.tbl {
   left: 50%;
   transform: translateX(-50%);
   padding: 9px 14px;
-  border-radius: var(--hr-r-lg);
-  background: var(--hr-text);
-  color: var(--hr-surface);
+  border-radius: var(--swell-dashboard-radius-lg);
+  background: var(--swell-dashboard-text);
+  color: var(--swell-dashboard-surface);
   font-weight: 500;
-  box-shadow: 0 12px 32px -12px var(--hr-pop);
+  box-shadow: var(--swell-dashboard-shadow-pop);
   animation: fade 160ms linear both;
 }
 .toast.danger {
-  background: var(--hr-danger);
+  background: var(--swell-dashboard-danger);
   color: #fff;
 }
 
 /* ----- placeholders while a page's data loads ----- */
 .sk {
   display: block;
-  border-radius: var(--hr-r-sm);
-  background: var(--hr-raised);
+  border-radius: var(--swell-dashboard-radius-sm);
+  background: var(--swell-dashboard-raised);
   animation: pulse 1.2s ease-in-out infinite;
 }
 .sk-row {
@@ -567,7 +574,7 @@ table.tbl {
   align-items: center;
   gap: 16px;
   padding: 14px 12px;
-  border-bottom: 1px solid var(--hr-line);
+  border-bottom: 1px solid var(--swell-dashboard-border);
 }
 .sk-row:last-child {
   border-bottom: 0;
@@ -609,40 +616,40 @@ table.tbl {
   justify-content: center;
   height: 32px;
   padding: 0 12px;
-  border-radius: var(--hr-r);
-  border: 1px solid var(--hr-accent);
-  background: var(--hr-accent);
-  color: var(--hr-accent-ink);
+  border-radius: var(--swell-dashboard-radius);
+  border: 1px solid var(--swell-dashboard-accent);
+  background: var(--swell-dashboard-accent);
+  color: var(--swell-dashboard-accent-ink);
   font-weight: 500;
   white-space: nowrap;
 }
 :is(swell-button:not(:defined), [data-kit="swell-button"])[variant="secondary"],
 :is(swell-button:not(:defined), [data-kit="swell-button"])[variant="destructive"] {
-  background: var(--hr-raised);
-  border-color: var(--hr-line-strong);
-  color: var(--hr-text);
+  background: var(--swell-dashboard-raised);
+  border-color: var(--swell-dashboard-border-strong);
+  color: var(--swell-dashboard-text);
 }
 :is(swell-button:not(:defined), [data-kit="swell-button"])[appearance="plain"] {
   background: none;
   border-color: transparent;
-  color: var(--hr-text);
+  color: var(--swell-dashboard-text);
 }
 :is(swell-button:not(:defined), [data-kit="swell-button"])[size="small"] {
   height: 26px;
   padding: 0 9px;
   font-size: 12.5px;
-  border-radius: var(--hr-r-sm);
+  border-radius: var(--swell-dashboard-radius-sm);
 }
 :is(swell-input:not(:defined), swell-select:not(:defined), [data-kit="swell-input"], [data-kit="swell-select"]) {
   display: block;
   height: 34px;
-  border: 1px solid var(--hr-line-strong);
-  border-radius: var(--hr-r);
-  background: var(--hr-field);
+  border: 1px solid var(--swell-dashboard-border-strong);
+  border-radius: var(--swell-dashboard-radius);
+  background: var(--swell-dashboard-field);
 }
 :is(swell-input:not(:defined), swell-select:not(:defined), [data-kit="swell-input"], [data-kit="swell-select"])[size="small"] {
   height: 26px;
-  border-radius: var(--hr-r-sm);
+  border-radius: var(--swell-dashboard-radius-sm);
 }
 :is(swell-select:not(:defined), [data-kit="swell-select"]) > *,
 :is(swell-popover:not(:defined), [data-kit="swell-popover"]) > :not([slot="trigger"]) {
@@ -651,17 +658,17 @@ table.tbl {
 :is(swell-textarea:not(:defined), [data-kit="swell-textarea"]) {
   display: block;
   height: 96px;
-  border: 1px solid var(--hr-line-strong);
-  border-radius: var(--hr-r);
-  background: var(--hr-field);
+  border: 1px solid var(--swell-dashboard-border-strong);
+  border-radius: var(--swell-dashboard-radius);
+  background: var(--swell-dashboard-field);
 }
 :is(swell-checkbox:not(:defined), [data-kit="swell-checkbox"]) {
   display: inline-block;
   width: 16px;
   height: 16px;
-  border: 1px solid var(--hr-line-strong);
-  border-radius: var(--hr-r-sm);
-  background: var(--hr-field);
+  border: 1px solid var(--swell-dashboard-border-strong);
+  border-radius: var(--swell-dashboard-radius-sm);
+  background: var(--swell-dashboard-field);
   vertical-align: middle;
 }
 :is(swell-switch:not(:defined), [data-kit="swell-switch"]) {
@@ -672,9 +679,9 @@ table.tbl {
   display: inline-flex;
   gap: 2px;
   padding: 3px;
-  border-radius: var(--hr-r);
-  background: var(--hr-raised);
-  border: 1px solid var(--hr-line);
+  border-radius: var(--swell-dashboard-radius);
+  background: var(--swell-dashboard-raised);
+  border: 1px solid var(--swell-dashboard-border);
 }
 :is(swell-radio-option:not(:defined), [data-kit="swell-radio-option"]) {
   display: inline-flex;
@@ -682,14 +689,14 @@ table.tbl {
   gap: 5px;
   height: 26px;
   padding: 0 10px;
-  border-radius: var(--hr-r-sm);
-  color: var(--hr-text-2);
+  border-radius: var(--swell-dashboard-radius-sm);
+  color: var(--swell-dashboard-text-secondary);
   font-weight: 500;
   white-space: nowrap;
 }
 :is(swell-radio:not(:defined), [data-kit="swell-radio"]) > [data-on] {
-  background: var(--hr-surface);
-  color: var(--hr-text);
+  background: var(--swell-dashboard-surface);
+  color: var(--swell-dashboard-text);
 }
 :is(swell-popover:not(:defined), [data-kit="swell-popover"]) {
   display: inline-block;
@@ -703,30 +710,30 @@ table.tbl {
   gap: 6px;
   height: 32px;
   padding: 0 12px;
-  border-radius: var(--hr-r);
-  border: 1px solid var(--hr-line-strong);
-  background: var(--hr-raised);
-  color: var(--hr-text);
+  border-radius: var(--swell-dashboard-radius);
+  border: 1px solid var(--swell-dashboard-border-strong);
+  background: var(--swell-dashboard-raised);
+  color: var(--swell-dashboard-text);
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
 }
 .btn:hover {
-  background: color-mix(in srgb, var(--hr-raised), var(--hr-text) 5%);
+  background: color-mix(in srgb, var(--swell-dashboard-raised), var(--swell-dashboard-text) 5%);
 }
 .btn.primary {
-  background: var(--hr-accent);
-  border-color: var(--hr-accent);
-  color: var(--hr-accent-ink);
+  background: var(--swell-dashboard-accent);
+  border-color: var(--swell-dashboard-accent);
+  color: var(--swell-dashboard-accent-ink);
 }
 .btn.primary:hover {
-  background: var(--hr-accent-strong);
-  border-color: var(--hr-accent-strong);
+  background: var(--swell-dashboard-accent-strong);
+  border-color: var(--swell-dashboard-accent-strong);
 }
 .btn.sm {
   height: 26px;
   padding: 0 9px;
   font-size: 12.5px;
-  border-radius: var(--hr-r-sm);
+  border-radius: var(--swell-dashboard-radius-sm);
 }

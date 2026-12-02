@@ -24,6 +24,11 @@
 					"placements": [
 						"inline"
 					],
+					"position": {
+						"page": "product",
+						"section": "product_details",
+						"after": "product_title"
+					},
 					"props": [
 						{
 							"id": "show_count",
@@ -121,7 +126,7 @@
 					]
 				}
 			],
-			"script": "frontend://embed.js?v=1",
+			"script": "frontend://embed.js?v=2",
 			"integrity": "auto"
 		},
 		"data": [

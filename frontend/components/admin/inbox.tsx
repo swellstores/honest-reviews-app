@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { AdminReview } from "@/lib/admin";
 import { REJECT_REASONS, type RejectReason } from "@/lib/labels";
-import { Email, formatDate, plural, Stars, StatusBadge, Thumb } from "./bits";
+import { formatDate, plural, Stars, StatusBadge, Thumb } from "./bits";
 import { K } from "./kit";
 import ReviewPanel from "./review-panel";
 import { api, useToast } from "./shell";
@@ -269,7 +269,7 @@ export default function Inbox({
                   <td>
                     {r.name || "A shopper"}
                     {r.verified_buyer && (
-                      <span className="small" style={{ color: "var(--hr-ok)" }} title="Verified buyer">
+                      <span className="small" style={{ color: "var(--swell-dashboard-success)" }} title="Verified buyer">
                         {" "}
                         ✓
                       </span>
@@ -278,7 +278,7 @@ export default function Inbox({
                       <>
                         <br />
                         <span className="muted small">
-                          <Email value={r.email} />
+                          {r.email}
                         </span>
                       </>
                     )}

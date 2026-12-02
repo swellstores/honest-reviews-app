@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Shell } from "@/components/admin/shell";
-import { kitConfig, THEME_CSS } from "@/lib/dashboard-theme";
 import { dashboardScheme, pageAdmin } from "@/lib/page";
 import { appPath } from "@/lib/swell";
 import "./globals.css";
@@ -11,9 +10,11 @@ export const metadata: Metadata = {
   description: "Manage your store's product reviews",
 };
 
-// Swell UI comes from the Swell platform, which serves it on every app's own address. Configured here, before any
-// element's code arrives, so the elements first appear in the dashboard's look.
+// Swell UI and the dashboard's look come from the Swell platform, which serves them on every app's own address:
+// dashboard.css holds the dashboard's colors as --swell-dashboard-* variables, dashboard.js the Swell UI settings that
+// draw the kit's elements like the dashboard's own controls. Configured here, before any element's code arrives.
 const KIT = "/.swell/ui/v1/index.js";
+const DASHBOARD = "/.swell/ui/v1/dashboard";
 const ELEMENTS = ["button", "input", "select", "select-option", "radio", "radio-option", "checkbox", "popover", "textarea", "switch", "chip"].map((name) => `swell-${name}`);
 
 // How many reviews wait for approval, next to the "All reviews" tab. It arrives after the page's frame.
@@ -36,12 +37,13 @@ async function PendingCount() {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const scheme = await dashboardScheme();
   // Configure first, then fetch the elements these pages use while the page's own code loads
-  const configure = `import{configure,load}from"${KIT}";configure(${JSON.stringify(kitConfig(scheme)).replace(/</g, "\\u003c")});load(${JSON.stringify(ELEMENTS)}).catch(()=>{});`;
+  const configure = `import{configure,load}from"${KIT}";import look from"${DASHBOARD}.js";configure({...look,theme:"${scheme}"});load(${JSON.stringify(ELEMENTS)}).catch(()=>{});`;
   return (
     <html lang="en" data-theme={scheme}>
       <head>
-        <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
+        <link rel="stylesheet" href={`${DASHBOARD}.css`} />
         <link rel="modulepreload" href={KIT} />
+        <link rel="modulepreload" href={`${DASHBOARD}.js`} />
         <script type="module" data-cfasync="false" dangerouslySetInnerHTML={{ __html: configure }} />
       </head>
       <body>

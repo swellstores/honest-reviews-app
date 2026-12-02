@@ -1,4 +1,4 @@
-import { Email, formatDate, NotConnected } from "@/components/admin/bits";
+import { formatDate, NotConnected } from "@/components/admin/bits";
 import AskBuyers from "@/components/admin/requests";
 import { requestsOverview } from "@/lib/admin";
 import { pageAdmin } from "@/lib/page";
@@ -70,7 +70,7 @@ export default async function RequestsPage() {
                       {r.name || "A buyer"}
                       <br />
                       <span className="muted small">
-                        <Email value={r.email} />
+                        {r.email}
                       </span>
                     </td>
                     <td>

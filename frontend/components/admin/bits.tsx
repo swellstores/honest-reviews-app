@@ -39,20 +39,6 @@ export function Thumb({ src }: { src?: string | null }) {
   return src ? <img className="thumb" src={src} alt="" loading="lazy" /> : <span className="thumb" aria-hidden="true" />;
 }
 
-// An email address, split at the @: Cloudflare rewrites whole addresses it finds in a page's HTML, which React then
-// doesn't recognize. It reads and copies as one address.
-export function Email({ value }: { value: string }) {
-  const at = value.lastIndexOf("@");
-  if (at < 1) return <>{value}</>;
-  return (
-    <>
-      {value.slice(0, at)}
-      <span>@</span>
-      {value.slice(at + 1)}
-    </>
-  );
-}
-
 export function NotConnected() {
   return (
     <div className="card empty">

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AdminReview } from "@/lib/admin";
 import { REJECT_REASONS, type RejectReason } from "@/lib/labels";
-import { Email, formatDate, Stars, StatusBadge } from "./bits";
+import { formatDate, Stars, StatusBadge } from "./bits";
 import { K } from "./kit";
 import { api, useToast } from "./shell";
 
@@ -176,7 +176,7 @@ export default function ReviewPanel({
                   {r.email && (
                     <span className="muted">
                       {" · "}
-                      <Email value={r.email} />
+                      {r.email}
                     </span>
                   )}
                   {r.account_id && (
