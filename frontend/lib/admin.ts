@@ -240,8 +240,10 @@ export async function anonymizeCustomer(backend: SwellBackendAPI, context: Swell
   const email = account?.email?.toLowerCase();
   const date = new Date().toISOString();
   const reviews = appPath(context, "reviews");
-  const done = await eachPage(backend, reviews, email ? { $or: [{ account_id: accountId }, { email }] } : { account_id: accountId }, (id) =>
-    backend.put(`${reviews}/${id}`, {
+  const done = await eachPage(backend, reviews, email ? { $or: [{ account_id: accountId }, { email }] } : { account_id: accountId }, async (id, record) => {
+    // The photos' files go too, so their addresses stop working
+    for (const p of record.photos ?? []) if (p?.file?.id) await backend.delete(`/:files/${p.file.id}`).catch(() => null);
+    return backend.put(`${reviews}/${id}`, {
       account_id: null,
       name: "Former customer",
       email: null,
@@ -249,8 +251,8 @@ export async function anonymizeCustomer(backend: SwellBackendAPI, context: Swell
       ip_hash: null,
       photos: { $set: [] },
       history: { $push: { action: "anonymized", user_id: userId, date } },
-    }),
-  );
+    });
+  });
   const requests = appPath(context, "review-requests");
   await eachPage(backend, requests, email ? { $or: [{ account_id: accountId }, { email }] } : { account_id: accountId }, (id) =>
     backend.put(`${requests}/${id}`, { account_id: null, email: null, first_name: null }),
@@ -261,14 +263,16 @@ export async function anonymizeCustomer(backend: SwellBackendAPI, context: Swell
 }
 
 // Runs a change on every record matching `where`, 100 at a time; the change must make the record stop matching
-async function eachPage(backend: SwellBackendAPI, path: string, where: Record<string, unknown>, change: (id: string) => Promise<unknown>) {
+type PageRecord = { id: string; photos?: { file?: { id?: string } }[] };
+
+async function eachPage(backend: SwellBackendAPI, path: string, where: Record<string, unknown>, change: (id: string, record: PageRecord) => Promise<unknown>) {
   let done = 0;
   for (let round = 0; round < 50; round++) {
-    const page = await backend.get<{ results: { id: string }[] }>(path, { where, fields: "id", limit: 100 });
-    const ids = (page?.results ?? []).map((r) => r.id);
-    if (!ids.length) break;
-    await Promise.all(ids.map(change));
-    done += ids.length;
+    const page = await backend.get<{ results: PageRecord[] }>(path, { where, fields: "id,photos", limit: 100 });
+    const list = page?.results ?? [];
+    if (!list.length) break;
+    await Promise.all(list.map((r) => change(r.id, r)));
+    done += list.length;
   }
   return done;
 }

@@ -2,6 +2,8 @@ import type { SwellBackendAPI, SwellRequestContext } from "@swell/apps-sdk";
 import type { ImportRow } from "@/lib/import-format";
 import { REJECT_REASONS } from "@/lib/labels";
 import { adminContext, appPath, backendOf, fail, handle, json } from "@/lib/swell";
+import { stripPhotoMetadata } from "@/lib/photo-metadata";
+import { updateRating } from "@/lib/reviews";
 
 const MAX_ROWS = 25;
 const MAX_PHOTO_BYTES = 5_000_000;
@@ -27,6 +29,9 @@ export function POST(request: Request) {
         outcomes.push({ line: row.line, result: "failed", message: "Couldn't be saved" });
       }
     }
+    // Each product of the batch is rated once here; the functions skip imported reviews as they're created
+    const rated = new Set([...products.values()].filter((id): id is string => Boolean(id)));
+    await Promise.all([...rated].map((id) => updateRating(backend, context, id).catch((error) => console.error("Rating failed", id, error))));
     return json({ outcomes });
   });
 }
@@ -111,8 +116,10 @@ async function copyPhotos(backend: SwellBackendAPI, urls: unknown) {
       const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(8000) });
       const type = (res.headers.get("content-type") || "").split(";")[0].trim();
       if (!res.ok || !/^image\/(jpeg|png|webp|gif)$/.test(type)) continue;
-      const bytes = new Uint8Array(await res.arrayBuffer());
-      if (bytes.length > MAX_PHOTO_BYTES) continue;
+      const fetched = new Uint8Array(await res.arrayBuffer());
+      if (fetched.length > MAX_PHOTO_BYTES) continue;
+      // Shoppers' photos keep no location or camera data, as photos sent from the storefront don't
+      const bytes = stripPhotoMetadata(fetched, type);
       let binary = "";
       for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
       const file = await backend.post<Record<string, any>>("/:files", {

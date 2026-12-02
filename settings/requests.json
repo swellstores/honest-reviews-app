@@ -25,7 +25,7 @@
       "id": "store_url",
       "label": "Store address for review links",
       "type": "url",
-      "description": "Optional. Links go to the storefront the order came from; set this to use your own domain instead, such as https://shop.example.com.",
+      "description": "Optional. Links go to the swell.store address of the storefront the order came from; set this to use your own domain instead, such as https://shop.example.com.",
       "conditions": {
         "requests.enabled": true
       }

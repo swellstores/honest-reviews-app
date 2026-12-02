@@ -37,18 +37,31 @@ export default async function (req: SwellRequest) {
   }
   if (!time()) return { message: `Updated ${updated} older reviews. Run it again to finish.` };
 
-  const products = new Set<string>();
-  for (let page = 1; page <= 20 && time(); page++) {
+  // Product ratings, in id order, carrying on after the product the last unfinished run reached (kept in the app's
+  // settings record), so a large store finishes in a few runs instead of redoing the first products every time
+  const settingsPath = `/settings/${req.appId}`;
+  const saved = await req.swell.get(settingsPath).catch(() => null);
+  const after: string | null = saved?.progress?.recalculate_after ?? null;
+  const ids = new Set<string>();
+  for (let page = 1; time(); page++) {
     const result = await req.swell.get('/reviews', { fields: 'product_id', limit: 1000, page });
     const list = result?.results ?? [];
-    for (const r of list) if (r.product_id) products.add(r.product_id);
+    for (const r of list) if (r.product_id) ids.add(String(r.product_id));
     if (list.length < 1000) break;
   }
+  const products = [...ids].sort();
+  const todo = after ? products.filter((id) => id > after) : products;
   let rated = 0;
-  for (const id of products) {
-    if (!time()) return { message: `Updated ${updated} reviews and ${rated} of ${products.size} product ratings. Run it again to finish.` };
-    await updateProductRating(req, id);
-    rated++;
+  for (let i = 0; i < todo.length; i += 5) {
+    if (!time()) {
+      await req.swell.put(settingsPath, { progress: { recalculate_after: todo[i - 1] ?? after } }).catch(() => null);
+      const left = todo.length - rated;
+      return { message: `Updated ${updated} reviews and ${rated} product ratings; ${left} to go. Run it again to carry on.` };
+    }
+    const batch = todo.slice(i, i + 5);
+    await Promise.all(batch.map((id) => updateProductRating(req, id)));
+    rated += batch.length;
   }
+  if (after) await req.swell.put(settingsPath, { progress: { recalculate_after: null } }).catch(() => null);
   return { message: `Done: ${updated} older reviews updated, ${rated} product ratings recalculated.` };
 }

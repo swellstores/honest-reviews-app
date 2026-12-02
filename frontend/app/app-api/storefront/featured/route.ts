@@ -31,6 +31,8 @@ export function GET(request: Request) {
       });
       list = list.concat(more?.results ?? []);
     }
+    // Reviews of products that aren't on the storefront stay off it
+    list = list.filter((r) => (r.product as { active?: boolean } | undefined)?.active !== false);
     const count = Number(totals?.count) || 0;
     return json(
       {

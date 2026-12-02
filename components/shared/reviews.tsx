@@ -122,7 +122,7 @@ export function ReviewRow({ row, fetchFn, onChanged, showProduct }: { row: Row; 
       </div>
       {hiding && (
         <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
-          <swell-select label="Why hide it?" hint="Never for its rating. The reviewer is told why." value={reason} onchange={(e: Event) => setReason((e.currentTarget as HTMLSelectElement).value)}>
+          <swell-select label="Why hide it?" hint="Never for its rating. Reviewers we can email are told why." value={reason} onchange={(e: Event) => setReason((e.currentTarget as HTMLSelectElement).value)}>
             <swell-select-option value="">Choose a reason</swell-select-option>
             {(Object.keys(REJECT_REASONS) as RejectReason[]).map((r) => (
               <swell-select-option key={r} value={r}>

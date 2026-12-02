@@ -7,6 +7,7 @@ import { mapColumns, missingColumns, readRows, EXPORT_HEADERS } from '../fronten
 import { policyLines, readSettings, readText, TEXT_DEFAULTS } from '../frontend/lib/settings.ts';
 import { whereFor } from '../frontend/lib/admin.ts';
 import { cleanText, displayName, isEmail, publicReview } from '../frontend/lib/reviews.ts';
+import { stripPhotoMetadata } from '../frontend/lib/photo-metadata.ts';
 
 test('product rating: average to one decimal, counts per star, junk ignored', () => {
   assert.deepEqual(summarize([5, 4, 4, 3, 0, 6, 2.5]), {
@@ -148,4 +149,25 @@ test('import: rows without an id get a content id, stable across files; hidden r
   const hidden = readRows(parseCsv('rating,body,product_handle,status,hidden_reason\n1,Call me 555,socks,hidden,private_info\n'));
   assert.equal(hidden.rows[0].status, 'rejected');
   assert.equal(hidden.rows[0].reason, 'private_info');
+});
+
+test('imported photos lose their Exif, XMP and text blocks', () => {
+  const seg = (marker: number, body: number[]) => [0xff, marker, 0, body.length + 2, ...body];
+  const jpeg = new Uint8Array([0xff, 0xd8, ...seg(0xe0, [1, 2]), ...seg(0xe1, [9, 9, 9]), ...seg(0xed, [8]), ...seg(0xdb, [3]), 0xff, 0xda, 7, 7, 0xff, 0xd9]);
+  assert.deepEqual([...stripPhotoMetadata(jpeg, 'image/jpeg')], [0xff, 0xd8, ...seg(0xe0, [1, 2]), ...seg(0xdb, [3]), 0xff, 0xda, 7, 7, 0xff, 0xd9]);
+
+  const chunk = (name: string, body: number[]) => [0, 0, 0, body.length, ...[...name].map((c) => c.charCodeAt(0)), ...body, 1, 2, 3, 4];
+  const sig = [137, 80, 78, 71, 13, 10, 26, 10];
+  const png = new Uint8Array([...sig, ...chunk('IHDR', [5]), ...chunk('eXIf', [6]), ...chunk('tEXt', [7]), ...chunk('IDAT', [8]), ...chunk('IEND', [])]);
+  assert.deepEqual([...stripPhotoMetadata(png, 'image/png')], [...sig, ...chunk('IHDR', [5]), ...chunk('IDAT', [8]), ...chunk('IEND', [])]);
+
+  const riff = (name: string, body: number[]) => [...[...name].map((c) => c.charCodeAt(0)), body.length, 0, 0, 0, ...body];
+  const webpBody = [...riff('VP8X', [0x0c | 0x10, 0, 0, 0, 0, 0, 0, 0, 0, 0]), ...riff('VP8 ', [1, 2]), ...riff('EXIF', [3, 4]), ...riff('XMP ', [5, 6])];
+  const webp = new Uint8Array([82, 73, 70, 70, webpBody.length + 4, 0, 0, 0, 87, 69, 66, 80, ...webpBody]);
+  const out = stripPhotoMetadata(webp, 'image/webp');
+  const keptBody = [...riff('VP8X', [0x10, 0, 0, 0, 0, 0, 0, 0, 0, 0]), ...riff('VP8 ', [1, 2])];
+  assert.deepEqual([...out], [82, 73, 70, 70, keptBody.length + 4, 0, 0, 0, 87, 69, 66, 80, ...keptBody]);
+
+  const junk = new Uint8Array([1, 2, 3]);
+  assert.equal(stripPhotoMetadata(junk, 'image/jpeg'), junk);
 });

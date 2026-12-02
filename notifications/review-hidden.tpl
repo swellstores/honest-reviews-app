@@ -11,6 +11,6 @@
   <p style="margin:0 0 4px;color:#666;font-size:13px">{{ store.name | escape }}</p>
   <h1 style="margin:0 0 16px;font-size:20px">About your review of {{ product.name | escape }}</h1>
   <p style="margin:0 0 12px">Hi {{ name | default: "there"  | escape }}, thank you for your review{% if title %} "{{ title | escape }}"{% endif %}. We couldn't publish it because {{ why }}.</p>
-  <p style="margin:0 0 12px">We never hide reviews because of their rating. You're welcome to write a new review without that part. Reply to this email if you have questions.</p>
+  <p style="margin:0 0 12px">We never hide reviews because of their rating. If you'd like to change your review, or have questions, reply to this email.</p>
   <p style="margin:0;color:#666;font-size:14px">— {{ store.name | escape }}</p>
 </div>

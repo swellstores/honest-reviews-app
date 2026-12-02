@@ -104,9 +104,10 @@ export interface ProductInfo {
 export async function findProduct(backend: SwellBackendAPI, context: SwellRequestContext, idOrSlug: string): Promise<ProductInfo | null> {
   if (!/^[A-Za-z0-9_.-]{1,200}$/.test(idOrSlug)) return null;
   const product = await backend.get<Record<string, any> | null>(`/products/${encodeURIComponent(idOrSlug)}`, {
-    fields: "id,name,slug,$app",
+    fields: "id,name,slug,active,$app",
   });
-  if (!product?.id) return null;
+  // A product that isn't active isn't on the storefront, so neither are its rating and reviews
+  if (!product?.id || product.active === false) return null;
   const app = product.$app?.[context.appId] ?? {};
   return {
     id: product.id,
@@ -179,4 +180,31 @@ export function requireInt(value: unknown, min: number, max: number, message: st
   const n = Number(value);
   if (!Number.isInteger(n) || n < min || n > max) fail(message);
   return n;
+}
+
+// A product's rating from its published reviews, written onto the product: the same summary as the functions' own
+// (functions/lib/rating.ts), for the import, which rates each product once per batch instead of once per review
+export async function updateRating(backend: SwellBackendAPI, context: SwellRequestContext, productId: string) {
+  const counts = { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 };
+  let total = 0;
+  let n = 0;
+  for (let page = 1; page <= 50; page++) {
+    const result = await backend.get<{ results: { rating: number }[] }>(appPath(context, "reviews"), {
+      where: { product_id: productId, published: true },
+      fields: "rating",
+      limit: 1000,
+      page,
+    });
+    const list = result?.results ?? [];
+    for (const { rating } of list) {
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) continue;
+      counts[String(rating) as keyof typeof counts] += 1;
+      total += rating;
+      n += 1;
+    }
+    if (list.length < 1000) break;
+  }
+  await backend.put(`/products/${productId}`, {
+    $app: { [context.appId]: { rating: n ? Math.round((total / n) * 10) / 10 : 0, review_count: n, rating_counts: { $set: counts } } },
+  });
 }
