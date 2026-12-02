@@ -1,6 +1,6 @@
 {
 	"id": "honest_reviews",
-	"version": "2.0.0",
+	"version": "2.0.1",
 	"name": "Honest Reviews",
 	"description": "Collect, moderate and show product reviews, with stars on products",
 	"repository_url": "https://github.com/swellstores/honest-reviews-app",
