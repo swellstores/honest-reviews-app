@@ -152,7 +152,7 @@ export function POST(request: Request) {
       source: link ? "request" : "form",
       storefront_id: context.storefrontId,
       ip_hash: hash,
-      history: [{ action: publish ? "published" : "submitted", date: now }],
+      history: publish ? [{ action: "submitted", date: now }, { action: "published", date: now }] : [{ action: "submitted", date: now }],
     });
     if (!created?.id) fail("Your review couldn't be saved. Please try again.", 500);
 

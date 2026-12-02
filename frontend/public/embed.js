@@ -1,6 +1,7 @@
 // Honest Reviews storefront blocks (swell.json storefront.embeds). A storefront that supports Swell app blocks loads
 // this file once on pages that hold one of them, and mounts each placed block through its block registry.
-// Two blocks: product_reviews (product pages) and featured_reviews (home, content and category pages).
+// Three blocks: product_reviews (product pages), star_rating (inline in the product's info) and featured_reviews (home,
+// content and category pages).
 // Everything renders into the block's own shadow root, in the theme's colors and fonts (--swell-* properties), and
 // talks only to this app, through the storefront's app proxy (context.proxy).
 (function () {
@@ -35,6 +36,7 @@
     '.btn:focus-visible,.bar:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--swell-color-accent,#1a1a1a);outline-offset:2px}' +
     '.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}' +
     'select,input,textarea{font:inherit;color:inherit;background:var(--swell-color-background,#fff);border:1px solid var(--swell-color-border,#d6d3d1);border-radius:var(--swell-radius,6px);padding:8px 10px}' +
+    'select{-webkit-appearance:none;appearance:none;padding-right:32px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}' +
     'textarea{width:100%;min-height:140px;resize:vertical}input[type=text],input[type=email]{width:100%}' +
     '.list{display:grid;gap:0;margin:0;padding:0;list-style:none}' +
     '.review{display:grid;gap:8px;padding:calc(var(--swell-space,8px)*2.5) 0;border-top:1px solid var(--swell-color-border,#e7e5e4)}' +
