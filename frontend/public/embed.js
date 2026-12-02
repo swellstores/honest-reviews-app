@@ -513,10 +513,17 @@
     function onHash() {
       if (location.hash === '#write-review' && showForm && state.data) openForm(true);
     }
+    // The Star rating block's "Be the first to review" link
+    function onWrite() {
+      if (showForm && state.data) openForm(true);
+      else element.scrollIntoView({ block: 'start' });
+    }
     window.addEventListener('hashchange', onHash);
+    window.addEventListener('honest-reviews:write', onWrite);
     return function () {
       alive = false;
       window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('honest-reviews:write', onWrite);
       root.replaceChildren();
     };
   }
@@ -526,7 +533,8 @@
     return new Promise(function (resolve, reject) {
       if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return reject(new Error('Use a JPEG, PNG or WebP photo.'));
       if (file.size > 25e6) return reject(new Error('That photo is too large.'));
-      var url = URL.createObjectURL(file);
+      // Read as a data: address: storefronts' content rules may refuse blob: images
+      var reader = new FileReader();
       var img = new Image();
       img.onload = function () {
         var scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
@@ -534,7 +542,6 @@
         canvas.width = Math.round(img.naturalWidth * scale);
         canvas.height = Math.round(img.naturalHeight * scale);
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        URL.revokeObjectURL(url);
         var quality = 0.85;
         var data = canvas.toDataURL('image/jpeg', quality);
         while (data.length > 1000000 && quality > 0.4) {
@@ -544,11 +551,13 @@
         if (data.length > 1000000) return reject(new Error('That photo is too large.'));
         resolve({ type: 'image/jpeg', data: data.slice(data.indexOf(',') + 1) });
       };
-      img.onerror = function () {
-        URL.revokeObjectURL(url);
+      img.onerror = reader.onerror = function () {
         reject(new Error('That file isn’t a photo we can read.'));
       };
-      img.src = url;
+      reader.onload = function () {
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
     });
   }
 
@@ -568,7 +577,14 @@
         var label = ratedLabel(d.rating, d.count);
         if (!d.count) {
           if (props.show_empty === false) return;
-          root.replaceChildren(h('p', { class: 'meta small' }, h('a', { href: '#write-review', class: 'muted' }, 'Be the first to review this product')));
+          // Opens the Product reviews block's form; says "No reviews yet" on pages without that block
+          var first = h('a', { href: '#write-review', class: 'muted' }, 'Be the first to review this product');
+          first.addEventListener('click', function (event) {
+            event.preventDefault();
+            if (document.getElementById('reviews')) window.dispatchEvent(new CustomEvent('honest-reviews:write'));
+            else first.replaceWith(h('span', { class: 'muted' }, 'No reviews yet'));
+          });
+          root.replaceChildren(h('p', { class: 'meta small' }, first));
           return;
         }
         var line = h(

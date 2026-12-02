@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { AdminReview } from "@/lib/admin";
 import { REJECT_REASONS, type RejectReason } from "@/lib/labels";
@@ -58,6 +58,8 @@ export default function Inbox({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState(params.get("search") || "");
   const [open, setOpen] = useState<{ id: string; hiding?: boolean } | null>(() => (params.get("review") ? { id: params.get("review")! } : null));
+  // The review (or "bulk") whose change is on its way, so a second click doesn't send it twice
+  const [pending, setPending] = useState<string | null>(null);
 
   const go = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(params.toString());
@@ -73,12 +75,18 @@ export default function Inbox({
   };
   const refresh = () => startTransition(() => router.refresh());
 
+  // The search waits for typing to pause, then applies to the filters as they are by then
+  const goNow = useRef(go);
+  goNow.current = go;
+  const searched = params.get("search") || "";
   useEffect(() => {
-    if (search === (params.get("search") || "")) return;
-    const timer = setTimeout(() => go({ search }), 350);
+    if (search === searched) return;
+    const timer = setTimeout(() => goNow.current({ search }), 350);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
+  // When the address changes the search (a tab, Clear filters), the box follows
+  useEffect(() => setSearch(searched), [searched]);
 
   const closePanel = () => {
     setOpen(null);
@@ -90,15 +98,21 @@ export default function Inbox({
   };
 
   const one = async (id: string, body: Record<string, unknown>, done: string) => {
+    if (pending) return;
+    setPending(id);
     try {
       await api(`/reviews/${id}`, body);
       toast(done);
       refresh();
     } catch (e) {
       toast((e as Error).message, "danger");
+    } finally {
+      setPending(null);
     }
   };
   const bulk = async (body: Record<string, unknown>, done: string) => {
+    if (pending) return;
+    setPending("bulk");
     try {
       const res = await api<{ done: number; failed: number }>("/reviews", { ids: [...selected], ...body });
       toast(`${plural(res.done, "review")} ${done}${res.failed ? `; ${res.failed} couldn't be changed` : ""}.`, res.failed ? "danger" : undefined);
@@ -106,6 +120,8 @@ export default function Inbox({
       refresh();
     } catch (e) {
       toast((e as Error).message, "danger");
+    } finally {
+      setPending(null);
     }
   };
 
@@ -120,7 +136,7 @@ export default function Inbox({
       {selected.size > 0 ? (
         <div className="toolbar" role="toolbar" aria-label="Selected reviews">
           <span className="strong">{selected.size} selected</span>
-          <K as="swell-button" onClick={() => bulk({ action: "publish" }, "published")}>
+          <K as="swell-button" loading={pending === "bulk"} onClick={() => bulk({ action: "publish" }, "published")}>
             Publish
           </K>
           <div style={{ width: 180 }}>
@@ -256,7 +272,16 @@ export default function Inbox({
                         {r.featured && <span className="muted small">Featured</span>}
                         {!!r.photos?.length && <span className="muted small">{plural(r.photos.length, "photo")}</span>}
                       </span>
-                      <span className="title">{r.title || "Untitled"}</span>
+                      <button
+                        type="button"
+                        className="title"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setOpen({ id: r.id });
+                        }}
+                      >
+                        {r.title || "Untitled"}
+                      </button>
                       <span className="excerpt">{r.body}</span>
                     </div>
                   </td>
@@ -283,14 +308,20 @@ export default function Inbox({
                       </>
                     )}
                   </td>
-                  <td className="nowrap muted">{formatDate(r.date_created)}</td>
+                  <td className="nowrap muted">{formatDate(r.source === "import" && r.date_published ? r.date_published : r.date_created)}</td>
                   <td>
                     <StatusBadge status={r.status} />
                   </td>
                   <td className="actions" onClick={(e) => e.stopPropagation()}>
                     <span className="row" style={{ justifyContent: "flex-end", flexWrap: "nowrap", gap: 6 }}>
                       {r.status !== "approved" && (
-                        <K as="swell-button" size="small" variant={r.status === "submitted" ? undefined : "secondary"} onClick={() => one(r.id, { action: "publish" }, "Review published.")}>
+                        <K
+                          as="swell-button"
+                          size="small"
+                          variant={r.status === "submitted" ? undefined : "secondary"}
+                          loading={pending === r.id}
+                          onClick={() => one(r.id, { action: "publish" }, "Review published.")}
+                        >
                           Publish
                         </K>
                       )}

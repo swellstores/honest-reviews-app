@@ -1,0 +1,18 @@
+Collect product reviews, decide which ones show, and put stars on your products. Honest Reviews adds review blocks to your Wave storefront with no theme changes, and gives you an inbox for reviews in your Swell dashboard.
+
+- **Reviews on the product page.** The Product reviews block shows the average rating with a bar for each star, reviews with photos, a "Verified buyer" badge, helpful votes and your replies. Shoppers can sort, filter by stars and write a review with up to four photos.
+- **Stars under the title.** The Star rating block puts the product's stars and review count under its title, linked to the reviews. Your storefront can also show stars on product cards and give search engines the rating for your product pages.
+- **Featured reviews.** Pick your best reviews and show them on your home page or any page, with your store's rating across all products.
+- **Moderation.** New reviews wait in your inbox. Publish them, reply in public, mark one as featured, or hide it with a reason. Verified buyers can publish at once while the rest wait for you.
+- **Review requests.** One email per fulfilled order, a few days after delivery, asking for a review of what was bought. A buyer who reviews from that email is a verified buyer, even when they checked out as a guest. Every email has an unsubscribe link.
+- **Emails.** You hear about each new review. Reviewers hear when their review is published or not, but only at an address from their account or a review request.
+- **Import and export.** Bring your reviews from Judge.me, Shopify Product Reviews, Yotpo, Okendo, Stamped or Loox by CSV, matched to your products by handle or SKU. Export any time.
+- **Inside your dashboard.** A Reviews tab on each product and customer page, and rating columns in your product list.
+
+**Fair by design.** Hiding a review needs a reason from a fixed list, and a low rating is never one of them. Reviews aren't rewarded. A "How reviews work" notice, written from your settings, tells shoppers how reviews are collected and checked.
+
+**Privacy.** Shoppers' address hashes are deleted after 60 days, photo location data is removed, and when you delete a customer their reviews, requests and votes are anonymized.
+
+**Setup:** install the app, then add the Product reviews and Star rating blocks to your product page in your storefront's editor. The blocks need a storefront that supports Swell app blocks, such as any Wave theme.
+
+Honest Reviews is free and open source under the MIT license.

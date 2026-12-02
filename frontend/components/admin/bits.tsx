@@ -3,12 +3,13 @@ import { STATUS_LABELS } from "@/lib/labels";
 
 // Small display pieces with no behavior, used by server and client components alike.
 
+// To the nearest half star, like the storefront: 4.3 shows four and a half
 export function Stars({ rating }: { rating: number }) {
-  const full = Math.round(rating);
+  const shown = Math.round(rating * 2) / 2;
   return (
     <span className="stars" role="img" aria-label={`Rated ${Math.round(rating * 10) / 10} out of 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className={i <= full ? undefined : "off"} aria-hidden="true">
+        <span key={i} className={i <= shown ? undefined : i - 0.5 === shown ? "half" : "off"} aria-hidden="true">
           ★
         </span>
       ))}

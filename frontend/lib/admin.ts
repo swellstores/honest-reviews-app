@@ -177,8 +177,8 @@ export async function applyAction(backend: SwellBackendAPI, context: SwellReques
   return adminReview(await backend.put<Review>(path, update));
 }
 
-// The Overview: counts, the store's rating, and what needs attention. Three reads: every review's status, stars and
-// date (1,000 a page, counted here), the newest reviews, and the lowest-rated products.
+// The Overview: counts, the store's rating, and what needs attention: the review counts, the newest reviews, and the
+// lowest-rated products.
 export async function overview(backend: SwellBackendAPI, context: SwellRequestContext) {
   const reviews = appPath(context, "reviews");
   const monthStart = new Date();
@@ -186,34 +186,22 @@ export async function overview(backend: SwellBackendAPI, context: SwellRequestCo
   monthStart.setUTCHours(0, 0, 0, 0);
   const waitBefore = Date.now() - WAIT_DAYS * 86_400_000;
 
+  // Each number is its own count query, run together, so stores of any size get exact numbers
   const tally = async () => {
-    const counts = { pending: 0, published: 0, hidden: 0, thisMonth: 0, waiting: 0 };
-    const stars = [1, 2, 3, 4, 5].map((n) => ({ stars: n, published: 0, hidden: 0 }));
-    for (let page = 1; page <= 20; page++) {
-      const result = await backend.get<{ results: { rating: number; status: string; date_created?: string }[] }>(reviews, {
-        where: { deleted: { $ne: true } },
-        fields: "rating,status,date_created",
-        limit: 1000,
-        page,
-      });
-      const list = result?.results ?? [];
-      for (const r of list) {
-        const created = r.date_created ? Date.parse(r.date_created) : 0;
-        const star = stars[r.rating - 1];
-        if (created >= monthStart.getTime()) counts.thisMonth++;
-        if (r.status === "approved") {
-          counts.published++;
-          if (star) star.published++;
-        } else if (r.status === "rejected") {
-          counts.hidden++;
-          if (star) star.hidden++;
-        } else {
-          counts.pending++;
-          if (created && created < waitBefore) counts.waiting++;
-        }
-      }
-      if (list.length < 1000) break;
-    }
+    const live = { deleted: { $ne: true } };
+    const count = (where: Record<string, unknown>) =>
+      backend.get<{ count: number }>(reviews, { where: { ...live, ...where }, limit: 1, fields: "id" }).then((r) => r?.count ?? 0);
+    const created = (op: "$gte" | "$lt", date: number) => ({ date_created: { [op]: new Date(date).toISOString() } });
+    const [pending, published, hidden, thisMonth, waiting, ...byStar] = await Promise.all([
+      count({ status: "submitted" }),
+      count({ status: "approved" }),
+      count({ status: "rejected" }),
+      count(created("$gte", monthStart.getTime())),
+      count({ status: "submitted", ...created("$lt", waitBefore) }),
+      ...[1, 2, 3, 4, 5].flatMap((n) => [count({ status: "approved", rating: n }), count({ status: "rejected", rating: n })]),
+    ]);
+    const counts = { pending, published, hidden, thisMonth, waiting };
+    const stars = [1, 2, 3, 4, 5].map((n, i) => ({ stars: n, published: byStar[i * 2], hidden: byStar[i * 2 + 1] }));
     return { counts, stars };
   };
 

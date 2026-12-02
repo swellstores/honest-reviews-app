@@ -34,12 +34,15 @@ export async function call<T>(fetchFn: Fetch, path: string, body?: unknown): Pro
   return data as T;
 }
 
+// To the nearest half star, like the storefront: 4.3 shows four and a half
+const HALF = { background: 'linear-gradient(90deg, #b7791f 50%, rgba(183, 121, 31, 0.3) 50%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
+
 export function Stars({ rating }: { rating: number }) {
-  const full = Math.round(rating);
+  const shown = Math.round(rating * 2) / 2;
   return (
     <span role="img" aria-label={`Rated ${Math.round(rating * 10) / 10} out of 5`} style={{ color: '#b7791f', letterSpacing: '1px', whiteSpace: 'nowrap' }}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} aria-hidden="true" style={i <= full ? undefined : { opacity: 0.3 }}>
+        <span key={i} aria-hidden="true" style={i <= shown ? undefined : i - 0.5 === shown ? HALF : { opacity: 0.3 }}>
           ★
         </span>
       ))}

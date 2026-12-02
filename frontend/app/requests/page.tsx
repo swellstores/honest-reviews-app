@@ -15,8 +15,9 @@ export default async function RequestsPage() {
       {data.enabled ? (
         <div className="notice ok">
           <span>
-            <span className="strong">Review requests are on.</span> Each buyer gets one email {data.days} {data.days === 1 ? "day" : "days"} after their order
-            is fulfilled, unless they unsubscribed. Reviews written from it are marked “Verified buyer”.
+            <span className="strong">Review requests are on.</span> Each buyer gets one email{" "}
+            {data.days > 0 ? `${data.days} ${data.days === 1 ? "day" : "days"} after their order is fulfilled` : "as soon as their order is fulfilled"}, unless
+            they unsubscribed. Reviews written from it are marked “Verified buyer”.
           </span>
         </div>
       ) : (

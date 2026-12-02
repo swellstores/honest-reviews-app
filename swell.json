@@ -4,8 +4,45 @@
 	"name": "Honest Reviews",
 	"description": "Collect, moderate and show product reviews, with stars on products",
 	"repository_url": "https://github.com/swellstores/honest-reviews-app",
+	"support_email": "support@swell.is",
+	"images": [
+		{
+			"id": "product-reviews",
+			"title": "Reviews on the product page",
+			"description": "The rating with a bar for each star, photos, verified buyers, helpful votes and your replies, with a form to write a review.",
+			"image_src": "assets/screenshots/1-product-reviews.png"
+		},
+		{
+			"id": "star-rating",
+			"title": "Stars under the title",
+			"description": "The Star rating block shows each product's stars and review count, linked to its reviews.",
+			"image_src": "assets/screenshots/2-star-rating.png"
+		},
+		{
+			"id": "inbox",
+			"title": "One inbox for every review",
+			"description": "Publish, reply, feature or hide reviews, with search and filters by status and stars.",
+			"image_src": "assets/screenshots/3-inbox.png"
+		},
+		{
+			"id": "review",
+			"title": "Everything about a review",
+			"description": "Who wrote it, whether they bought the product, its history, and your public reply.",
+			"image_src": "assets/screenshots/4-review.png"
+		}
+	],
 	"type": "admin",
-	"permissions": [],
+	"permissions": [
+		"write_products",
+		"write_accounts",
+		"read_orders",
+		"write_:files",
+		"write_files",
+		"read_:users",
+		"read_users",
+		"read_:storefronts",
+		"read_storefronts"
+	],
 	"frontend": {
 		"hosting": "managed"
 	},
@@ -126,7 +163,7 @@
 					]
 				}
 			],
-			"script": "frontend://embed.js?v=3",
+			"script": "frontend://embed.js?v=4",
 			"integrity": "auto"
 		},
 		"data": [

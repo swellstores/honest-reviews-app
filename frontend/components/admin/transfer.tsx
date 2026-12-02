@@ -129,7 +129,7 @@ export default function TransferPage() {
                           <Stars rating={r.rating} /> <strong>{r.title}</strong>
                           <div className="muted" style={{ maxWidth: 480, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.body}</div>
                           <div className="small muted">
-                            {r.name || "A shopper"} {r.verified ? "· Verified" : ""} {r.photos.length ? `· ${r.photos.length} photos` : ""}
+                            {r.name || "A shopper"} {r.verified ? "· Verified" : ""} {r.photos.length ? `· ${plural(r.photos.length, "photo")}` : ""}
                           </div>
                         </td>
                         <td className="small">{r.product.handle || r.product.sku || r.product.id}</td>
