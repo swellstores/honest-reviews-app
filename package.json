@@ -12,6 +12,9 @@
     "typescript": "^5.9.3",
     "@swell/swell-ui": "0.1.3"
   },
+  "overrides": {
+    "fflate": "0.7.5"
+  },
   "workspaces": [
     "frontend"
   ],
