@@ -54,7 +54,7 @@
 				{
 					"id": "star_rating",
 					"label": "Star rating",
-					"description": "The product's stars and review count, linking to its reviews. Place it under the product title.",
+					"description": "The product's stars and review count, linking to its reviews. For themes that don't show ratings under the title.",
 					"icon": "star",
 					"pages": [
 						"product"
@@ -62,11 +62,6 @@
 					"placements": [
 						"inline"
 					],
-					"position": {
-						"page": "product",
-						"section": "product_details",
-						"after": "product_title"
-					},
 					"props": [
 						{
 							"id": "show_count",

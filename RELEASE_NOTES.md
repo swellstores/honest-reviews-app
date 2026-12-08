@@ -1,6 +1,3 @@
-Imported photos lose their location data, and recalculating ratings carries on where it stopped.
+Star rating no longer adds itself to product pages in one click.
 
-- **Privacy.** Imported review photos lose their location data, and anonymizing a customer deletes their review photos.
-- **Ratings.** Recalculating ratings carries on where it stopped, and inactive products show no reviews.
-- **Imports.** Imports are faster.
-- **Emails and hints.** Clearer emails and hints, and a restyled sort menu in the Product reviews block.
+- **Star rating.** Most themes already show your Honest Reviews stars under the product title, so the Star rating block no longer offers one-click add, which could show the stars twice. Add it yourself from the product section's app blocks when your theme doesn't show ratings there.
