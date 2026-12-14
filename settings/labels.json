@@ -109,6 +109,10 @@
     {"id": "summary_heading", "label": "AI summary: heading", "type": "text", "localized": true, "placeholder": "What shoppers say"},
     {"id": "summary_note", "label": "AI summary: note under it", "type": "text", "localized": true, "placeholder": "Summarized by AI from the reviews."},
     {"id": "choose_answer", "label": "Review form questions: no answer chosen", "type": "text", "localized": true, "placeholder": "Choose an answer"},
-    {"id": "showing_answer", "label": "Review form questions: filter on", "type": "text", "localized": true, "placeholder": "Only reviews that answered “{answer}”.", "description": "Keep {answer}: it's filled in."}
+    {"id": "showing_answer", "label": "Review form questions: filter on", "type": "text", "localized": true, "placeholder": "Only reviews that answered “{answer}”.", "description": "Keep {answer}: it's filled in."},
+    {"id": "gallery_heading", "label": "Photo gallery: heading", "type": "text", "localized": true, "placeholder": "Photos from shoppers"},
+    {"id": "gallery_previous", "label": "Photo gallery: previous, for screen readers", "type": "text", "localized": true, "placeholder": "Previous photo"},
+    {"id": "gallery_next", "label": "Photo gallery: next, for screen readers", "type": "text", "localized": true, "placeholder": "Next photo"},
+    {"id": "close", "label": "Photo gallery: close button", "type": "text", "localized": true, "placeholder": "Close"}
   ]
 }

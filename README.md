@@ -22,6 +22,8 @@ of version 1 should export its reviews first.
   store's rating and newest reviews, server-rendered in any Wave theme.
 - **AI summaries** above a product's reviews, when the merchant turns them on: `functions/summarize-reviews.ts` writes
   them every 10 minutes through the store's AI gateway (`"ai"` in swell.json), in every store language.
+- **Photo gallery** block: review photos, the product's on a product page or the store's elsewhere, each opening
+  with its review.
 - **Featured reviews** block: reviews the store picked, with the store's rating across all products.
 - Stars under the product title, on product cards and in search results, where the storefront reads the app's
   `product_rating` declaration (Wave does).

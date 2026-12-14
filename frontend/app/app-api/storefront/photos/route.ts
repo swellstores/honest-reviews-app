@@ -1,4 +1,6 @@
-import { loadSettings, readSettings } from "@/lib/settings";
+import { findProduct, publicReview, published, PUBLIC_FIELDS, type Review } from "@/lib/reviews";
+import { loadSettings, readSettings, storeLocale, withTranslations } from "@/lib/settings";
+import { storefrontText } from "@/lib/text";
 import { appPath, backendOf, fail, handle, ipHash, json, readJson, sha256, storefrontContext } from "@/lib/swell";
 
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/webp": "webp", "image/png": "png" };
@@ -39,5 +41,37 @@ export function POST(request: Request) {
     const ticket = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, "0")).join("");
     await backend.post(uploads, { file_id: file.id, ticket_hash: await sha256(ticket), ip_hash: hash });
     return json({ id: file.id, ticket });
+  });
+}
+
+// The Photo gallery block: shoppers' photos from published reviews, newest first, each with its review and product.
+// On a product page (product=…) only that product's. Empty when the store turned review photos off.
+export function GET(request: Request) {
+  return handle(async () => {
+    const context = await storefrontContext(request);
+    const backend = backendOf(context);
+    const url = new URL(request.url);
+    const limit = Math.min(24, Math.max(3, Number(url.searchParams.get("limit")) || 12));
+    const locale = url.searchParams.get("locale");
+    const ref = url.searchParams.get("product");
+    const [raw, ownLocale, product] = await Promise.all([loadSettings(backend), storeLocale(backend, context.storeId), ref ? findProduct(backend, context, ref) : null]);
+    const { lang, text } = storefrontText(await withTranslations(backend, context.appId, raw, locale, ownLocale), locale, ownLocale);
+    const photos: { url: string; review: ReturnType<typeof publicReview> & { product: { name: string; slug: string } | null } }[] = [];
+    if (readSettings(raw).photos && (!ref || product)) {
+      const result = await backend.get<{ results: Review[] }>(appPath(context, "reviews"), {
+        where: published({ "photos.0.file": { $exists: true }, ...(product ? { product_id: product.id } : {}) }),
+        sort: "date_published desc",
+        fields: `${PUBLIC_FIELDS},product_id`,
+        expand: "product",
+        limit: limit,
+      });
+      for (const r of result?.results ?? []) {
+        // Reviews of products that aren't on the storefront stay off it
+        if ((r.product as { active?: boolean } | undefined)?.active === false) continue;
+        const review = { ...publicReview(r), product: r.product ? { name: r.product.name ?? "", slug: r.product.slug ?? "" } : null };
+        for (const p of review.photos) if (photos.length < limit) photos.push({ url: p.url, review });
+      }
+    }
+    return json({ photos, lang, text }, 200, "public, max-age=300");
   });
 }

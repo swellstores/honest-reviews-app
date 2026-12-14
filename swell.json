@@ -202,9 +202,37 @@
 							]
 						}
 					]
+				},
+				{
+					"id": "photo_gallery",
+					"label": "Photo gallery",
+					"description": "Shoppers' photos from your reviews: the product's on a product page, else your whole store's. A photo opens larger with its review. Styled by your theme.",
+					"icon": "image",
+					"pages": [
+						"home",
+						"product",
+						"category",
+						"content"
+					],
+					"props": [
+						{
+							"id": "heading",
+							"type": "text",
+							"label": "Heading",
+							"description": "Leave empty for the heading in the app's Storefront text settings."
+						},
+						{
+							"id": "count",
+							"type": "number",
+							"label": "Photos",
+							"min": 3,
+							"max": 24,
+							"default": 12
+						}
+					]
 				}
 			],
-			"script": "frontend://embed.js?v=11",
+			"script": "frontend://embed.js?v=13",
 			"integrity": "auto"
 		},
 		"data": [

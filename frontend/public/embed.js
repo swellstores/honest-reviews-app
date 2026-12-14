@@ -62,6 +62,15 @@
     '.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}' +
     '.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}' +
     '.status{min-height:1.5em}.error{color:var(--swell-color-danger,#b91c1c)}' +
+    '.gallery{display:grid;gap:8px;margin:0;padding:0;list-style:none;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}' +
+    '.gallery button{display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:var(--swell-radius,6px);overflow:hidden;background:var(--swell-color-surface,#f5f5f4);cursor:zoom-in}' +
+    '.gallery img{width:100%;height:100%;object-fit:cover;display:block}.gallery button:focus-visible{outline:2px solid var(--swell-color-accent,#1a1a1a);outline-offset:2px}' +
+    '.lb{width:min(920px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:0;border:0;border-radius:var(--swell-radius,8px);background:var(--swell-color-background,#fff);color:inherit}' +
+    '.lb::backdrop{background:rgba(0,0,0,.6)}.lb-box{display:grid;gap:16px;padding:16px;grid-template-columns:minmax(0,1fr)}' +
+    '@media (min-width:720px){.lb-box{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}.lb-nav{grid-column:1/-1}}' +
+    '.lb-media{display:flex;align-items:center;justify-content:center;background:var(--swell-color-surface,#f5f5f4);border-radius:var(--swell-radius,6px);min-height:240px}' +
+    '.lb-img{max-width:100%;max-height:70vh;object-fit:contain;display:block}.lb-about{display:grid;gap:8px;align-content:start}' +
+    '.lb-nav{display:flex;gap:8px;align-items:center}.grow{flex:1}.lb a{color:inherit}' +
     '.answers{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.answers p{flex-basis:100%}' +
     '.chip{min-height:32px;padding:4px 12px;border:1px solid var(--swell-color-border,#d6d3d1);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:.875em;cursor:pointer}' +
     '.chip[aria-pressed=true]{background:var(--swell-color-accent,#1a1a1a);color:var(--swell-color-on-accent,#fff);border-color:transparent}.chip:disabled{opacity:.5;cursor:default}' +
@@ -993,6 +1002,85 @@
     };
   }
 
+  // ---------- Photo gallery ----------
+
+  // Shoppers' photos from published reviews: the product's on a product page, else the whole store's. A photo opens
+  // larger with its review, and the arrow buttons or keys move through them.
+  function mountPhotoGallery(element, context) {
+    var root = element.shadowRoot || element.attachShadow({ mode: 'open' });
+    styles(root);
+    var props = context.props || {};
+    var locale = pageLocale(context);
+    var ref = productRef(context);
+    var alive = true;
+    var box = h('section', { class: 'hr', 'aria-busy': 'true' }, skeleton());
+    root.replaceChildren(box);
+    api(context.proxy, '/photos' + qs({ product: ref, limit: num(props.count, 3, 24, 12), locale: locale }))
+      .then(function (d) {
+        if (!alive) return;
+        var text = d.text;
+        var lang = d.lang;
+        box.removeAttribute('aria-busy');
+        if (!d.photos.length) return box.replaceChildren();
+        var title = props.heading || text.gallery_heading;
+        box.setAttribute('aria-label', title);
+        var current = 0;
+        var big = h('img', { class: 'lb-img', alt: '' });
+        var about = h('div', { class: 'lb-about' });
+        var dialog = h(
+          'dialog',
+          { class: 'lb', 'aria-label': title, onclick: function (e) { if (e.target === dialog) dialog.close(); }, onkeydown: function (e) { if (e.key === 'ArrowRight') show(current + 1); if (e.key === 'ArrowLeft') show(current - 1); } },
+          h(
+            'div',
+            { class: 'lb-box' },
+            h('div', { class: 'lb-media' }, big),
+            about,
+            h(
+              'div',
+              { class: 'lb-nav' },
+              h('button', { class: 'btn secondary', type: 'button', onclick: function () { show(current - 1); } }, '←', h('span', { class: 'sr' }, text.gallery_previous)),
+              h('button', { class: 'btn secondary', type: 'button', onclick: function () { show(current + 1); } }, '→', h('span', { class: 'sr' }, text.gallery_next)),
+              h('span', { class: 'grow' }),
+              h('button', { class: 'btn', type: 'button', onclick: function () { dialog.close(); } }, text.close),
+            ),
+          ),
+        );
+        function show(i) {
+          current = (i + d.photos.length) % d.photos.length;
+          var p = d.photos[current];
+          var r = p.review;
+          var name = r.name || text.anonymous_name;
+          big.src = p.url;
+          big.alt = t(text, 'photo_alt', { n: whole(r.photos.map(function (x) { return x.url; }).indexOf(p.url) + 1, lang), name: name });
+          about.replaceChildren(
+            stars(r.rating, t(text, 'rated', { rating: whole(r.rating, lang) })),
+            r.title ? h('h3', null, r.title) : null,
+            h('p', { class: 'body' }, r.body),
+            h('p', { class: 'meta small muted' }, h('span', null, name), r.date ? h('span', null, formatDate(r.date, lang)) : null, r.verified ? h('span', { class: 'tag' }, '✓ ' + text.verified) : null),
+            !ref && r.product && r.product.slug ? h('p', { class: 'small' }, h('a', { href: localPath('/products/' + encodeURIComponent(r.product.slug), locale) }, r.product.name || text.see_product)) : null,
+          );
+        }
+        var grid = h('ul', { class: 'gallery' });
+        d.photos.forEach(function (p, i) {
+          var name = p.review.name || text.anonymous_name;
+          grid.append(
+            h('li', null, h('button', { type: 'button', onclick: function () { show(i); dialog.showModal(); } }, h('img', { src: p.url, alt: t(text, 'photo_alt', { n: whole(p.review.photos.map(function (x) { return x.url; }).indexOf(p.url) + 1, lang), name: name }), loading: 'lazy' }))),
+          );
+        });
+        box.replaceChildren(h('h2', null, title), grid, dialog);
+      })
+      .catch(function () {
+        if (alive) {
+          box.removeAttribute('aria-busy');
+          box.replaceChildren();
+        }
+      });
+    return function () {
+      alive = false;
+      root.replaceChildren();
+    };
+  }
+
   (window.SwellAppBlocks = window.SwellAppBlocks || []).push({
     app: 'honest_reviews',
     blocks: {
@@ -1000,6 +1088,7 @@
       featured_reviews: { mount: mountFeaturedReviews },
       star_rating: { mount: mountStarRating },
       product_questions: { mount: mountProductQuestions },
+      photo_gallery: { mount: mountPhotoGallery },
     },
   });
 })();

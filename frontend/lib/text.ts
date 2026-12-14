@@ -132,6 +132,10 @@ export const EN = {
   summary_note: "Summarized by AI from the reviews.",
   choose_answer: "Choose an answer",
   showing_answer: "Only reviews that answered “{answer}”.",
+  gallery_heading: "Photos from shoppers",
+  gallery_previous: "Previous photo",
+  gallery_next: "Next photo",
+  close: "Close",
 };
 
 export type TextKey = keyof typeof EN;
@@ -256,6 +260,10 @@ const ES: StorefrontText = {
   summary_note: "Resumen de las opiniones generado con IA.",
   choose_answer: "Elige una respuesta",
   showing_answer: "Solo opiniones que respondieron «{answer}».",
+  gallery_heading: "Fotos de compradores",
+  gallery_previous: "Foto anterior",
+  gallery_next: "Foto siguiente",
+  close: "Cerrar",
 };
 
 const FR: StorefrontText = {
@@ -374,6 +382,10 @@ const FR: StorefrontText = {
   summary_note: "Résumé des avis généré par IA.",
   choose_answer: "Choisissez une réponse",
   showing_answer: "Uniquement les avis ayant répondu « {answer} ».",
+  gallery_heading: "Photos de clients",
+  gallery_previous: "Photo précédente",
+  gallery_next: "Photo suivante",
+  close: "Fermer",
 };
 
 const DE: StorefrontText = {
@@ -492,6 +504,10 @@ const DE: StorefrontText = {
   summary_note: "KI-Zusammenfassung der Bewertungen.",
   choose_answer: "Antwort wählen",
   showing_answer: "Nur Bewertungen mit der Antwort „{answer}“.",
+  gallery_heading: "Fotos von Kunden",
+  gallery_previous: "Vorheriges Foto",
+  gallery_next: "Nächstes Foto",
+  close: "Schließen",
 };
 
 const IT: StorefrontText = {
@@ -610,6 +626,10 @@ const IT: StorefrontText = {
   summary_note: "Riepilogo delle recensioni generato con l’IA.",
   choose_answer: "Scegli una risposta",
   showing_answer: "Solo recensioni che hanno risposto «{answer}».",
+  gallery_heading: "Foto dei clienti",
+  gallery_previous: "Foto precedente",
+  gallery_next: "Foto successiva",
+  close: "Chiudi",
 };
 
 const PT: StorefrontText = {
@@ -727,6 +747,10 @@ const PT: StorefrontText = {
   summary_note: "Resumo das avaliações gerado por IA.",
   choose_answer: "Escolha uma resposta",
   showing_answer: "Só avaliações que responderam “{answer}”.",
+  gallery_heading: "Fotos de clientes",
+  gallery_previous: "Foto anterior",
+  gallery_next: "Próxima foto",
+  close: "Fechar",
 };
 
 const NL: StorefrontText = {
@@ -844,6 +868,10 @@ const NL: StorefrontText = {
   summary_note: "Door AI samengevat uit de beoordelingen.",
   choose_answer: "Kies een antwoord",
   showing_answer: "Alleen beoordelingen met het antwoord ‘{answer}’.",
+  gallery_heading: "Foto’s van klanten",
+  gallery_previous: "Vorige foto",
+  gallery_next: "Volgende foto",
+  close: "Sluiten",
 };
 
 // By language (the part of a code before "-")
