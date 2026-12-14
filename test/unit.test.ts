@@ -11,6 +11,7 @@ import { whereFor } from '../frontend/lib/admin.ts';
 import { cleanText, displayName, isEmail, publicReview } from '../frontend/lib/reviews.ts';
 import { stripPhotoMetadata } from '../frontend/lib/photo-metadata.ts';
 
+import { feedXml, reviewXml } from '../frontend/lib/google-feed.ts';
 test('product rating: average to one decimal, counts per star, junk ignored', () => {
   assert.deepEqual(summarize([5, 4, 4, 3, 0, 6, 2.5]), {
     rating: 4,
@@ -252,4 +253,13 @@ test("unsubscribe page: the request's language, else the browser's, else the sto
   assert.equal(storefrontText(raw, 'ru', 'en-US').text.unsubscribe_button, 'Stop review requests');
   assert.equal(storefrontText(raw, 'es', 'en-US').text.unsubscribe_title, BUILT_IN.es.unsubscribe_title);
   assert.equal(storefrontText(raw, null, 'en-US').text.unsubscribe_title, 'Stop our emails?');
+});
+
+test('Google reviews feed: schema order, escaped text, anonymous reviewers', () => {
+  const r = reviewXml({ id: 'r1', rating: 4, title: 'Soft & "warm"', body: 'Nice <3\u0001', date: '2026-12-01T10:00:00Z', photos: [], product: { name: 'Sweater', url: 'https://shop.example/products/sweater', sku: 'S-1' } }, 'Un comprador');
+  assert.match(r, /<reviewer><name is_anonymous="true">Un comprador<\/name><\/reviewer>/);
+  assert.match(r, /<title>Soft &amp; &quot;warm&quot;<\/title><content>Nice &lt;3<\/content>/);
+  const order = ['review_id', 'reviewer', 'review_timestamp', 'title', 'content', 'review_url', 'ratings', 'products'].map((t) => r.indexOf(`<${t}`));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.match(feedXml('Shop', [r]), /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<feed [^>]+>\n<version>2\.3<\/version>/);
 });

@@ -10,3 +10,4 @@ Reviews and review emails in your shoppers' language, and Product reviews adds i
 - **Translated storefront text.** Words you translate with Translate in Storefront text now show on pages in that language. Before, shoppers there saw the built-in words.
 - **Reviewers who give no name.** Their reviews now show "A shopper" in the page's language, and you can change or translate it in More storefront text. Search engines get the same name.
 - **Stars in review requests.** Review request and reminder emails show five stars under each product. A shopper taps one and the review form opens with that rating chosen, so leaving a review takes one less step.
+- **Stars on Google.** A Google product reviews feed with your published reviews, so Google Shopping can show your stars and reviews. The Overview page shows the address to add to Google Merchant Center.

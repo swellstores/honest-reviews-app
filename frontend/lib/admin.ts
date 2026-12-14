@@ -205,7 +205,7 @@ export async function overview(backend: SwellBackendAPI, context: SwellRequestCo
     return { counts, stars };
   };
 
-  const [{ counts, stars }, newest, lowest] = await Promise.all([
+  const [{ counts, stars }, newest, lowest, googleFeed] = await Promise.all([
     tally(),
     listReviews(backend, context, { limit: 5 }),
     backend.get<{ results: Record<string, any>[] }>("/products", {
@@ -214,12 +214,14 @@ export async function overview(backend: SwellBackendAPI, context: SwellRequestCo
       fields: "id,name,slug,images,$app",
       limit: 5,
     }),
+    googleFeedUrl(backend, context),
   ]);
   const total = stars.reduce((sum, s) => sum + s.published * s.stars, 0);
   return {
     counts,
     rating: counts.published ? Math.round((total / counts.published) * 10) / 10 : 0,
     stars,
+    googleFeed,
     newest: newest.reviews,
     lowest: (lowest?.results ?? []).map((p) => ({
       id: p.id as string,
@@ -229,6 +231,22 @@ export async function overview(backend: SwellBackendAPI, context: SwellRequestCo
       count: Number(p.$app?.[context.appId]?.review_count) || 0,
     })),
   };
+}
+
+// The Google reviews feed's address, on the store's own address from the review request settings, else on its primary
+// storefront. null when neither is known.
+async function googleFeedUrl(backend: SwellBackendAPI, context: SwellRequestContext): Promise<string | null> {
+  const raw = await loadSettings(backend);
+  const own = String(raw?.requests?.store_url || "").trim().replace(/\/+$/, "");
+  let base = /^https:\/\/[^/]+$/.test(own) ? own : null;
+  if (!base) {
+    const primary = await backend
+      .get<{ results?: { slug?: string }[] }>("/:storefronts", { where: { primary: true }, fields: "slug", limit: 1 })
+      .catch(() => null);
+    const slug = primary?.results?.[0]?.slug;
+    if (slug) base = `https://${slug}.swell.store`;
+  }
+  return base ? `${base}/.swell/apps/${context.appId}/google-reviews` : null;
 }
 
 // A customer made anonymous, for a privacy request: their reviews keep their words but lose their name, email, photos

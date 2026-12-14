@@ -138,6 +138,22 @@ export default async function OverviewPage() {
               )}
             </div>
           </div>
+          {data.googleFeed && (
+            <div className="card">
+              <div className="card-head">
+                <h2>Stars on Google</h2>
+              </div>
+              <div className="card-body stack" style={{ gap: 8 }}>
+                <p className="muted small">
+                  To show your stars and reviews in Google Shopping, add this address to Google Merchant Center as your product reviews feed.
+                  {data.googleFeed.includes(".swell.store/") && " If your store has its own domain, use it instead of the swell.store address."}
+                </p>
+                <code className="small" style={{ userSelect: "all", wordBreak: "break-all" }}>
+                  {data.googleFeed}
+                </code>
+              </div>
+            </div>
+          )}
           <div className="card">
             <div className="card-head">
               <h2>Lowest-rated products</h2>
