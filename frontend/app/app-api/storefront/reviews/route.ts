@@ -118,8 +118,7 @@ export function POST(request: Request) {
     const name =
       cleanText(input.name, 60).replace(/\n/g, " ") ||
       displayName(account?.first_name, account?.last_name) ||
-      displayName(link?.first_name) ||
-      "A shopper";
+      displayName(link?.first_name);
 
     const reviews = appPath(context, "reviews");
     const mine = accountId ? { account_id: accountId } : { email };
@@ -150,7 +149,7 @@ export function POST(request: Request) {
       rating,
       title,
       body,
-      name,
+      ...(name ? { name } : {}),
       email,
       email_confirmed: emailConfirmed,
       photos,

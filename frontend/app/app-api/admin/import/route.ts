@@ -88,7 +88,7 @@ async function importRow(
     rating,
     title: String(row.title || "").slice(0, 150),
     body: row.body.trim().slice(0, 5000),
-    name: String(row.name || "").slice(0, 60) || "A shopper",
+    ...(String(row.name || "").trim() ? { name: String(row.name).trim().slice(0, 60) } : {}),
     ...(email ? { email } : {}),
     photos,
     status,

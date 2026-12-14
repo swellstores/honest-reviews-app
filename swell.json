@@ -166,31 +166,17 @@
 					]
 				}
 			],
-			"script": "frontend://embed.js?v=6",
+			"script": "frontend://embed.js?v=7",
 			"integrity": "auto"
 		},
 		"data": [
 			{
 				"id": "reviews",
 				"label": "Product reviews",
-				"description": "The product's 10 newest published reviews",
+				"description": "The product's 10 newest published reviews, for search engines",
 				"scope": "product",
 				"from": {
-					"collection": "reviews",
-					"where": {
-						"product_id": "$product.id",
-						"published": true
-					},
-					"fields": [
-						"rating",
-						"title",
-						"body",
-						"name",
-						"date_published",
-						"verified_buyer"
-					],
-					"sort": "date_published desc",
-					"limit": 10
+					"function": "reviews-data"
 				},
 				"cache": 300,
 				"sample": [

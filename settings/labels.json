@@ -22,6 +22,7 @@
     {"id": "show_all", "label": "Clear the star filter", "type": "text", "localized": true, "placeholder": "Show all"},
     {"id": "load_more", "label": "Load more button", "type": "text", "localized": true, "placeholder": "Load more reviews"},
     {"id": "load_more_failed", "label": "More reviews failed to load", "type": "text", "localized": true, "placeholder": "More reviews couldn’t load."},
+    {"id": "anonymous_name", "label": "Reviewer who gave no name", "type": "text", "localized": true, "placeholder": "A shopper"},
     {"id": "verified", "label": "Verified buyer badge", "type": "text", "localized": true, "placeholder": "Verified buyer"},
     {"id": "employee", "label": "Store employee badge", "type": "text", "localized": true, "placeholder": "Store employee"},
     {"id": "store_reply", "label": "Store reply label", "type": "text", "localized": true, "placeholder": "Store reply"},

@@ -39,7 +39,8 @@ export function publicReview(r: Review) {
     rating: r.rating,
     title: r.title || "",
     body: r.body,
-    name: r.name || "A shopper",
+    // No name: the block shows the anonymous_name text in the page's language. Reviews from before kept "A shopper".
+    name: r.name && r.name !== "A shopper" ? r.name : "",
     date: r.date_published || r.date_created || null,
     verified: Boolean(r.verified_buyer),
     employee: Boolean(r.employee),
