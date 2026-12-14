@@ -18,6 +18,16 @@ export default async function (req: SwellRequest) {
     await Promise.all(ids.map((id: string) => req.swell.put(`/reviews/${id}`, { ip_hash: null })));
   }
   for (let round = 0; round < 20; round++) {
+    const result = await req.swell.get('/questions', {
+      where: { ip_hash: { $ne: null }, date_created: { $lt: before } },
+      fields: 'id',
+      limit: 100,
+    });
+    const ids = (result?.results ?? []).map((r: SwellData) => r.id);
+    if (!ids.length) break;
+    await Promise.all(ids.map((id: string) => req.swell.put(`/questions/${id}`, { ip_hash: null })));
+  }
+  for (let round = 0; round < 20; round++) {
     const result = await req.swell.get('/votes', {
       where: { voter: { $regex: '^ip:' }, date_created: { $lt: before } },
       fields: 'id',

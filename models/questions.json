@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/model.bundled.json",
+  "label": "Questions",
+  "description": "Shoppers' questions about products, shown with the store's answer once it answers",
+  "name_pattern": "{body}",
+  "public_permissions": {
+    "fields": ["product_id", "body", "name", "answer", "date_answered"],
+    "query": {
+      "where": {
+        "published": true
+      },
+      "sort": "date_answered desc"
+    }
+  },
+  "fields": {
+    "product_id": {
+      "type": "objectid",
+      "required": true
+    },
+    "product": {
+      "type": "link",
+      "model": "products",
+      "key": "product_id"
+    },
+    "account_id": {
+      "type": "objectid",
+      "description": "The signed-in customer who asked, if any"
+    },
+    "account": {
+      "type": "link",
+      "model": "accounts",
+      "key": "account_id"
+    },
+    "body": {
+      "type": "string",
+      "maxlength": 1000,
+      "required": true
+    },
+    "name": {
+      "type": "string",
+      "maxlength": 60,
+      "description": "Display name shown with the question"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "private": true,
+      "description": "Where the answer is emailed"
+    },
+    "url": {
+      "type": "string",
+      "private": true,
+      "description": "The product page it was asked on, which the answer email links to"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["submitted", "answered", "hidden"],
+      "default": "submitted",
+      "description": "submitted = Waiting for an answer, answered = Shown with its answer, hidden = Not shown"
+    },
+    "published": {
+      "type": "bool",
+      "default": false,
+      "description": "Shown to shoppers: answered and not hidden"
+    },
+    "answer": {
+      "type": "object",
+      "fields": {
+        "body": {
+          "type": "string",
+          "maxlength": 5000
+        },
+        "user_id": {
+          "type": "objectid",
+          "private": true
+        }
+      }
+    },
+    "date_answered": {
+      "type": "date"
+    },
+    "locale": {
+      "type": "string",
+      "description": "The asker's language, such as es: the answer email is sent in it"
+    },
+    "storefront_id": {
+      "type": "string"
+    },
+    "ip_hash": {
+      "type": "string",
+      "private": true,
+      "description": "Deleted after 60 days"
+    }
+  },
+  "events": {
+    "types": [
+      { "id": "created" },
+      { "id": "updated" },
+      { "id": "deleted" },
+      {
+        "id": "answered",
+        "conditions": {
+          "$formula": "and($record.status != 'answered', status == 'answered', $record.date_answered == null)"
+        }
+      }
+    ]
+  }
+}

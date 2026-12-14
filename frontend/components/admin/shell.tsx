@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 const NAV = [
   { href: "/", label: "Overview" },
   { href: "/reviews", label: "All reviews" },
+  { href: "/questions", label: "Questions" },
   { href: "/requests", label: "Requests" },
   { href: "/import", label: "Import & export" },
 ];

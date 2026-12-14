@@ -32,6 +32,11 @@ export interface Review {
   history?: { action: string; reason?: string; user_id?: string; date: string }[];
 }
 
+// A reviewer's name to show, or "" for none: reviews from before kept English stand-ins in the name, which now come
+// from Storefront text in the page's language
+const STAND_INS = new Set(["A shopper", "Former customer"]);
+export const reviewerName = (name?: string | null) => (name && !STAND_INS.has(name) ? name : "");
+
 // What shoppers may see of a review. Never the email, account, order, address hash or history.
 export function publicReview(r: Review) {
   return {
@@ -39,8 +44,8 @@ export function publicReview(r: Review) {
     rating: r.rating,
     title: r.title || "",
     body: r.body,
-    // No name: the block shows the anonymous_name text in the page's language. Reviews from before kept "A shopper".
-    name: r.name && r.name !== "A shopper" ? r.name : "",
+    // No name: the block shows the anonymous_name text in the page's language
+    name: reviewerName(r.name),
     date: r.date_published || r.date_created || null,
     verified: Boolean(r.verified_buyer),
     employee: Boolean(r.employee),

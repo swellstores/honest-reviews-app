@@ -119,6 +119,41 @@
 					]
 				},
 				{
+					"id": "product_questions",
+					"label": "Product questions",
+					"description": "Shoppers' questions about the product with your answers, and a form to ask one. A question shows once you answer it. Styled by your theme.",
+					"icon": "chat",
+					"pages": [
+						"product"
+					],
+					"position": {
+						"page": "product",
+						"after": "main"
+					},
+					"props": [
+						{
+							"id": "heading",
+							"type": "text",
+							"label": "Heading",
+							"description": "Leave empty for the heading in the app's Storefront text settings."
+						},
+						{
+							"id": "page_size",
+							"type": "number",
+							"label": "Questions per page",
+							"min": 3,
+							"max": 30,
+							"default": 5
+						},
+						{
+							"id": "show_form",
+							"type": "boolean",
+							"label": "Let shoppers ask questions here",
+							"default": true
+						}
+					]
+				},
+				{
 					"id": "featured_reviews",
 					"label": "Featured reviews",
 					"description": "Reviews you featured, or else the newest highly rated ones, with your store's rating across all products.",
@@ -166,7 +201,7 @@
 					]
 				}
 			],
-			"script": "frontend://embed.js?v=8",
+			"script": "frontend://embed.js?v=9",
 			"integrity": "auto"
 		},
 		"data": [

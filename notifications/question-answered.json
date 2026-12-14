@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/notification.bundled.json",
+  "collection": "questions",
+  "label": "Question answered",
+  "description": "Tells the shopper the store answered their question, with the answer and a link back to the product. Sent once, to the address they gave when asking. Sent in the shopper's language: English, Spanish, French, German, Italian, Portuguese and Dutch are built in, and Translate covers the rest or changes ours.",
+  "method": "email",
+  "event": "answered",
+  "contact": "email",
+  "subject": "Your question about {{ product.name }} has an answer",
+  "$locale": {
+    "es": {
+      "subject": "Tu pregunta sobre {{ product.name }} tiene respuesta"
+    },
+    "fr": {
+      "subject": "Votre question sur {{ product.name }} a une réponse"
+    },
+    "de": {
+      "subject": "Ihre Frage zu {{ product.name }} wurde beantwortet"
+    },
+    "it": {
+      "subject": "La tua domanda su {{ product.name }} ha una risposta"
+    },
+    "pt": {
+      "subject": "Sua pergunta sobre {{ product.name }} tem uma resposta"
+    },
+    "nl": {
+      "subject": "Je vraag over {{ product.name }} is beantwoord"
+    }
+  },
+  "query": {
+    "expand": [
+      "product"
+    ]
+  },
+  "sample": {
+    "body": "Does this sweater shrink in the wash?",
+    "name": "Sam K.",
+    "email": "sam@example.com",
+    "url": "https://example.com/products/harbor-sweater",
+    "answer": {
+      "body": "Not if you wash it cold and lay it flat to dry."
+    },
+    "product": {
+      "name": "Harbor Sweater"
+    }
+  },
+  "fields": [
+    {
+      "id": "heading",
+      "label": "Heading",
+      "type": "short_text",
+      "default": "Hi {{ name | default: \"there\" }}, the store answered your question",
+      "$locale": {
+        "es": {
+          "default": "Hola{% if name != blank %} {{ name }}{% endif %}, la tienda respondió a tu pregunta"
+        },
+        "fr": {
+          "default": "Bonjour{% if name != blank %} {{ name }}{% endif %}, la boutique a répondu à votre question"
+        },
+        "de": {
+          "default": "Hallo{% if name != blank %} {{ name }}{% endif %}, der Shop hat Ihre Frage beantwortet"
+        },
+        "it": {
+          "default": "Ciao{% if name != blank %} {{ name }}{% endif %}, il negozio ha risposto alla tua domanda"
+        },
+        "pt": {
+          "default": "Olá{% if name != blank %} {{ name }}{% endif %}, a loja respondeu à sua pergunta"
+        },
+        "nl": {
+          "default": "Hallo{% if name != blank %} {{ name }}{% endif %}, de winkel heeft je vraag beantwoord"
+        }
+      }
+    },
+    {
+      "id": "asked",
+      "label": "Your question label",
+      "type": "short_text",
+      "default": "You asked about {{ product.name }}",
+      "$locale": {
+        "es": {
+          "default": "Preguntaste sobre {{ product.name }}"
+        },
+        "fr": {
+          "default": "Vous avez posé une question sur {{ product.name }}"
+        },
+        "de": {
+          "default": "Ihre Frage zu {{ product.name }}"
+        },
+        "it": {
+          "default": "Hai chiesto di {{ product.name }}"
+        },
+        "pt": {
+          "default": "Você perguntou sobre {{ product.name }}"
+        },
+        "nl": {
+          "default": "Je vroeg naar {{ product.name }}"
+        }
+      }
+    },
+    {
+      "id": "answer_label",
+      "label": "Answer label",
+      "type": "short_text",
+      "default": "The answer",
+      "$locale": {
+        "es": {
+          "default": "La respuesta"
+        },
+        "fr": {
+          "default": "La réponse"
+        },
+        "de": {
+          "default": "Die Antwort"
+        },
+        "it": {
+          "default": "La risposta"
+        },
+        "pt": {
+          "default": "A resposta"
+        },
+        "nl": {
+          "default": "Het antwoord"
+        }
+      }
+    },
+    {
+      "id": "button",
+      "label": "Button",
+      "type": "short_text",
+      "default": "See it on the store",
+      "$locale": {
+        "es": {
+          "default": "Verla en la tienda"
+        },
+        "fr": {
+          "default": "La voir sur la boutique"
+        },
+        "de": {
+          "default": "Im Shop ansehen"
+        },
+        "it": {
+          "default": "Vedila nel negozio"
+        },
+        "pt": {
+          "default": "Ver na loja"
+        },
+        "nl": {
+          "default": "Bekijk het in de winkel"
+        }
+      }
+    },
+    {
+      "id": "footer",
+      "label": "Footer",
+      "type": "short_text",
+      "default": "You got this email because you asked {{ store.name }} a question.",
+      "$locale": {
+        "es": {
+          "default": "Recibes este correo porque hiciste una pregunta a {{ store.name }}."
+        },
+        "fr": {
+          "default": "Vous recevez cet e-mail car vous avez posé une question à {{ store.name }}."
+        },
+        "de": {
+          "default": "Sie erhalten diese E-Mail, weil Sie {{ store.name }} eine Frage gestellt haben."
+        },
+        "it": {
+          "default": "Ricevi questa email perché hai fatto una domanda a {{ store.name }}."
+        },
+        "pt": {
+          "default": "Você recebeu este e-mail porque fez uma pergunta a {{ store.name }}."
+        },
+        "nl": {
+          "default": "Je krijgt deze e-mail omdat je {{ store.name }} een vraag hebt gesteld."
+        }
+      }
+    }
+  ]
+}

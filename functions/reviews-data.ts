@@ -44,7 +44,8 @@ export async function post(req: SwellRequest) {
     rating: r.rating,
     title: r.title || '',
     body: r.body,
-    name: r.name && r.name !== 'A shopper' ? r.name : anonymous,
+    // Reviews from before kept English stand-ins in the name
+    name: r.name && r.name !== 'A shopper' && r.name !== 'Former customer' ? r.name : anonymous,
     date_published: r.date_published,
     verified_buyer: Boolean(r.verified_buyer),
   }));

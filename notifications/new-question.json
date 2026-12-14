@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/notification.bundled.json",
+  "collection": "questions",
+  "label": "New question",
+  "description": "Tells the store about each question a shopper asks about a product",
+  "method": "email",
+  "event": "created",
+  "admin": true,
+  "subject": "New question about {{ product.name }}",
+  "query": { "expand": ["product"] },
+  "repeat": true,
+  "sample": {
+    "body": "Does this sweater shrink in the wash?",
+    "name": "Sam K.",
+    "product": { "name": "Harbor Sweater" }
+  }
+}

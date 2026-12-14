@@ -1,5 +1,5 @@
 export const config: SwellConfig = {
-  description: "Anonymizes a deleted customer: their reviews, review requests and helpful votes",
+  description: "Anonymizes a deleted customer: their reviews, questions, review requests and helpful votes",
   model: {
     events: ['account.deleted'],
   },
@@ -17,7 +17,7 @@ export default async function (req: SwellRequest) {
     for (const p of record.photos ?? []) if (p?.file?.id) await req.swell.delete(`/:files/${p.file.id}`, {}).catch(() => null);
     return req.swell.put(`/reviews/${id}`, {
       account_id: null,
-      name: 'Former customer',
+      name: null,
       email: null,
       email_confirmed: false,
       ip_hash: null,
@@ -25,6 +25,7 @@ export default async function (req: SwellRequest) {
       history: { $push: { action: 'anonymized', date: new Date().toISOString() } },
     });
   });
+  await eachPage(req, '/questions', who, (id) => req.swell.put(`/questions/${id}`, { account_id: null, name: null, email: null, url: null, ip_hash: null }));
   await eachPage(req, '/review-requests', who, (id) => req.swell.put(`/review-requests/${id}`, { account_id: null, email: null, first_name: null }));
   await eachPage(req, '/votes', { voter: `account:${accountId}` }, (id) => req.swell.put(`/votes/${id}`, { voter: `expired:${id}` }));
 }

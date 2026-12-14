@@ -1,5 +1,5 @@
 import { feedXml, reviewXml } from "@/lib/google-feed";
-import { published, type Review } from "@/lib/reviews";
+import { published, reviewerName, type Review } from "@/lib/reviews";
 import { loadSettings, storeLocale } from "@/lib/settings";
 import { appPath, backendOf, handle, storefrontContext } from "@/lib/swell";
 import { storefrontText } from "@/lib/text";
@@ -68,7 +68,7 @@ export function GET(request: Request) {
             rating: r.rating,
             title: r.title,
             body: r.body,
-            name: r.name && r.name !== "A shopper" ? r.name : undefined,
+            name: reviewerName(r.name) || undefined,
             date: r.date_published || r.date_created || new Date().toISOString(),
             photos: (r.photos || []).filter((p) => !p.hidden && p.file?.url).map((p) => p.file!.url!),
             product: { name: product.name || product.slug, url: `${base}/products/${encodeURIComponent(product.slug)}`, sku: product.sku || undefined },

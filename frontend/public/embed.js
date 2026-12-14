@@ -48,7 +48,7 @@
     '.photos{display:flex;flex-wrap:wrap;gap:8px}' +
     '.photos a{display:block;width:88px;height:88px;border-radius:var(--swell-radius,6px);overflow:hidden;background:var(--swell-color-surface,#f5f5f4)}' +
     '.photos img{width:100%;height:100%;object-fit:cover;display:block}' +
-    '.reply{padding:12px 14px;border-left:3px solid var(--swell-color-accent,#1a1a1a);background:var(--swell-color-surface,#f5f5f4);border-radius:0 var(--swell-radius,6px) var(--swell-radius,6px) 0}' +
+    '.reply{padding:12px 14px;border:1px solid var(--swell-color-border,#e7e5e4);background:var(--swell-color-surface,#f5f5f4);border-radius:var(--swell-radius,6px)}' +
     '.reply p:first-child{font-weight:600;font-size:.875em;margin-bottom:4px}' +
     'details{border-top:1px solid var(--swell-color-border,#e7e5e4);padding-top:12px}summary{cursor:pointer;font-weight:600}details ul{margin:8px 0 0;padding-left:1.2em;display:grid;gap:4px}' +
     'form{display:grid;gap:16px;padding:calc(var(--swell-space,8px)*3);border:1px solid var(--swell-color-border,#e7e5e4);border-radius:var(--swell-radius,8px);background:var(--swell-color-surface,#fafaf9)}' +
@@ -753,12 +753,180 @@
     };
   }
 
+  // ---------- Product questions ----------
+
+  // Shoppers' questions with the store's answers, and a form to ask one. A question shows only once the store answers.
+  function mountProductQuestions(element, context) {
+    var root = element.shadowRoot || element.attachShadow({ mode: 'open' });
+    styles(root);
+    var props = context.props || {};
+    var proxy = context.proxy;
+    var locale = pageLocale(context);
+    var ref = productRef(context);
+    var limit = num(props.page_size, 3, 30, 5);
+    var showForm = props.show_form !== false;
+    var state = { page: 1, questions: [], data: null };
+    var alive = true;
+    var formBox = null;
+    var statusLine = h('p', { class: 'status small', role: 'status', 'aria-live': 'polite' });
+
+    var box = h('section', { class: 'hr', 'aria-busy': 'true' });
+    root.replaceChildren(box);
+    if (!document.getElementById('questions')) element.id = 'questions';
+    if (!ref) {
+      box.removeAttribute('aria-busy');
+      box.append(h('p', { class: 'muted' }, 'Questions show on product pages.'));
+      return function () {};
+    }
+    box.append(skeleton());
+
+    function load(append) {
+      var page = append ? state.page + 1 : 1;
+      return api(proxy, '/questions' + qs({ product: ref, page: page, limit: limit, locale: locale })).then(function (data) {
+        if (!alive) return;
+        state.page = page;
+        state.data = data;
+        state.questions = append ? state.questions.concat(data.questions) : data.questions;
+        render(append ? data.questions.length : 0);
+      });
+    }
+
+    function render(added) {
+      var d = state.data;
+      var text = d.text;
+      var lang = d.lang;
+      var title = props.heading || text.questions_heading;
+      box.removeAttribute('aria-busy');
+      box.setAttribute('aria-label', title);
+      var ask = showForm && h('button', { class: 'btn secondary', type: 'button', 'aria-expanded': formBox ? 'true' : 'false', onclick: function () { openForm(true); } }, text.ask_question);
+      var nodes = [h('div', { class: 'head' }, h('h2', null, title), ask)];
+      if (!d.count) nodes.push(h('p', { class: 'muted' }, text.no_questions));
+      else {
+        var list = h('ul', { class: 'list' });
+        var firstNew = null;
+        state.questions.forEach(function (q, i) {
+          var item = h(
+            'li',
+            { class: 'review' },
+            h('p', { class: 'body', style: 'font-weight:600' }, q.body),
+            h('p', { class: 'meta small muted' }, h('span', null, q.name || text.anonymous_name), q.date ? h('span', null, formatDate(q.date, lang)) : null),
+            q.answer ? h('div', { class: 'reply' }, h('p', null, text.store_reply), h('p', { class: 'body' }, q.answer)) : null,
+          );
+          if (added && i === state.questions.length - added) firstNew = item;
+          list.append(item);
+        });
+        nodes.push(list);
+        if (state.page < d.pages) {
+          nodes.push(
+            h('div', null, h('button', {
+              class: 'btn secondary',
+              type: 'button',
+              onclick: function (e) {
+                var btn = e.currentTarget;
+                btn.disabled = true;
+                load(true).catch(function (err) {
+                  btn.disabled = false;
+                  statusLine.textContent = errorText(err, text);
+                });
+              },
+            }, text.load_more_questions)),
+          );
+        }
+      }
+      if (formBox) nodes.push(formBox);
+      nodes.push(statusLine);
+      box.replaceChildren.apply(box, nodes);
+      if (firstNew) {
+        firstNew.setAttribute('tabindex', '-1');
+        firstNew.focus();
+      }
+    }
+
+    function openForm(focus) {
+      if (!formBox) {
+        formBox = h('div', { id: 'ask-question' }, askForm());
+        render(0);
+      }
+      var first = formBox.querySelector('textarea');
+      if (focus && first) first.focus();
+    }
+
+    function askForm() {
+      var d = state.data;
+      var text = d.text;
+      var formStatus = h('p', { class: 'status', role: 'status', 'aria-live': 'polite' });
+      var submit = h('button', { class: 'btn', type: 'submit' }, text.question_submit);
+      return h(
+        'form',
+        {
+          novalidate: true,
+          onsubmit: function (e) {
+            e.preventDefault();
+            var f = e.currentTarget;
+            var body = f.elements.body.value.trim();
+            if (body.length < 10) return (formStatus.textContent = text.question_short), f.elements.body.focus();
+            if (!d.signedIn && !f.elements.email.value.trim()) return (formStatus.textContent = text.enter_email), f.elements.email.focus();
+            submit.disabled = true;
+            formStatus.textContent = text.question_sending;
+            api(proxy, '/questions', {
+              body: {
+                product: ref,
+                body: body,
+                name: f.elements.name.value,
+                email: d.signedIn ? undefined : f.elements.email.value,
+                website: f.elements.website.value,
+                locale: locale,
+                url: location.href,
+              },
+            })
+              .then(function () {
+                formBox.replaceChildren(h('p', { role: 'status', tabindex: '-1' }, text.question_sent));
+                formBox.firstChild.focus();
+              })
+              .catch(function (err) {
+                submit.disabled = false;
+                formStatus.textContent = errorText(err, text);
+              });
+          },
+        },
+        h('h3', null, text.ask_question),
+        h('label', null, text.question_label, h('textarea', { name: 'body', required: true, maxlength: 1000, style: 'min-height:96px' })),
+        h('label', null, text.question_name_label, h('span', { class: 'hint muted small' }, text.optional), h('input', { type: 'text', name: 'name', maxlength: 60, autocomplete: 'nickname', placeholder: text.name_placeholder })),
+        d.signedIn ? null : h('label', null, text.email_label, h('span', { class: 'hint muted small' }, text.question_email_hint), h('input', { type: 'email', name: 'email', required: true, autocomplete: 'email', maxlength: 254 })),
+        h('div', { class: 'trap', 'aria-hidden': 'true' }, h('label', null, 'Leave this empty', h('input', { type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off' }))),
+        h('div', null, submit),
+        formStatus,
+      );
+    }
+
+    function showError(err) {
+      if (!alive) return;
+      var text = state.data ? state.data.text : { questions_load_failed: 'Questions couldn’t load.', try_again: 'Try again' };
+      box.removeAttribute('aria-busy');
+      box.replaceChildren(
+        h('p', { class: 'error' }, text.questions_load_failed + (err && err.status === 404 ? '' : ' ' + errorText(err, state.data && text))),
+        h('button', { class: 'btn secondary', type: 'button', onclick: function () { load(false).catch(showError); } }, text.try_again),
+      );
+    }
+
+    load(false)
+      .then(function () {
+        if (showForm && location.hash === '#ask-question') openForm(true);
+      })
+      .catch(showError);
+    return function () {
+      alive = false;
+      root.replaceChildren();
+    };
+  }
+
   (window.SwellAppBlocks = window.SwellAppBlocks || []).push({
     app: 'honest_reviews',
     blocks: {
       product_reviews: { mount: mountProductReviews },
       featured_reviews: { mount: mountFeaturedReviews },
       star_rating: { mount: mountStarRating },
+      product_questions: { mount: mountProductQuestions },
     },
   });
 })();

@@ -263,7 +263,7 @@ export async function anonymizeCustomer(backend: SwellBackendAPI, context: Swell
     for (const p of record.photos ?? []) if (p?.file?.id) await backend.delete(`/:files/${p.file.id}`).catch(() => null);
     return backend.put(`${reviews}/${id}`, {
       account_id: null,
-      name: "Former customer",
+      name: null,
       email: null,
       email_confirmed: false,
       ip_hash: null,
@@ -271,6 +271,10 @@ export async function anonymizeCustomer(backend: SwellBackendAPI, context: Swell
       history: { $push: { action: "anonymized", user_id: userId, date } },
     });
   });
+  const questions = appPath(context, "questions");
+  await eachPage(backend, questions, email ? { $or: [{ account_id: accountId }, { email }] } : { account_id: accountId }, (id) =>
+    backend.put(`${questions}/${id}`, { account_id: null, name: null, email: null, url: null, ip_hash: null }),
+  );
   const requests = appPath(context, "review-requests");
   await eachPage(backend, requests, email ? { $or: [{ account_id: accountId }, { email }] } : { account_id: accountId }, (id) =>
     backend.put(`${requests}/${id}`, { account_id: null, email: null, first_name: null }),

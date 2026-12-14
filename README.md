@@ -14,6 +14,8 @@ of version 1 should export its reviews first.
 
 - **Product reviews** block: the rating with a bar per star, reviews with photos, "Verified buyer", helpful votes and
   the store's replies, sorting and star filters, and a form to write a review (with up to 4 photos).
+- **Product questions** block: shoppers' questions with the store's answers (a question shows once it is answered),
+  and a form to ask one; guests give an email for the answer.
 - **Featured reviews** block: reviews the store picked, with the store's rating across all products.
 - Stars under the product title, on product cards and in search results, where the storefront reads the app's
   `product_rating` declaration (Wave does).
@@ -28,15 +30,17 @@ of version 1 should export its reviews first.
 
 - Products › Reviews: an overview, an inbox to publish or hide reviews (hiding needs a reason from a fixed list, never
   the rating), review pages with replies, featuring and history, CSV import (Judge.me, Shopify Product Reviews,
-  Yotpo, Okendo, Stamped, Loox) and export, and review requests.
+  Yotpo, Okendo, Stamped, Loox) and export, review requests, and Questions to answer or hide shoppers' questions.
+- A Google product reviews feed at `/.swell/apps/honest_reviews/google-reviews` on the storefront, for Merchant Center.
 - A Reviews tab on each product and customer page; rating columns in the product list.
-- Emails: a new review (to the store), published and not published (to the reviewer), and one review request per
+- Emails: a new review and a new question (to the store), published and not published (to the reviewer), the answer
+  (to the shopper who asked), and one review request per
   fulfilled order, with an optional reminder for products not yet reviewed and an unsubscribe link.
 
 **Trust rules built in:** verified buyers are signed-in customers with an order for the product, or buyers who use the
 link in their review request; verified reviews can publish at once and the rest wait for approval; reviews aren't
 rewarded; emails about a review go only to addresses from an account or a review request; shoppers' address hashes
-are deleted after 60 days, and a deleted customer's reviews, requests and votes are anonymized.
+are deleted after 60 days, and a deleted customer's reviews, questions, requests and votes are anonymized.
 
 **Upgrading from version 1:** after pushing 2.0, run *Update ratings and older reviews* from the app's settings.
 

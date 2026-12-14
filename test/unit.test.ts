@@ -226,7 +226,7 @@ test('reviews save the language they were written in, as a short code', () => {
 });
 
 test('every shopper email phrase is a field with every built-in language, and the templates use only those', () => {
-  for (const name of ['review-request', 'review-reminder', 'review-published', 'review-hidden']) {
+  for (const name of ['review-request', 'review-reminder', 'review-published', 'review-hidden', 'question-answered']) {
     const note = JSON.parse(readFileSync(`notifications/${name}.json`, 'utf8'));
     const languages = Object.keys(BUILT_IN).filter((l) => l !== 'en').sort();
     assert.deepEqual(Object.keys(note.$locale).sort(), languages, name);
