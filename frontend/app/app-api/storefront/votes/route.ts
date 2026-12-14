@@ -19,7 +19,7 @@ export function POST(request: Request) {
       : context.clientIp
         ? `ip:${await sha256(`${context.storeId}:${context.clientIp}:${review}`)}`
         : null;
-    if (!voter) fail("Sign in to vote", 401);
+    if (!voter) fail("Sign in to vote", 401, "sign_in_to_vote");
 
     const votes = appPath(context, "votes");
     const existing = await backend.get(`${votes}/:last`, { review_id: review, voter, fields: "id" });

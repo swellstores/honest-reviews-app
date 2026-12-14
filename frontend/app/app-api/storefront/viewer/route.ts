@@ -1,6 +1,7 @@
 import { loadSettings, readSettings } from "@/lib/settings";
 import { findProduct, findRequest, hasOrdered } from "@/lib/reviews";
 import { appPath, backendOf, handle, json, storefrontContext } from "@/lib/swell";
+import type { TextKey } from "@/lib/text";
 
 // What this shopper may do on this product page: never cached, since it depends on who is signed in.
 export function GET(request: Request) {
@@ -24,14 +25,15 @@ export function GET(request: Request) {
       );
     }
     let canReview = !already;
-    let reason: string | null = already ? "You've already reviewed this product." : null;
+    // reason: the storefront text key that tells the shopper why not
+    let reason: TextKey | null = already ? "already_reviewed" : null;
     if (canReview && settings.whoCanReview === "signed_in" && !context.accountId && !linkOk) {
       canReview = false;
-      reason = "Sign in to write a review.";
+      reason = "sign_in_to_review";
     }
     if (canReview && settings.whoCanReview === "verified" && !verified) {
       canReview = false;
-      reason = "Only customers who bought this product can review it.";
+      reason = "verified_only";
     }
     return json({
       signedIn: Boolean(context.accountId),

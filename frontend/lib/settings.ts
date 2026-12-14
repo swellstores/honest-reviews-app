@@ -1,4 +1,5 @@
 import type { SwellBackendAPI } from "@swell/apps-sdk";
+import type { StorefrontText } from "./text";
 
 export type WhoCanReview = "anyone" | "signed_in" | "verified";
 export type Publishing = "verified_now" | "hold_all";
@@ -10,16 +11,6 @@ export interface AppSettings {
   helpfulVotes: boolean;
   requests: { enabled: boolean; days: number };
 }
-
-export const TEXT_DEFAULTS = {
-  heading: "Customer reviews",
-  write: "Write a review",
-  empty: "No reviews yet. Be the first to review this product.",
-  featured_heading: "What customers say",
-  thanks_published: "Thanks! Your review is now on this page.",
-  thanks_pending: "Thanks! Your review will appear once the store has checked it.",
-};
-export type StorefrontText = typeof TEXT_DEFAULTS;
 
 type Raw = Record<string, any>;
 
@@ -39,18 +30,6 @@ export function readSettings(raw: Raw | null | undefined): AppSettings {
   };
 }
 
-// The storefront text for a language: the translation when the merchant gave one, else their text, else ours.
-export function readText(raw: Raw | null | undefined, locale?: string): StorefrontText {
-  const own = raw?.text ?? {};
-  const lang = locale ? raw?.$locale?.[locale]?.text ?? raw?.$locale?.[locale.split("-")[0]]?.text ?? {} : {};
-  const text = { ...TEXT_DEFAULTS };
-  for (const key of Object.keys(text) as (keyof StorefrontText)[]) {
-    const value = [lang[key], own[key]].find((v) => typeof v === "string" && v.trim());
-    if (value) text[key] = String(value).trim().slice(0, 200);
-  }
-  return text;
-}
-
 export async function loadSettings(backend: SwellBackendAPI): Promise<Raw> {
   try {
     return (await backend.settings()) ?? {};
@@ -60,24 +39,32 @@ export async function loadSettings(backend: SwellBackendAPI): Promise<Raw> {
   }
 }
 
-// "How reviews work": what the EU and UK ask a store to tell shoppers about its reviews, from its own settings.
-export function policyLines(settings: AppSettings): string[] {
+// The store's own language (its default locale), kept for 10 minutes per store. null when it can't be read: then the
+// storefront text takes English as the store's language.
+const storeLocales = new Map<string, { at: number; code: string | null }>();
+export async function storeLocale(backend: SwellBackendAPI, storeId: string): Promise<string | null> {
+  const held = storeLocales.get(storeId);
+  if (held && Date.now() - held.at < 600_000) return held.code;
+  let code = held?.code ?? null;
+  try {
+    const details = await backend.get<{ locale?: unknown }>("/:details", { fields: "locale" });
+    code = typeof details?.locale === "string" && details.locale ? details.locale : null;
+  } catch (error) {
+    console.error("Store language read failed", error);
+  }
+  storeLocales.set(storeId, { at: Date.now(), code });
+  return code;
+}
+
+// "How reviews work": what the EU and UK ask a store to tell shoppers about its reviews, from its own settings, in the
+// shopper's language.
+export function policyLines(settings: AppSettings, text: StorefrontText): string[] {
   const who =
     settings.whoCanReview === "verified"
-      ? "Only customers who bought a product can review it."
+      ? text.policy_who_verified
       : settings.whoCanReview === "signed_in"
-        ? "Signed-in customers can review any product."
-        : "Anyone can review a product.";
-  const publish =
-    settings.publishing === "verified_now"
-      ? "Reviews from verified buyers appear at once; the store checks other reviews before they appear."
-      : "The store checks every review before it appears.";
-  return [
-    who,
-    "\"Verified buyer\" means we matched the review to an order for that product: the reviewer was signed in to an account that ordered it, or used the link in their review request email.",
-    publish,
-    "The store hides a review only if it is spam or fake, abusive, shares someone's personal information, isn't about the product, is illegal, or reveals confidential business information. Never because of its rating.",
-    "Reviews marked \"Store employee\" come from someone connected to the store. Replies marked \"Store reply\" come from the store.",
-    "Reviews aren't paid for or rewarded.",
-  ];
+        ? text.policy_who_signed_in
+        : text.policy_who_anyone;
+  const publish = settings.publishing === "verified_now" ? text.policy_publish_now : text.policy_publish_hold;
+  return [who, text.policy_verified_means, publish, text.policy_hiding, text.policy_marks, text.policy_not_rewarded];
 }

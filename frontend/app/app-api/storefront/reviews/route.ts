@@ -1,4 +1,5 @@
-import { loadSettings, policyLines, readSettings, readText } from "@/lib/settings";
+import { loadSettings, policyLines, readSettings, storeLocale } from "@/lib/settings";
+import { storefrontText } from "@/lib/text";
 import {
   cleanText,
   displayName,
@@ -23,9 +24,10 @@ export function GET(request: Request) {
     const backend = backendOf(context);
     const url = new URL(request.url);
     const productRef = url.searchParams.get("product") || "";
-    const [raw, product] = await Promise.all([loadSettings(backend), findProduct(backend, context, productRef)]);
+    const [raw, product, ownLocale] = await Promise.all([loadSettings(backend), findProduct(backend, context, productRef), storeLocale(backend, context.storeId)]);
     if (!product) return json({ error: "Product not found" }, 404);
     const settings = readSettings(raw);
+    const { lang, text } = storefrontText(raw, url.searchParams.get("locale"), ownLocale);
     const sort = (url.searchParams.get("sort") || "newest") as Sort;
     const stars = Number(url.searchParams.get("stars")) || undefined;
     const page = Math.min(500, Math.max(1, Number(url.searchParams.get("page")) || 1));
@@ -41,8 +43,9 @@ export function GET(request: Request) {
         product: { id: product.id, rating: product.rating, count: product.count, counts: product.counts },
         ...list,
         settings: { photos: settings.photos, helpful: settings.helpfulVotes, who: settings.whoCanReview },
-        text: readText(raw, url.searchParams.get("locale") || undefined),
-        policy: policyLines(settings),
+        lang,
+        text,
+        policy: policyLines(settings, text),
       },
       200,
       "public, max-age=60",
@@ -73,19 +76,19 @@ export function POST(request: Request) {
 
     const backend = backendOf(context);
     const [raw, product] = await Promise.all([loadSettings(backend), findProduct(backend, context, String(input.product || ""))]);
-    if (!product) fail("This product can't be reviewed.", 404);
+    if (!product) fail("This product can't be reviewed.", 404, "product_unavailable");
     const settings = readSettings(raw);
     const hash = await ipHash(context);
 
-    const rating = requireInt(input.rating, 1, 5, "Choose from 1 to 5 stars.");
+    const rating = requireInt(input.rating, 1, 5, "Choose from 1 to 5 stars.", "choose_rating");
     const body = cleanText(input.body, 5000);
-    if (body.length < 10) fail("Tell other shoppers a little more: at least 10 characters.");
+    if (body.length < 10) fail("Tell other shoppers a little more: at least 10 characters.", 400, "body_short");
     const title = cleanText(input.title, 150).replace(/\n/g, " ");
 
     // Who's writing: a review request link, a signed-in customer, or a guest
     const link = input.token ? await findRequest(backend, context, input.token) : null;
     if (input.token && (!link || !link.items.some((i) => i.product_id === product.id))) {
-      fail("This review link has expired or is for another product.", 400);
+      fail("This review link has expired or is for another product.", 400, "link_invalid");
     }
     const accountId = context.accountId || link?.account_id || null;
     const account = accountId
@@ -96,15 +99,15 @@ export function POST(request: Request) {
     if (!orderId && context.accountId) orderId = await hasOrdered(backend, context.accountId, product.id);
     const verified = Boolean(orderId);
 
-    if (settings.whoCanReview === "signed_in" && !context.accountId && !link) fail("Sign in to write a review.", 401);
-    if (settings.whoCanReview === "verified" && !verified) fail("Only customers who bought this product can review it.", 403);
+    if (settings.whoCanReview === "signed_in" && !context.accountId && !link) fail("Sign in to write a review.", 401, "sign_in_to_review");
+    if (settings.whoCanReview === "verified" && !verified) fail("Only customers who bought this product can review it.", 403, "verified_only");
 
     let email = String(account?.email || link?.email || "").trim().toLowerCase();
     // Only an address from the customer's account or their review request is written to; a typed one never is
     const emailConfirmed = Boolean(email);
     if (!email) {
       email = cleanText(input.email, 254).toLowerCase();
-      if (!isEmail(email)) fail("Enter your email address. It isn't shown with your review.");
+      if (!isEmail(email)) fail("Enter your email address. It isn't shown with your review.", 400, "enter_email");
     }
     const name =
       cleanText(input.name, 60).replace(/\n/g, " ") ||
@@ -120,7 +123,7 @@ export function POST(request: Request) {
       ...mine,
       fields: "id",
     });
-    if (already) fail("You've already reviewed this product.", 409);
+    if (already) fail("You've already reviewed this product.", 409, "already_reviewed");
 
     if (hash) {
       const recent = await backend.get<{ count: number }>(reviews, {
@@ -128,7 +131,7 @@ export function POST(request: Request) {
         limit: 1,
         fields: "id",
       });
-      if ((recent?.count ?? 0) >= 5) fail("You've written several reviews in the last hour. Please try again later.", 429);
+      if ((recent?.count ?? 0) >= 5) fail("You've written several reviews in the last hour. Please try again later.", 429, "too_many_reviews");
     }
 
     const photos = settings.photos ? await ownPhotos(backend, context, input.photos) : [];
@@ -154,7 +157,7 @@ export function POST(request: Request) {
       ip_hash: hash,
       history: publish ? [{ action: "submitted", date: now }, { action: "published", date: now }] : [{ action: "submitted", date: now }],
     });
-    if (!created?.id) fail("Your review couldn't be saved. Please try again.", 500);
+    if (!created?.id) fail("Your review couldn't be saved. Please try again.", 500, "save_failed");
 
     if (link) {
       const items = link.items.map((i) => (i.product_id === product.id ? { ...i, reviewed: true } : i));

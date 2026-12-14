@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { summarize } from '../functions/lib/rating.ts';
 import { parseCsv, toCsv } from '../frontend/lib/csv.ts';
 import { mapColumns, missingColumns, readRows, EXPORT_HEADERS } from '../frontend/lib/import-format.ts';
-import { policyLines, readSettings, readText, TEXT_DEFAULTS } from '../frontend/lib/settings.ts';
+import { policyLines, readSettings } from '../frontend/lib/settings.ts';
+import { BUILT_IN, EN, storefrontText, TEXT_SECTION_KEYS } from '../frontend/lib/text.ts';
 import { whereFor } from '../frontend/lib/admin.ts';
 import { cleanText, displayName, isEmail, publicReview } from '../frontend/lib/reviews.ts';
 import { stripPhotoMetadata } from '../frontend/lib/photo-metadata.ts';
@@ -93,18 +94,60 @@ test('settings: defaults, and only known values', () => {
   assert.equal(readSettings({ requests: { enabled: true, days: 500 } }).requests.days, 60);
 });
 
-test('storefront text: translation, then own text, then default', () => {
-  const raw = { text: { heading: 'Reviews', write: '  ' }, $locale: { es: { text: { heading: 'Reseñas' } } } };
-  assert.equal(readText(raw, 'es-MX').heading, 'Reseñas');
-  assert.equal(readText(raw, 'fr').heading, 'Reviews');
-  assert.equal(readText(raw).write, TEXT_DEFAULTS.write);
+test('storefront text: every language has every phrase, with the same {names}', () => {
+  const names = (v: string) => (v.match(/\{\w+\}/g) ?? []).sort().join();
+  for (const [lang, text] of Object.entries(BUILT_IN)) {
+    assert.deepEqual(Object.keys(text).sort(), Object.keys(EN).sort(), lang);
+    for (const key of Object.keys(EN) as (keyof typeof EN)[]) {
+      assert.ok(text[key].trim(), `${lang}.${key}`);
+      assert.equal(names(text[key]), names(EN[key]), `${lang}.${key}`);
+    }
+  }
 });
 
-test('"How reviews work" follows the settings', () => {
-  const lines = policyLines(readSettings({ reviews: { who_can_review: 'verified', publishing: 'hold_all' } }));
-  assert.match(lines[0], /bought/);
-  assert.match(lines[2], /every review/);
-  assert.match(lines[lines.length - 1], /aren't paid for/);
+test('storefront text: the settings sections list every phrase once', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const ids = async (file: string) => JSON.parse(await readFile(new URL(`../settings/${file}`, import.meta.url), 'utf8')).fields.map((f: { id: string }) => f.id);
+  const text = await ids('text.json');
+  const labels = await ids('labels.json');
+  assert.deepEqual(text, [...TEXT_SECTION_KEYS]);
+  assert.deepEqual([...text, ...labels].sort(), Object.keys(EN).sort());
+});
+
+test('storefront text: the store language takes the merchant text, another language its translation, then ours', () => {
+  const raw = {
+    text: { heading: 'Reviews', write: '  ' },
+    labels: { sort_newest: 'Latest' },
+    $locale: { es: { text: { heading: 'Reseñas' } } },
+  };
+  // An English store, on its own pages (no page language) and in English
+  assert.equal(storefrontText(raw, null, 'en-US').text.heading, 'Reviews');
+  assert.equal(storefrontText(raw, 'en-GB', 'en-US').text.sort_newest, 'Latest');
+  assert.equal(storefrontText(raw, null, 'en-US').text.write, EN.write);
+  // Its Spanish pages: the merchant's translation, else ours
+  const es = storefrontText(raw, 'es-MX', 'en-US');
+  assert.equal(es.lang, 'es-MX');
+  assert.equal(es.text.heading, 'Reseñas');
+  assert.equal(es.text.sort_newest, BUILT_IN.es.sort_newest);
+  // French: no translation of theirs, so ours, not their English
+  assert.equal(storefrontText(raw, 'fr', 'en-US').text.heading, BUILT_IN.fr.heading);
+  // A language we don't have: the store language's text
+  assert.equal(storefrontText(raw, 'sv', 'en-US').text.heading, 'Reviews');
+  // A German store with one language: its pages say no language, so German
+  const de = storefrontText({}, undefined, 'de-DE');
+  assert.equal(de.lang, 'de-DE');
+  assert.equal(de.text.write, BUILT_IN.de.write);
+  // No store language known: English
+  assert.equal(storefrontText({}, 'not a code', null).text.write, EN.write);
+});
+
+test('"How reviews work" follows the settings, in the shopper\'s language', () => {
+  const settings = readSettings({ reviews: { who_can_review: 'verified', publishing: 'hold_all' } });
+  const lines = policyLines(settings, EN);
+  assert.equal(lines[0], EN.policy_who_verified);
+  assert.equal(lines[2], EN.policy_publish_hold);
+  assert.equal(lines[lines.length - 1], EN.policy_not_rewarded);
+  assert.equal(policyLines(settings, BUILT_IN.it)[0], BUILT_IN.it.policy_who_verified);
 });
 
 test('shoppers never get private fields', () => {

@@ -1,5 +1,6 @@
 import type { SwellBackendAPI, SwellRequestContext } from "@swell/apps-sdk";
 import { appPath, fail } from "./swell";
+import type { TextKey } from "./text";
 
 import { REJECT_REASONS, STATUS_LABELS, type RejectReason, type Status } from "./labels";
 export { REJECT_REASONS, STATUS_LABELS, type RejectReason, type Status };
@@ -176,9 +177,9 @@ export function isEmail(value: string): boolean {
   return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
 }
 
-export function requireInt(value: unknown, min: number, max: number, message: string): number {
+export function requireInt(value: unknown, min: number, max: number, message: string, textKey?: TextKey): number {
   const n = Number(value);
-  if (!Number.isInteger(n) || n < min || n > max) fail(message);
+  if (!Number.isInteger(n) || n < min || n > max) fail(message, 400, textKey);
   return n;
 }
 

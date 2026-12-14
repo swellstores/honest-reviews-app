@@ -7,6 +7,7 @@ import {
   type StoreUser,
   type SwellRequestContext,
 } from "@swell/apps-sdk";
+import { EN, type TextKey } from "./text";
 
 // Every request reaches this app through Swell with a signed Swell-Context. Verify it once per request and pass the
 // result on; it is server-only (it holds the app's access token).
@@ -61,15 +62,18 @@ export async function handle(work: () => Promise<Response>): Promise<Response> {
       const body = error.body as Record<string, { message?: unknown }> | undefined;
       const refused = body && typeof body === "object" && !("error" in body) ? Object.values(body)[0] : undefined;
       const message = refused ? (typeof refused?.message === "string" ? refused.message : "Check what you entered and try again.") : error.message;
-      return json({ error: status >= 500 ? "Something went wrong. Please try again." : message }, status);
+      // code: a storefront text key, which the blocks show in the shopper's language instead of the English message
+      const code = typeof error.code === "string" && Object.hasOwn(EN, error.code) ? error.code : undefined;
+      return json({ error: status >= 500 ? "Something went wrong. Please try again." : message, ...(code ? { code } : {}) }, status);
     }
     console.error(error);
     return json({ error: "Something went wrong. Please try again." }, 500);
   }
 }
 
-export function fail(message: string, status = 400): never {
-  throw new SwellError(message, { status, code: "invalid_request" });
+// textKey: the storefront text that says this to a shopper (lib/text.ts), sent as the answer's code
+export function fail(message: string, status = 400, textKey?: TextKey): never {
+  throw new SwellError(message, { status, code: textKey ?? "invalid_request" });
 }
 
 // Storefront writes must be JSON: a page on another site can't send that without a preflight the proxy never

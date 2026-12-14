@@ -3,7 +3,8 @@
 // Three blocks: product_reviews (product pages), star_rating (inline in the product's info) and featured_reviews (home,
 // content and category pages).
 // Everything renders into the block's own shadow root, in the theme's colors and fonts (--swell-* properties), and
-// talks only to this app, through the storefront's app proxy (context.proxy).
+// talks only to this app, through the storefront's app proxy (context.proxy). The words come from the app with the
+// data (lib/text.ts), in the page's language, so the blocks show none of their own until the first answer arrives.
 (function () {
   'use strict';
 
@@ -64,7 +65,10 @@
     '.grid{display:grid;gap:calc(var(--swell-space,8px)*2);grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}' +
     '.card{display:grid;gap:8px;align-content:start;padding:calc(var(--swell-space,8px)*2.5);border:1px solid var(--swell-color-border,#e7e5e4);border-radius:var(--swell-radius,8px);background:var(--swell-color-surface,#fff)}' +
     '.card a{color:inherit}' +
-    '.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}';
+    '.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}' +
+    '.skel{display:grid;gap:10px}.skel span{display:block;height:14px;width:70%;border-radius:4px;background:var(--swell-color-surface,#f0efee);animation:hr-pulse 1.4s ease-in-out infinite}' +
+    '.skel span:first-child{width:40%;height:24px}.skel span:last-child{width:55%}' +
+    '@keyframes hr-pulse{50%{opacity:.45}}@media (prefers-reduced-motion:reduce){.skel span{animation:none}}';
 
   var sheet = null;
   function styles(root) {
@@ -104,18 +108,80 @@
     return wrap;
   }
 
-  function ratedLabel(rating, count) {
-    var r = Math.round(rating * 10) / 10;
-    return 'Rated ' + r + ' out of 5' + (count !== undefined ? ', ' + count + (count === 1 ? ' review' : ' reviews') : '');
+  // ----- words, numbers and dates in the page's language -----
+  // text: the phrases the app sent (lib/text.ts); lang: their language. {name} in a phrase is filled from vars.
+  function t(text, key, vars) {
+    return String((text && text[key]) || '').replace(/\{(\w+)\}/g, function (m, k) {
+      return vars && vars[k] !== undefined ? String(vars[k]) : m;
+    });
   }
 
-  function formatDate(iso, locale) {
+  // A counted phrase in the form the language uses for n (key_one, key_few, key_many), else key_other
+  function tn(text, lang, key, n, vars) {
+    var form = 'other';
+    try {
+      form = new Intl.PluralRules(lang || undefined).select(n);
+    } catch (e) {}
+    var all = { count: whole(n, lang) };
+    for (var k in vars) all[k] = vars[k];
+    var forms = {};
+    forms[key] = (text && (text[key + '_' + form] || text[key + '_other'])) || '';
+    return t(forms, key, all);
+  }
+
+  function whole(n, lang) {
+    try {
+      return new Intl.NumberFormat(lang || undefined).format(n);
+    } catch (e) {
+      return String(n);
+    }
+  }
+
+  function oneDecimal(x, lang) {
+    var r = Math.round(x * 10) / 10;
+    try {
+      return new Intl.NumberFormat(lang || undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(r);
+    } catch (e) {
+      return r.toFixed(1);
+    }
+  }
+
+  function ratedLabel(text, lang, rating, count) {
+    var label = t(text, 'rated', { rating: oneDecimal(rating, lang) });
+    return count !== undefined ? label + ', ' + tn(text, lang, 'review_count', count) : label;
+  }
+
+  function formatDate(iso, lang) {
     if (!iso) return '';
     try {
-      return new Intl.DateTimeFormat(locale || undefined, { dateStyle: 'medium' }).format(new Date(iso));
+      return new Intl.DateTimeFormat(lang || undefined, { dateStyle: 'medium' }).format(new Date(iso));
     } catch (e) {
       return iso.slice(0, 10);
     }
+  }
+
+  // An error for the shopper: the app's phrase for its code, else its message; a failed request or a server error
+  // says the general phrase
+  function errorText(err, text) {
+    if (err && err.code && text && text[err.code]) return text[err.code];
+    if (!err || !err.status || err.status >= 500) return (text && text.error_generic) || 'Something went wrong. Please try again.';
+    return err.message;
+  }
+
+  // The page's language from the storefront: <html lang> (set on stores with more than one language)
+  function pageLocale(context) {
+    return (context.storefront && context.storefront.locale) || document.documentElement.lang || undefined;
+  }
+
+  // A link to a storefront page in the page's language: /es/products/x on a page under /es/
+  function localPath(path, lang) {
+    var m = location.pathname.match(/^\/([A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?)\//);
+    return m && lang && m[1].toLowerCase() === String(lang).toLowerCase() ? '/' + m[1] + path : path;
+  }
+
+  // Shown while the first answer loads, before there are words to show
+  function skeleton() {
+    return h('div', { class: 'skel', 'aria-hidden': 'true' }, h('span'), h('span'), h('span'));
   }
 
   function api(proxy, path, options) {
@@ -135,6 +201,7 @@
           if (!res.ok) {
             var err = new Error(body.error || 'Something went wrong. Please try again.');
             err.status = res.status;
+            err.code = body.code;
             throw err;
           }
           return body;
@@ -168,7 +235,7 @@
     styles(root);
     var props = context.props || {};
     var proxy = context.proxy;
-    var locale = (context.storefront && context.storefront.locale) || document.documentElement.lang || undefined;
+    var locale = pageLocale(context);
     var ref = productRef(context);
     var limit = num(props.page_size, 3, 30, 5);
     var showForm = props.show_form !== false;
@@ -176,15 +243,17 @@
     var state = { sort: 'newest', stars: null, page: 1, reviews: [], data: null, voted: {} };
     var alive = true;
 
-    var box = h('section', { class: 'hr', 'aria-label': 'Reviews' });
+    var box = h('section', { class: 'hr', 'aria-busy': 'true' });
     root.replaceChildren(box);
     // The Star rating block links here
     if (!document.getElementById('reviews')) element.id = 'reviews';
     if (!ref) {
+      // Only where the block was placed off a product page, which storefronts refuse: a note for the merchant
+      box.removeAttribute('aria-busy');
       box.append(h('p', { class: 'muted' }, 'Reviews show on product pages.'));
       return function () {};
     }
-    box.append(h('p', { class: 'muted', role: 'status' }, 'Loading reviews…'));
+    box.append(skeleton());
 
     // Loads a page of reviews: the next one appended (Load more), else page 1. The page only moves once it loaded.
     function load(append) {
@@ -206,9 +275,12 @@
     function render(added) {
       var d = state.data;
       var text = d.text;
+      var lang = d.lang;
       var p = d.product;
       var nodes = [];
       var heading = h('h2', null, props.heading || text.heading);
+      box.removeAttribute('aria-busy');
+      box.setAttribute('aria-label', props.heading || text.heading);
       var write =
         showForm &&
         h('button', { class: 'btn', type: 'button', 'aria-expanded': formBox ? 'true' : 'false', onclick: function () { openForm(true); } }, text.write);
@@ -216,7 +288,7 @@
       if (!p.count && !d.count && !state.stars) {
         nodes.push(h('div', { class: 'head' }, heading, write), h('p', { class: 'muted' }, text.empty));
       } else {
-        var bars = h('ul', { class: 'bars', 'aria-label': 'Filter by stars' });
+        var bars = h('ul', { class: 'bars', 'aria-label': text.filter_label });
         for (var s = 5; s >= 1; s--) {
           (function (s) {
             var count = p.counts[s] || 0;
@@ -232,7 +304,7 @@
                     type: 'button',
                     'aria-pressed': state.stars === s ? 'true' : 'false',
                     disabled: count ? null : true,
-                    'aria-label': s + ' stars: ' + count + (count === 1 ? ' review' : ' reviews') + (state.stars === s ? ', showing only these' : ''),
+                    'aria-label': tn(text, lang, 'star_count', s) + ': ' + tn(text, lang, 'review_count', count) + (state.stars === s ? ', ' + text.filter_on : ''),
                     onclick: function () {
                       state.stars = state.stars === s ? null : s;
                       load(false).catch(showError);
@@ -240,7 +312,7 @@
                   },
                   h('span', { 'aria-hidden': 'true' }, s + ' ★'),
                   h('span', { class: 'track', 'aria-hidden': 'true' }, h('span', { class: 'fill', style: 'width:' + pct + '%' })),
-                  h('span', { class: 'muted', 'aria-hidden': 'true' }, String(count)),
+                  h('span', { class: 'muted', 'aria-hidden': 'true' }, whole(count, lang)),
                 ),
               ),
             );
@@ -251,7 +323,7 @@
           h(
             'div',
             { class: 'summary' },
-            h('div', { class: 'avg' }, h('strong', { 'aria-hidden': 'true' }, (Math.round(p.rating * 10) / 10).toFixed(1)), stars(p.rating, ratedLabel(p.rating, p.count)), h('p', { class: 'muted small', 'aria-hidden': 'true' }, p.count + (p.count === 1 ? ' review' : ' reviews'))),
+            h('div', { class: 'avg' }, h('strong', { 'aria-hidden': 'true' }, oneDecimal(p.rating, lang)), stars(p.rating, ratedLabel(text, lang, p.rating, p.count)), h('p', { class: 'muted small', 'aria-hidden': 'true' }, tn(text, lang, 'review_count', p.count))),
             bars,
             write || h('span'),
           ),
@@ -259,31 +331,31 @@
         var sort = h(
           'select',
           {
-            'aria-label': 'Sort reviews',
+            'aria-label': text.sort_label,
             onchange: function (e) {
               state.sort = e.target.value;
               load(false).catch(showError);
             },
           },
-          h('option', { value: 'newest' }, 'Newest'),
-          h('option', { value: 'helpful' }, 'Most helpful'),
-          h('option', { value: 'highest' }, 'Highest rated'),
-          h('option', { value: 'lowest' }, 'Lowest rated'),
-          d.settings.photos ? h('option', { value: 'photos' }, 'With photos') : null,
+          h('option', { value: 'newest' }, text.sort_newest),
+          h('option', { value: 'helpful' }, text.sort_helpful),
+          h('option', { value: 'highest' }, text.sort_highest),
+          h('option', { value: 'lowest' }, text.sort_lowest),
+          d.settings.photos ? h('option', { value: 'photos' }, text.sort_photos) : null,
         );
         sort.value = state.sort;
         nodes.push(
           h(
             'div',
             { class: 'controls' },
-            h('p', { class: 'muted small' }, state.stars ? 'Showing ' + d.count + ' ' + state.stars + '-star ' + (d.count === 1 ? 'review' : 'reviews') + ' ' : 'Showing ' + state.reviews.length + ' of ' + d.count, state.stars ? h('button', { class: 'btn link', type: 'button', onclick: function () { state.stars = null; load(false).catch(showError); } }, 'Show all') : null),
+            h('p', { class: 'muted small' }, state.stars ? t(text, 'showing_stars', { stars: whole(state.stars, lang), count: whole(d.count, lang) }) + ' ' : t(text, 'showing', { shown: whole(state.reviews.length, lang), count: whole(d.count, lang) }), state.stars ? h('button', { class: 'btn link', type: 'button', onclick: function () { state.stars = null; load(false).catch(showError); } }, text.show_all) : null),
             sort,
           ),
         );
         var list = h('ul', { class: 'list' });
         var firstNew = null;
         state.reviews.forEach(function (r, i) {
-          var item = reviewItem(r, d.settings.helpful);
+          var item = reviewItem(r, d.settings.helpful, text, lang);
           if (added && i === state.reviews.length - added) firstNew = item;
           list.append(item);
         });
@@ -298,16 +370,16 @@
                 btn.disabled = true;
                 load(true).catch(function (err) {
                   btn.disabled = false;
-                  statusLine.textContent = 'More reviews couldn’t load. ' + (err.message || '');
+                  statusLine.textContent = text.load_more_failed + ' ' + errorText(err, text);
                 });
               },
-            }, 'Load more reviews')),
+            }, text.load_more)),
           );
         }
       }
       if (formBox) nodes.push(formBox);
       nodes.push(statusLine);
-      nodes.push(policy(d.policy));
+      nodes.push(policy(d.policy, text));
       box.replaceChildren.apply(box, nodes);
       if (firstNew) {
         firstNew.setAttribute('tabindex', '-1');
@@ -315,13 +387,13 @@
       }
     }
 
-    function reviewItem(r, helpfulOn) {
-      var meta = h('p', { class: 'meta small' }, h('span', null, r.name), r.date ? h('span', { class: 'muted' }, formatDate(r.date, locale)) : null, r.verified ? h('span', { class: 'tag' }, '✓ Verified buyer') : null, r.employee ? h('span', { class: 'tag' }, 'Store employee') : null);
+    function reviewItem(r, helpfulOn, text, lang) {
+      var meta = h('p', { class: 'meta small' }, h('span', null, r.name), r.date ? h('span', { class: 'muted' }, formatDate(r.date, lang)) : null, r.verified ? h('span', { class: 'tag' }, '✓ ' + text.verified) : null, r.employee ? h('span', { class: 'tag' }, text.employee) : null);
       var photos = null;
       if (r.photos.length) {
         photos = h('div', { class: 'photos' });
         r.photos.forEach(function (ph, i) {
-          photos.append(h('a', { href: ph.url, target: '_blank', rel: 'noopener' }, h('img', { src: ph.url, alt: 'Photo ' + (i + 1) + ' from ' + r.name + "'s review", loading: 'lazy' })));
+          photos.append(h('a', { href: ph.url, target: '_blank', rel: 'noopener' }, h('img', { src: ph.url, alt: t(text, 'photo_alt', { n: whole(i + 1, lang), name: r.name }), loading: 'lazy' })));
         });
       }
       var helpful = null;
@@ -339,35 +411,35 @@
               .then(function (res) {
                 state.voted[r.id] = true;
                 r.helpful = res.helpful;
-                btn.textContent = 'Helpful (' + res.helpful + ')';
+                btn.textContent = text.helpful + ' (' + whole(res.helpful, lang) + ')';
                 btn.setAttribute('aria-pressed', 'true');
               })
               .catch(function (err) {
                 btn.disabled = false;
-                statusLine.textContent = err.message;
+                statusLine.textContent = errorText(err, text);
               });
           },
-        }, 'Helpful' + (r.helpful ? ' (' + r.helpful + ')' : ''));
+        }, text.helpful + (r.helpful ? ' (' + whole(r.helpful, lang) + ')' : ''));
       }
       return h(
         'li',
         { class: 'review' },
-        stars(r.rating, 'Rated ' + r.rating + ' out of 5'),
+        stars(r.rating, t(text, 'rated', { rating: whole(r.rating, lang) })),
         r.title ? h('h3', null, r.title) : null,
         meta,
         h('p', { class: 'body' }, r.body),
         photos,
-        r.reply ? h('div', { class: 'reply' }, h('p', null, 'Store reply'), h('p', { class: 'body' }, r.reply.body)) : null,
+        r.reply ? h('div', { class: 'reply' }, h('p', null, text.store_reply), h('p', { class: 'body' }, r.reply.body)) : null,
         helpful,
       );
     }
 
-    function policy(lines) {
+    function policy(lines, text) {
       var ul = h('ul', { class: 'small' });
       (lines || []).forEach(function (l) {
         ul.append(h('li', null, l));
       });
-      return h('details', null, h('summary', { class: 'small' }, 'How reviews work'), ul);
+      return h('details', null, h('summary', { class: 'small' }, text.policy_heading), ul);
     }
 
     // ----- the form -----
@@ -377,32 +449,35 @@
         if (focus && first) first.focus();
         return;
       }
-      formBox = h('div', { id: 'write-review' }, h('p', { class: 'muted' }, 'Loading…'));
+      var text = state.data ? state.data.text : null;
+      formBox = h('div', { id: 'write-review' }, h('p', { class: 'muted', role: 'status' }, t(text, 'loading')));
       if (state.data) render(0);
       api(proxy, '/viewer' + qs({ product: ref, review: token }))
         .then(function (viewer) {
           if (!alive) return;
-          formBox.replaceChildren(viewer.canReview ? reviewForm(viewer) : h('p', { class: 'muted' }, viewer.reason || 'You can’t review this product.'));
+          formBox.replaceChildren(viewer.canReview ? reviewForm(viewer) : h('p', { class: 'muted' }, (viewer.reason && text && text[viewer.reason]) || t(text, 'cant_review')));
           formBox.scrollIntoView({ block: 'nearest' });
           var first = formBox.querySelector('input:not([tabindex="-1"])');
           if (focus && first) first.focus();
         })
         .catch(function (err) {
-          formBox.replaceChildren(h('p', { class: 'error' }, err.message));
+          formBox.replaceChildren(h('p', { class: 'error' }, errorText(err, text)));
         });
     }
 
     function reviewForm(viewer) {
       var d = state.data;
+      var text = d.text;
+      var lang = d.lang;
       var uploads = []; // {id, ticket}: the ticket proves this shopper uploaded it
       var pending = 0;
       var rate = h('div', { class: 'rate' });
       for (var s = 5; s >= 1; s--) {
         var id = 'hr-star-' + s + '-' + Math.random().toString(36).slice(2, 7);
-        rate.append(h('input', { type: 'radio', name: 'rating', value: s, id: id, required: true }), h('label', { for: id }, h('span', { 'aria-hidden': 'true' }, '★'), h('span', { class: 'sr' }, s + (s === 1 ? ' star' : ' stars'))));
+        rate.append(h('input', { type: 'radio', name: 'rating', value: s, id: id, required: true }), h('label', { for: id }, h('span', { 'aria-hidden': 'true' }, '★'), h('span', { class: 'sr' }, tn(text, lang, 'star_count', s))));
       }
       var formStatus = h('p', { class: 'status', role: 'status', 'aria-live': 'polite' });
-      var submit = h('button', { class: 'btn', type: 'submit' }, 'Submit review');
+      var submit = h('button', { class: 'btn', type: 'submit' }, text.submit);
       var photoInput = null;
       var photoNote = h('p', { class: 'muted small', role: 'status', 'aria-live': 'polite' });
       if (viewer.photos) {
@@ -415,11 +490,11 @@
             if (!files.length) return;
             pending += files.length;
             submit.disabled = true;
-            photoNote.textContent = 'Adding ' + files.length + (files.length === 1 ? ' photo…' : ' photos…');
+            photoNote.textContent = text.adding_photos;
             files
               .reduce(function (chain, file) {
                 return chain.then(function () {
-                  return shrink(file).then(function (photo) {
+                  return shrink(file, text).then(function (photo) {
                     return api(proxy, '/photos', { body: photo }).then(function (res) {
                       uploads.push({ id: res.id, ticket: res.ticket });
                     });
@@ -427,10 +502,10 @@
                 });
               }, Promise.resolve())
               .then(function () {
-                photoNote.textContent = uploads.length + (uploads.length === 1 ? ' photo added.' : ' photos added.') + (uploads.length >= 4 ? ' That’s the most you can add.' : '');
+                photoNote.textContent = tn(text, lang, 'photos_added', uploads.length) + (uploads.length >= 4 ? ' ' + text.photos_max : '');
               })
               .catch(function (err) {
-                photoNote.textContent = err.message;
+                photoNote.textContent = errorText(err, text);
               })
               .finally(function () {
                 pending -= files.length;
@@ -449,12 +524,12 @@
             var f = e.currentTarget;
             var rating = f.querySelector('input[name=rating]:checked');
             var body = f.elements.body.value.trim();
-            if (!rating) return (formStatus.textContent = 'Choose a star rating.'), f.querySelector('input[name=rating]').focus();
-            if (body.length < 10) return (formStatus.textContent = 'Tell other shoppers a little more: at least 10 characters.'), f.elements.body.focus();
-            if (viewer.needsEmail && !f.elements.email.value.trim()) return (formStatus.textContent = 'Enter your email address.'), f.elements.email.focus();
-            if (pending) return (formStatus.textContent = 'Wait for your photos to finish adding.');
+            if (!rating) return (formStatus.textContent = text.choose_rating), f.querySelector('input[name=rating]').focus();
+            if (body.length < 10) return (formStatus.textContent = text.body_short), f.elements.body.focus();
+            if (viewer.needsEmail && !f.elements.email.value.trim()) return (formStatus.textContent = text.enter_email), f.elements.email.focus();
+            if (pending) return (formStatus.textContent = text.photos_wait);
             submit.disabled = true;
-            formStatus.textContent = 'Sending your review…';
+            formStatus.textContent = text.sending;
             api(proxy, '/reviews', {
               body: {
                 product: d.product.id,
@@ -469,7 +544,7 @@
               },
             })
               .then(function (res) {
-                formBox.replaceChildren(h('p', { role: 'status', tabindex: '-1' }, res.status === 'approved' ? d.text.thanks_published : d.text.thanks_pending));
+                formBox.replaceChildren(h('p', { role: 'status', tabindex: '-1' }, res.status === 'approved' ? text.thanks_published : text.thanks_pending));
                 formBox.firstChild.focus();
                 if (res.status === 'approved') {
                   state.fresh = Date.now();
@@ -478,31 +553,34 @@
               })
               .catch(function (err) {
                 submit.disabled = false;
-                formStatus.textContent = err.message;
+                formStatus.textContent = errorText(err, text);
               });
           },
         },
-        h('h3', null, d.text.write),
-        h('fieldset', null, h('legend', null, 'Your rating'), rate),
-        h('label', null, 'Title', h('span', { class: 'hint muted small' }, 'Optional'), h('input', { type: 'text', name: 'title', maxlength: 150 })),
-        h('label', null, 'Your review', h('textarea', { name: 'body', required: true, maxlength: 5000 })),
-        h('label', null, 'Name shown with your review', h('input', { type: 'text', name: 'name', maxlength: 60, autocomplete: 'nickname', placeholder: 'For example, Jane D.' })),
-        viewer.needsEmail ? h('label', null, 'Email', h('span', { class: 'hint muted small' }, 'Not shown with your review.'), h('input', { type: 'email', name: 'email', required: true, autocomplete: 'email', maxlength: 254 })) : null,
-        photoInput ? h('label', null, 'Photos', h('span', { class: 'hint muted small' }, 'Up to 4. Location data is removed.'), photoInput, photoNote) : null,
+        h('h3', null, text.write),
+        h('fieldset', null, h('legend', null, text.your_rating), rate),
+        h('label', null, text.title_label, h('span', { class: 'hint muted small' }, text.optional), h('input', { type: 'text', name: 'title', maxlength: 150 })),
+        h('label', null, text.body_label, h('textarea', { name: 'body', required: true, maxlength: 5000 })),
+        h('label', null, text.name_label, h('input', { type: 'text', name: 'name', maxlength: 60, autocomplete: 'nickname', placeholder: text.name_placeholder })),
+        viewer.needsEmail ? h('label', null, text.email_label, h('span', { class: 'hint muted small' }, text.email_hint), h('input', { type: 'email', name: 'email', required: true, autocomplete: 'email', maxlength: 254 })) : null,
+        photoInput ? h('label', null, text.photos_label, h('span', { class: 'hint muted small' }, text.photos_hint), photoInput, photoNote) : null,
         h('div', { class: 'trap', 'aria-hidden': 'true' }, h('label', null, 'Leave this empty', h('input', { type: 'text', name: 'website', tabindex: '-1', autocomplete: 'off' }))),
-        viewer.verified ? h('p', { class: 'small muted' }, 'Your review will be marked “Verified buyer”.') : null,
-        h('p', { class: 'small muted' }, 'Your name, review and photos are shown on this store. Your email isn’t.'),
+        viewer.verified ? h('p', { class: 'small muted' }, text.will_be_verified) : null,
+        h('p', { class: 'small muted' }, text.privacy_note),
         h('div', null, submit),
         formStatus,
       );
       return form;
     }
 
+    // Before the first answer there are no words from the app: then English
     function showError(err) {
       if (!alive) return;
+      var text = state.data ? state.data.text : { load_failed: 'Reviews couldn’t load.', try_again: 'Try again' };
+      box.removeAttribute('aria-busy');
       box.replaceChildren(
-        h('p', { class: 'error' }, 'Reviews couldn’t load. ' + (err && err.status === 404 ? '' : err.message || '')),
-        h('button', { class: 'btn secondary', type: 'button', onclick: function () { load(false).catch(showError); } }, 'Try again'),
+        h('p', { class: 'error' }, text.load_failed + (err && err.status === 404 ? '' : ' ' + errorText(err, state.data && text))),
+        h('button', { class: 'btn secondary', type: 'button', onclick: function () { load(false).catch(showError); } }, text.try_again),
       );
     }
 
@@ -531,10 +609,17 @@
   }
 
   // Re-encodes a photo at most 1600 px wide or tall as JPEG. Drawing it on a canvas drops its location and camera data.
-  function shrink(file) {
+  function shrink(file, text) {
+    // Rejected with the phrase's key as the error's code, so errorText shows it
+    function problem(key) {
+      var err = new Error(text[key]);
+      err.code = key;
+      err.status = 400;
+      return err;
+    }
     return new Promise(function (resolve, reject) {
-      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return reject(new Error('Use a JPEG, PNG or WebP photo.'));
-      if (file.size > 25e6) return reject(new Error('That photo is too large.'));
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return reject(problem('photo_type'));
+      if (file.size > 25e6) return reject(problem('photo_too_large'));
       // Read as a data: address: storefronts' content rules may refuse blob: images
       var reader = new FileReader();
       var img = new Image();
@@ -550,11 +635,11 @@
           quality -= 0.15;
           data = canvas.toDataURL('image/jpeg', quality);
         }
-        if (data.length > 1000000) return reject(new Error('That photo is too large.'));
+        if (data.length > 1000000) return reject(problem('photo_too_large'));
         resolve({ type: 'image/jpeg', data: data.slice(data.indexOf(',') + 1) });
       };
       img.onerror = reader.onerror = function () {
-        reject(new Error('That file isn’t a photo we can read.'));
+        reject(problem('photo_unreadable'));
       };
       reader.onload = function () {
         img.src = reader.result;
@@ -573,18 +658,19 @@
     var alive = true;
     root.replaceChildren();
     if (!ref) return function () {};
-    api(context.proxy, '/rating' + qs({ product: ref }))
+    api(context.proxy, '/rating' + qs({ product: ref, locale: pageLocale(context) }))
       .then(function (d) {
         if (!alive) return;
-        var label = ratedLabel(d.rating, d.count);
+        var text = d.text;
+        var label = ratedLabel(text, d.lang, d.rating, d.count);
         if (!d.count) {
           if (props.show_empty === false) return;
           // Opens the Product reviews block's form; says "No reviews yet" on pages without that block
-          var first = h('a', { href: '#write-review', class: 'muted' }, 'Be the first to review this product');
+          var first = h('a', { href: '#write-review', class: 'muted' }, text.be_first);
           first.addEventListener('click', function (event) {
             event.preventDefault();
             if (document.getElementById('reviews')) window.dispatchEvent(new CustomEvent('honest-reviews:write'));
-            else first.replaceWith(h('span', { class: 'muted' }, 'No reviews yet'));
+            else first.replaceWith(h('span', { class: 'muted' }, text.no_reviews));
           });
           root.replaceChildren(h('p', { class: 'meta small' }, first));
           return;
@@ -593,10 +679,10 @@
           'p',
           { class: 'meta small' },
           stars(d.rating, label),
-          h('span', { 'aria-hidden': 'true' }, (Math.round(d.rating * 10) / 10).toFixed(1)),
-          props.show_count === false ? null : h('span', { class: 'muted', 'aria-hidden': 'true' }, '(' + d.count + ')'),
+          h('span', { 'aria-hidden': 'true' }, oneDecimal(d.rating, d.lang)),
+          props.show_count === false ? null : h('span', { class: 'muted', 'aria-hidden': 'true' }, '(' + whole(d.count, d.lang) + ')'),
         );
-        root.replaceChildren(props.link === false ? line : h('a', { href: '#reviews', style: 'color:inherit;text-decoration:none', 'aria-label': label + '. Read the reviews' }, line));
+        root.replaceChildren(props.link === false ? line : h('a', { href: '#reviews', style: 'color:inherit;text-decoration:none', 'aria-label': label + '. ' + text.read_reviews }, line));
       })
       .catch(function () {
         if (alive) root.replaceChildren();
@@ -613,14 +699,18 @@
     var root = element.shadowRoot || element.attachShadow({ mode: 'open' });
     styles(root);
     var props = context.props || {};
-    var locale = (context.storefront && context.storefront.locale) || document.documentElement.lang || undefined;
+    var locale = pageLocale(context);
     var alive = true;
-    var box = h('section', { class: 'hr', 'aria-label': 'Featured reviews' }, h('p', { class: 'muted', role: 'status' }, 'Loading reviews…'));
+    var box = h('section', { class: 'hr', 'aria-busy': 'true' }, skeleton());
     root.replaceChildren(box);
     api(context.proxy, '/featured' + qs({ limit: num(props.count, 1, 12, 6), min: num(props.min_stars, 1, 5, 4), locale: locale }))
       .then(function (d) {
         if (!alive) return;
+        var text = d.text;
+        var lang = d.lang;
+        box.removeAttribute('aria-busy');
         if (!d.reviews.length) return box.replaceChildren();
+        box.setAttribute('aria-label', props.heading || text.featured_heading);
         var grid = h('ul', { class: 'grid', style: 'list-style:none;margin:0;padding:0' });
         d.reviews.forEach(function (r) {
           var excerpt = r.body.length > 240 ? r.body.slice(0, 237).trim() + '…' : r.body;
@@ -628,11 +718,11 @@
             h(
               'li',
               { class: 'card' },
-              stars(r.rating, 'Rated ' + r.rating + ' out of 5'),
+              stars(r.rating, t(text, 'rated', { rating: whole(r.rating, lang) })),
               r.title ? h('h3', null, r.title) : null,
               h('p', { class: 'body' }, excerpt),
-              h('p', { class: 'meta small muted' }, h('span', null, r.name), r.verified ? h('span', { class: 'tag' }, '✓ Verified buyer') : null),
-              r.product && r.product.slug ? h('p', { class: 'small' }, h('a', { href: '/products/' + encodeURIComponent(r.product.slug) }, r.product.name || 'See the product')) : null,
+              h('p', { class: 'meta small muted' }, h('span', null, r.name), r.verified ? h('span', { class: 'tag' }, '✓ ' + text.verified) : null),
+              r.product && r.product.slug ? h('p', { class: 'small' }, h('a', { href: localPath('/products/' + encodeURIComponent(r.product.slug), locale) }, r.product.name || text.see_product)) : null,
             ),
           );
         });
@@ -640,15 +730,18 @@
           h(
             'div',
             { class: 'head' },
-            h('h2', null, props.heading || d.text.featured_heading),
-            d.store.count ? h('p', { class: 'meta' }, stars(d.store.rating, ratedLabel(d.store.rating, d.store.count)), h('span', { 'aria-hidden': 'true' }, (Math.round(d.store.rating * 10) / 10).toFixed(1) + ' from ' + d.store.count + (d.store.count === 1 ? ' review' : ' reviews') + ' across the store')) : null,
+            h('h2', null, props.heading || text.featured_heading),
+            d.store.count ? h('p', { class: 'meta' }, stars(d.store.rating, ratedLabel(text, lang, d.store.rating, d.store.count)), h('span', { 'aria-hidden': 'true' }, tn(text, lang, 'store_rating', d.store.count, { rating: oneDecimal(d.store.rating, lang) }))) : null,
           ),
           grid,
-          h('p', { class: 'small muted' }, 'A selection of reviews. The rating above counts every published review.'),
+          h('p', { class: 'small muted' }, text.featured_note),
         );
       })
       .catch(function () {
-        if (alive) box.replaceChildren();
+        if (alive) {
+          box.removeAttribute('aria-busy');
+          box.replaceChildren();
+        }
       });
     return function () {
       alive = false;

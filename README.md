@@ -18,6 +18,8 @@ of version 1 should export its reviews first.
 - Stars under the product title, on product cards and in search results, where the storefront reads the app's
   `product_rating` declaration (Wave does).
 - A "How reviews work" notice generated from the store's settings.
+- Every word in the page's language: English, Spanish, French, German, Italian, Portuguese and Dutch are built in
+  (`frontend/lib/text.ts`), and merchants can change or translate any of it in the app's settings.
 
 **For the store**, in the Swell dashboard:
 
@@ -41,7 +43,7 @@ are deleted after 60 days, and a deleted customer's reviews, requests and votes 
 |---|---|
 | `swell.json` | The app: its blocks (`storefront.embeds`), its product reviews data source and `product_rating` declaration |
 | `models/` | Reviews, helpful votes, review requests; rating fields on products |
-| `settings/` | Who can review, when reviews appear, photos, votes, review requests, storefront text |
+| `settings/` | Who can review, when reviews appear, photos, votes, review requests, storefront text (`text` and `labels`) |
 | `notifications/` | The four emails |
 | `functions/` | Product ratings, review requests, privacy cleanup |
 | `frontend/` | The app's Worker (Vinext): admin pages, `/app-api/storefront/*` (the blocks' backend, reached through the storefront's app proxy), `/app-api/admin/*`, and `public/embed.js` (the blocks) |

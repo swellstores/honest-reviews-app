@@ -1,4 +1,5 @@
-import { loadSettings, readText } from "@/lib/settings";
+import { loadSettings, storeLocale } from "@/lib/settings";
+import { storefrontText } from "@/lib/text";
 import { publicReview, published, PUBLIC_FIELDS, type Review } from "@/lib/reviews";
 import { appPath, backendOf, handle, json, storefrontContext } from "@/lib/swell";
 
@@ -15,8 +16,9 @@ export function GET(request: Request) {
     const fields = `${PUBLIC_FIELDS},product_id`;
     const expand = "product";
 
-    const [raw, totals, featured] = await Promise.all([
+    const [raw, ownLocale, totals, featured] = await Promise.all([
       loadSettings(backend),
+      storeLocale(backend, context.storeId),
       backend.get<Record<string, any> | null>(`${reviews}/:group`, { where: published(), count: { $sum: 1 }, total: { $sum: "rating" } }),
       backend.get<{ results: Review[] }>(reviews, { where: published({ featured: true }), sort: "date_published desc", limit, fields, expand }),
     ]);
@@ -38,7 +40,7 @@ export function GET(request: Request) {
       {
         store: { rating: count ? Math.round((Number(totals?.total) / count) * 10) / 10 : 0, count },
         reviews: list.map((r) => ({ ...publicReview(r), product: r.product ? { name: r.product.name ?? "", slug: r.product.slug ?? "" } : null })),
-        text: readText(raw, url.searchParams.get("locale") || undefined),
+        ...storefrontText(raw, url.searchParams.get("locale"), ownLocale),
       },
       200,
       "public, max-age=300",

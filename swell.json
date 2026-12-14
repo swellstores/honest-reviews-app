@@ -166,7 +166,7 @@
 					]
 				}
 			],
-			"script": "frontend://embed.js?v=4",
+			"script": "frontend://embed.js?v=5",
 			"integrity": "auto"
 		},
 		"data": [
