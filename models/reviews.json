@@ -234,6 +234,13 @@
         "conditions": {
           "$formula": "and($record.status != 'rejected', status == 'rejected')"
         }
+      },
+      {
+        "id": "moved",
+        "hooks": ["after"],
+        "conditions": {
+          "$formula": "and($record.product_id != null, $record.product_id != product_id)"
+        }
       }
     ]
   }
