@@ -16,8 +16,11 @@ export default async function RequestsPage() {
         <div className="notice ok">
           <span>
             <span className="strong">Review requests are on.</span> Each buyer gets one email{" "}
-            {data.days > 0 ? `${data.days} ${data.days === 1 ? "day" : "days"} after their order is fulfilled` : "as soon as their order is fulfilled"}, unless
-            they unsubscribed. Reviews written from it are marked “Verified buyer”.
+            {data.days > 0 ? `${data.days} ${data.days === 1 ? "day" : "days"} after their order is fulfilled` : "as soon as their order is fulfilled"}
+            {data.reminder
+              ? `, and one reminder ${data.reminderDays} ${data.reminderDays === 1 ? "day" : "days"} later for the products they haven’t reviewed`
+              : ""}
+            , unless they unsubscribed. Reviews written from them are marked “Verified buyer”.
           </span>
         </div>
       ) : (
@@ -87,6 +90,15 @@ export default async function RequestsPage() {
                       <div className="muted small" style={{ marginTop: 2 }}>
                         {r.status === "sent" ? formatDate(r.date_sent) : r.status === "scheduled" ? `For ${formatDate(r.date_scheduled)}` : r.skipped_reason}
                       </div>
+                      {r.reminder && (
+                        <div className="muted small" style={{ marginTop: 2 }}>
+                          {r.reminder.status === "sent"
+                            ? `Reminder sent ${formatDate(r.reminder.date_sent)}`
+                            : r.reminder.status === "scheduled"
+                              ? `Reminder for ${formatDate(r.reminder.date_scheduled)}`
+                              : `No reminder: ${r.reminder.skipped_reason || "not sent"}`}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 ))}

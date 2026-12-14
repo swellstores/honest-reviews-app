@@ -9,7 +9,7 @@ export interface AppSettings {
   publishing: Publishing;
   photos: boolean;
   helpfulVotes: boolean;
-  requests: { enabled: boolean; days: number };
+  requests: { enabled: boolean; days: number; reminder: boolean; reminderDays: number };
 }
 
 type Raw = Record<string, any>;
@@ -21,12 +21,18 @@ export function readSettings(raw: Raw | null | undefined): AppSettings {
   const reviews = raw?.reviews ?? {};
   const requests = raw?.requests ?? {};
   const days = Number(requests.days);
+  const reminderDays = Number(requests.reminder_days);
   return {
     whoCanReview: pick(reviews.who_can_review, ["anyone", "signed_in", "verified"] as const, "anyone"),
     publishing: pick(reviews.publishing, ["verified_now", "hold_all"] as const, "verified_now"),
     photos: reviews.photos !== false,
     helpfulVotes: reviews.helpful_votes !== false,
-    requests: { enabled: requests.enabled === true, days: Number.isFinite(days) ? Math.min(60, Math.max(0, days)) : 7 },
+    requests: {
+      enabled: requests.enabled === true,
+      days: Number.isFinite(days) ? Math.min(60, Math.max(0, days)) : 7,
+      reminder: requests.reminder === true,
+      reminderDays: Number.isInteger(reminderDays) && reminderDays >= 1 && reminderDays <= 30 ? reminderDays : 7,
+    },
   };
 }
 

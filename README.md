@@ -28,7 +28,7 @@ of version 1 should export its reviews first.
   Yotpo, Okendo, Stamped, Loox) and export, and review requests.
 - A Reviews tab on each product and customer page; rating columns in the product list.
 - Emails: a new review (to the store), published and not published (to the reviewer), and one review request per
-  fulfilled order, with an unsubscribe link.
+  fulfilled order, with an optional reminder for products not yet reviewed and an unsubscribe link.
 
 **Trust rules built in:** verified buyers are signed-in customers with an order for the product, or buyers who use the
 link in their review request; verified reviews can publish at once and the rest wait for approval; reviews aren't

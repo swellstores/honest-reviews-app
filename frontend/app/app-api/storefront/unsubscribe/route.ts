@@ -14,9 +14,9 @@ async function findByToken(request: Request, token: string | null) {
   const context = await storefrontContext(request);
   const backend = backendOf(context);
   if (!token || !/^[a-f0-9]{48}$/.test(token)) return { context, backend, found: null };
-  const found = await backend.get<{ id: string; account_id?: string; status: string } | null>(
+  const found = await backend.get<{ id: string; account_id?: string; status: string; reminder_status?: string } | null>(
     `${appPath(context, "review-requests")}/:last`,
-    { token, fields: "id,account_id,status" },
+    { token, fields: "id,account_id,status,reminder_status" },
   );
   return { context, backend, found };
 }
@@ -44,6 +44,9 @@ export function POST(request: Request) {
     }
     if (found.status === "scheduled") {
       await backend.put(`${appPath(context, "review-requests")}/${found.id}`, { status: "skipped", skipped_reason: "The buyer unsubscribed" });
+    }
+    if (found.reminder_status === "scheduled") {
+      await backend.put(`${appPath(context, "review-requests")}/${found.id}`, { reminder_status: "skipped", reminder_skipped_reason: "The buyer unsubscribed" });
     }
     return page("You're unsubscribed", "<p>You won't get review requests from this store anymore.</p>");
   });

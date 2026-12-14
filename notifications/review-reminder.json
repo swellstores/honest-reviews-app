@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/notification.bundled.json",
+  "collection": "review-requests",
+  "label": "Review reminder",
+  "description": "Reminds a buyer, once, about the products from their review request they haven't reviewed. Sent only when Review requests and Send one reminder are on in the app's settings.",
+  "method": "email",
+  "event": "reminded",
+  "contact": "email",
+  "subject": "A quick reminder from {{ store.name }}",
+  "fields": [
+    {
+      "id": "intro",
+      "label": "Message",
+      "type": "long_text",
+      "default": "A few days ago we asked what you think of your order. If you have a minute, other shoppers would love to hear it. This is the only reminder we'll send."
+    }
+  ],
+  "sample": {
+    "first_name": "Jane",
+    "email": "jane@example.com",
+    "items": [
+      { "name": "Harbor Sweater", "url": "https://example.com/products/harbor-sweater?review=abc#write-review", "image_url": "", "reviewed": true },
+      { "name": "Wool Socks", "url": "https://example.com/products/wool-socks?review=abc#write-review", "image_url": "", "reviewed": false }
+    ],
+    "unsubscribe_url": "https://example.com/.swell/apps/honest_reviews/unsubscribe?t=abc"
+  }
+}

@@ -286,7 +286,7 @@ export async function requestsOverview(backend: SwellBackendAPI, context: SwellR
     backend.get<{ results: Record<string, any>[] }>(path, {
       sort: "date_created desc",
       limit: 50,
-      fields: "id,order_id,first_name,email,items,status,skipped_reason,date_scheduled,date_sent,date_created",
+      fields: "id,order_id,first_name,email,items,status,skipped_reason,date_scheduled,date_sent,reminder_status,reminder_skipped_reason,date_reminder_scheduled,date_reminder_sent,date_created",
       expand: "order",
     }),
     count("scheduled"),
@@ -297,6 +297,8 @@ export async function requestsOverview(backend: SwellBackendAPI, context: SwellR
   return {
     enabled: settings.requests.enabled,
     days: settings.requests.days,
+    reminder: settings.requests.reminder,
+    reminderDays: settings.requests.reminderDays,
     counts: { scheduled, sent, skipped },
     requests: (list?.results ?? []).map((r) => ({
       id: r.id as string,
@@ -308,6 +310,14 @@ export async function requestsOverview(backend: SwellBackendAPI, context: SwellR
       skipped_reason: (r.skipped_reason || null) as string | null,
       date_scheduled: (r.date_scheduled || null) as string | null,
       date_sent: (r.date_sent || null) as string | null,
+      reminder: r.reminder_status
+        ? {
+            status: r.reminder_status as "scheduled" | "sent" | "skipped",
+            skipped_reason: (r.reminder_skipped_reason || null) as string | null,
+            date_scheduled: (r.date_reminder_scheduled || null) as string | null,
+            date_sent: (r.date_reminder_sent || null) as string | null,
+          }
+        : null,
     })),
   };
 }

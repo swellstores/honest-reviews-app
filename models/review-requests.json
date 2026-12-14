@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.swell.store/schema-bundle/model.bundled.json",
   "label": "Review requests",
-  "description": "One email per fulfilled order asking the buyer to review what they bought",
+  "description": "One email per fulfilled order asking the buyer to review what they bought, and an optional reminder",
   "fields": {
     "order_id": { "type": "objectid", "required": true, "unique": true },
     "order": { "type": "link", "model": "orders", "key": "order_id" },
@@ -29,7 +29,15 @@
     },
     "skipped_reason": { "type": "string" },
     "date_scheduled": { "type": "date" },
-    "date_sent": { "type": "date" }
+    "date_sent": { "type": "date" },
+    "reminder_status": {
+      "type": "string",
+      "enum": ["scheduled", "sent", "skipped"],
+      "description": "The one reminder: set when the request is sent and reminders are on"
+    },
+    "reminder_skipped_reason": { "type": "string" },
+    "date_reminder_scheduled": { "type": "date" },
+    "date_reminder_sent": { "type": "date" }
   },
   "events": {
     "types": [
@@ -38,6 +46,10 @@
       {
         "id": "sent",
         "conditions": { "$formula": "and($record.status != 'sent', status == 'sent')" }
+      },
+      {
+        "id": "reminded",
+        "conditions": { "$formula": "and($record.reminder_status != 'sent', reminder_status == 'sent')" }
       }
     ]
   }

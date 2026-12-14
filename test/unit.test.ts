@@ -88,8 +88,9 @@ test('settings: defaults, and only known values', () => {
     publishing: 'verified_now',
     photos: true,
     helpfulVotes: true,
-    requests: { enabled: false, days: 7 },
+    requests: { enabled: false, days: 7, reminder: false, reminderDays: 7 },
   });
+  assert.equal(readSettings({ requests: { reminder: true, reminder_days: 90 } }).requests.reminderDays, 7);
   assert.equal(readSettings({ reviews: { who_can_review: 'everyone' } }).whoCanReview, 'anyone');
   assert.equal(readSettings({ requests: { enabled: true, days: 500 } }).requests.days, 60);
 });
