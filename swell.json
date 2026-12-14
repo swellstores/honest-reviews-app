@@ -91,6 +91,10 @@
 					"pages": [
 						"product"
 					],
+					"position": {
+						"page": "product",
+						"after": "main"
+					},
 					"props": [
 						{
 							"id": "heading",
@@ -125,6 +129,9 @@
 						"category",
 						"category_list"
 					],
+					"position": {
+						"page": "home"
+					},
 					"props": [
 						{
 							"id": "heading",
