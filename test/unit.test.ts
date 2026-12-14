@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { whereFor } from '../frontend/lib/admin.ts';
 import { cleanText, displayName, isEmail, publicReview } from '../frontend/lib/reviews.ts';
 import { stripPhotoMetadata } from '../frontend/lib/photo-metadata.ts';
+import { UNSUBSCRIBE_EN, UNSUBSCRIBE_TEXT, unsubscribeLanguage } from '../frontend/lib/unsubscribe-text.ts';
 
 test('product rating: average to one decimal, counts per star, junk ignored', () => {
   assert.deepEqual(summarize([5, 4, 4, 3, 0, 6, 2.5]), {
@@ -239,4 +240,15 @@ test('every shopper email phrase is a field with every built-in language, and th
     for (const [, id] of template.matchAll(/content\.(\w+)/g)) assert.ok(ids.has(id), `${name}.tpl uses ${id}`);
     assert.doesNotMatch(template, /\b(Hi|Thanks|Write a review|We couldn't)\b/, `${name}.tpl has English words`);
   }
+});
+
+test('unsubscribe page: every language has every phrase, picked from the request, then the browser', () => {
+  for (const [lang, words] of Object.entries(UNSUBSCRIBE_TEXT)) {
+    assert.deepEqual(Object.keys(words).sort(), Object.keys(UNSUBSCRIBE_EN).sort(), lang);
+    for (const value of Object.values(words)) assert.ok(value.trim() && !/[<>]/.test(value), lang);
+  }
+  assert.equal(unsubscribeLanguage('es', 'fr-FR,fr;q=0.9'), 'es');
+  assert.equal(unsubscribeLanguage('ja', 'de-DE,de;q=0.9'), 'de');
+  assert.equal(unsubscribeLanguage(null, 'pt-BR'), 'pt');
+  assert.equal(unsubscribeLanguage(undefined, 'ja,ko;q=0.8'), 'en');
 });
