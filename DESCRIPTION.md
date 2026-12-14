@@ -6,6 +6,7 @@ Collect product reviews, decide which ones show, and put stars on your products.
 - **Product questions.** Shoppers ask about a product in the Product questions block. You answer from your dashboard, the answer shows on the product page and the shopper gets it by email.
 - **Reviews page.** A Customer reviews page with your store's rating and newest reviews, in any Wave theme.
 - **AI summaries.** On stores with AI credits, a short summary of what shoppers say above each product's reviews, in your store's languages.
+- **Reports.** See how many review requests turn into reviews, and how your reviews and rating change month by month.
 - **Photo gallery.** Shoppers' review photos in a grid, on product pages or your home page. Each opens larger with its review.
 - **Featured reviews.** Pick your best reviews and show them on your home page or any page, with your store's rating across all products.
 - **Moderation.** New reviews wait in your inbox. Publish them, reply in public, mark one as featured, or hide it with a reason. Verified buyers can publish at once while the rest wait for you.

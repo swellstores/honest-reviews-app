@@ -781,3 +781,117 @@ table.tbl {
   border-radius: var(--swell-dashboard-radius);
   background: var(--swell-dashboard-raised);
 }
+
+/* ----- reports ----- */
+.chart {
+  display: grid;
+  gap: 6px;
+}
+.chart-plot {
+  position: relative;
+  height: 180px;
+  margin: 8px 0 0 40px;
+}
+.chart-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--swell-dashboard-border);
+}
+.chart-tick {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: -0.7em;
+  font-size: 11.5px;
+  color: var(--swell-dashboard-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.chart-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.chart-cols {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.chart-slot {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  outline: none;
+}
+.chart-slot:hover,
+.chart-slot:focus-visible {
+  background: var(--swell-dashboard-hover);
+}
+.chart-slot:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--swell-dashboard-accent);
+}
+.chart-bar {
+  width: min(24px, 60%);
+  background: var(--swell-dashboard-accent);
+  border-radius: 4px 4px 0 0;
+}
+.chart-dot {
+  position: absolute;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin: 0 0 -5px -5px;
+  border-radius: 50%;
+  background: var(--swell-dashboard-accent);
+  box-shadow: 0 0 0 2px var(--swell-dashboard-surface);
+}
+.chart-tip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 6px 10px;
+  border-radius: var(--swell-dashboard-radius-sm);
+  background: var(--swell-dashboard-raised);
+  border: 1px solid var(--swell-dashboard-border);
+  box-shadow: var(--swell-dashboard-shadow-pop);
+  font-size: 12.5px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.chart-slot:hover .chart-tip,
+.chart-slot:focus-visible .chart-tip {
+  display: block;
+}
+.chart-slot:first-child .chart-tip {
+  left: 0;
+  transform: none;
+}
+.chart-slot:last-child .chart-tip {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.chart-months {
+  display: flex;
+  margin-left: 40px;
+  font-size: 11.5px;
+  color: var(--swell-dashboard-muted);
+}
+.chart-months span {
+  flex: 1;
+  text-align: center;
+}
+.chart-table {
+  margin-top: 12px;
+}
+.chart-table summary {
+  cursor: pointer;
+  color: var(--swell-dashboard-muted);
+}

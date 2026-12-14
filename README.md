@@ -38,7 +38,8 @@ of version 1 should export its reviews first.
 
 - Products › Reviews: an overview, an inbox to publish or hide reviews (hiding needs a reason from a fixed list, never
   the rating), review pages with replies, featuring and history, CSV import (Judge.me, Shopify Product Reviews,
-  Yotpo, Okendo, Stamped, Loox) and export, review requests, and Questions to answer or hide shoppers' questions.
+  Yotpo, Okendo, Stamped, Loox) and export, review requests, Questions to answer or hide shoppers' questions, and Reports (request-to-review conversion and
+  reviews and rating by month, `frontend/lib/reports.ts`).
 - A Google product reviews feed at `/.swell/apps/honest_reviews/google-reviews` on the storefront, for Merchant Center.
 - A Reviews tab on each product and customer page; rating columns in the product list.
 - Emails: a new review and a new question (to the store), published and not published (to the reviewer), the answer
