@@ -45,6 +45,26 @@ export async function loadSettings(backend: SwellBackendAPI): Promise<Raw> {
   }
 }
 
+// Swell keeps the merchant's translations of the storefront text apart from the settings, and answers a read in a
+// language with the store's own text wherever nothing is translated. For a page in another language than the store's,
+// this adds what is translated (what differs) under $locale, where storefrontText reads it.
+export async function withTranslations(backend: SwellBackendAPI, appId: string, raw: Raw, locale?: string | null, ownLocale?: string | null): Promise<Raw> {
+  const language = (code: string) => code.toLowerCase().split(/[-_]/)[0];
+  if (!locale || !/^[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8}){0,2}$/.test(locale) || language(locale) === language(ownLocale || "en")) return raw;
+  try {
+    const localized = await backend.get<Raw>(`/settings/${appId}`, { $locale: locale, fields: "text,labels" });
+    const translated: Raw = {};
+    for (const section of ["text", "labels"]) {
+      const values = Object.entries(localized?.[section] ?? {}).filter(([key, value]) => value !== raw?.[section]?.[key]);
+      translated[section] = Object.fromEntries(values);
+    }
+    return { ...raw, $locale: { [locale]: translated } };
+  } catch (error) {
+    console.error("Storefront text translations read failed", error);
+    return raw;
+  }
+}
+
 // The store's own language (its default locale), kept for 10 minutes per store. null when it can't be read: then the
 // storefront text takes English as the store's language.
 const storeLocales = new Map<string, { at: number; code: string | null }>();

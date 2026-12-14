@@ -1,4 +1,4 @@
-import { loadSettings, storeLocale } from "@/lib/settings";
+import { loadSettings, storeLocale, withTranslations } from "@/lib/settings";
 import { storefrontText } from "@/lib/text";
 import { publicReview, published, PUBLIC_FIELDS, type Review } from "@/lib/reviews";
 import { appPath, backendOf, handle, json, storefrontContext } from "@/lib/swell";
@@ -36,11 +36,13 @@ export function GET(request: Request) {
     // Reviews of products that aren't on the storefront stay off it
     list = list.filter((r) => (r.product as { active?: boolean } | undefined)?.active !== false);
     const count = Number(totals?.count) || 0;
+    const locale = url.searchParams.get("locale");
+    const translated = await withTranslations(backend, context.appId, raw, locale, ownLocale);
     return json(
       {
         store: { rating: count ? Math.round((Number(totals?.total) / count) * 10) / 10 : 0, count },
         reviews: list.map((r) => ({ ...publicReview(r), product: r.product ? { name: r.product.name ?? "", slug: r.product.slug ?? "" } : null })),
-        ...storefrontText(raw, url.searchParams.get("locale"), ownLocale),
+        ...storefrontText(translated, locale, ownLocale),
       },
       200,
       "public, max-age=300",

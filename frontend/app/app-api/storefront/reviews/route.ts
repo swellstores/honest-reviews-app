@@ -1,4 +1,4 @@
-import { loadSettings, policyLines, readSettings, storeLocale } from "@/lib/settings";
+import { loadSettings, policyLines, readSettings, storeLocale, withTranslations } from "@/lib/settings";
 import { shopperLanguage, storefrontText } from "@/lib/text";
 import {
   cleanText,
@@ -27,7 +27,8 @@ export function GET(request: Request) {
     const [raw, product, ownLocale] = await Promise.all([loadSettings(backend), findProduct(backend, context, productRef), storeLocale(backend, context.storeId)]);
     if (!product) return json({ error: "Product not found" }, 404);
     const settings = readSettings(raw);
-    const { lang, text } = storefrontText(raw, url.searchParams.get("locale"), ownLocale);
+    const locale = url.searchParams.get("locale");
+    const { lang, text } = storefrontText(await withTranslations(backend, context.appId, raw, locale, ownLocale), locale, ownLocale);
     const sort = (url.searchParams.get("sort") || "newest") as Sort;
     const stars = Number(url.searchParams.get("stars")) || undefined;
     const page = Math.min(500, Math.max(1, Number(url.searchParams.get("page")) || 1));

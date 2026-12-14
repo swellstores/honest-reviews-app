@@ -1,5 +1,5 @@
 import { findProduct } from "@/lib/reviews";
-import { loadSettings, storeLocale } from "@/lib/settings";
+import { loadSettings, storeLocale, withTranslations } from "@/lib/settings";
 import { backendOf, handle, json, storefrontContext } from "@/lib/swell";
 import { storefrontText, type TextKey } from "@/lib/text";
 
@@ -19,7 +19,8 @@ export function GET(request: Request) {
       storeLocale(backend, context.storeId),
     ]);
     if (!product) return json({ error: "Product not found" }, 404);
-    const { lang, text } = storefrontText(raw, url.searchParams.get("locale"), ownLocale);
+    const locale = url.searchParams.get("locale");
+    const { lang, text } = storefrontText(await withTranslations(backend, context.appId, raw, locale, ownLocale), locale, ownLocale);
     return json(
       { rating: product.rating, count: product.count, lang, text: Object.fromEntries(STAR_TEXT.map((key) => [key, text[key]])) },
       200,

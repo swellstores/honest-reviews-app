@@ -1,4 +1,4 @@
-// Every word shoppers see in the review blocks, in English and the languages built in. The storefront routes send the
+// Every word shoppers see in the review blocks and on the unsubscribe page, in English and the languages built in. The storefront routes send the
 // blocks one language's text (storefrontText), and merchants can change any of it, per language, in the app's
 // settings: the "text" section holds the six phrases most stores change, the "labels" section all the others.
 // {name} marks a value the block fills in. Keys ending in _one and _other are the singular and plural forms; a
@@ -102,6 +102,15 @@ export const EN = {
   store_rating_other: "{rating} from {count} reviews across the store",
   see_product: "See the product",
   featured_note: "A selection of reviews. The rating above counts every published review.",
+
+  // The page the unsubscribe link in review request emails opens
+  unsubscribe_title: "Stop review requests?",
+  unsubscribe_body: "We’ll stop asking you to review your orders from this store. Other emails, such as order updates, aren’t affected.",
+  unsubscribe_button: "Stop review requests",
+  unsubscribed_title: "You’re unsubscribed",
+  unsubscribed_body: "You won’t get review requests from this store anymore.",
+  unsubscribe_expired_title: "This link has expired",
+  unsubscribe_expired_body: "We couldn’t find your review request.",
 };
 
 export type TextKey = keyof typeof EN;
@@ -200,6 +209,13 @@ const ES: StorefrontText = {
   store_rating_other: "{rating} según {count} opiniones en toda la tienda",
   see_product: "Ver el producto",
   featured_note: "Una selección de opiniones. La valoración de arriba cuenta todas las opiniones publicadas.",
+  unsubscribe_title: "¿Dejar de recibir solicitudes de opiniones?",
+  unsubscribe_body: "Dejaremos de pedirte que opines sobre tus pedidos de esta tienda. Los demás correos, como las novedades de tus pedidos, no cambian.",
+  unsubscribe_button: "Dejar de recibir solicitudes",
+  unsubscribed_title: "Ya no recibirás solicitudes",
+  unsubscribed_body: "No te enviaremos más solicitudes de opiniones de esta tienda.",
+  unsubscribe_expired_title: "Este enlace ha caducado",
+  unsubscribe_expired_body: "No encontramos tu solicitud de opinión.",
 };
 
 const FR: StorefrontText = {
@@ -292,6 +308,13 @@ const FR: StorefrontText = {
   store_rating_other: "{rating} d’après {count} avis sur toute la boutique",
   see_product: "Voir le produit",
   featured_note: "Une sélection d’avis. La note ci-dessus tient compte de tous les avis publiés.",
+  unsubscribe_title: "Ne plus recevoir de demandes d’avis ?",
+  unsubscribe_body: "Nous ne vous demanderons plus de donner votre avis sur vos commandes dans cette boutique. Les autres e-mails, comme le suivi de vos commandes, ne changent pas.",
+  unsubscribe_button: "Ne plus recevoir de demandes",
+  unsubscribed_title: "Vous êtes désinscrit",
+  unsubscribed_body: "Vous ne recevrez plus de demandes d’avis de cette boutique.",
+  unsubscribe_expired_title: "Ce lien a expiré",
+  unsubscribe_expired_body: "Nous n’avons pas trouvé votre demande d’avis.",
 };
 
 const DE: StorefrontText = {
@@ -384,6 +407,13 @@ const DE: StorefrontText = {
   store_rating_other: "{rating} aus {count} Bewertungen im ganzen Shop",
   see_product: "Zum Produkt",
   featured_note: "Eine Auswahl an Bewertungen. Die Sterne oben zählen alle veröffentlichten Bewertungen.",
+  unsubscribe_title: "Keine Bewertungsanfragen mehr?",
+  unsubscribe_body: "Wir bitten dich nicht mehr, deine Bestellungen in diesem Shop zu bewerten. Andere E-Mails, etwa zum Stand deiner Bestellungen, sind davon nicht betroffen.",
+  unsubscribe_button: "Keine Anfragen mehr",
+  unsubscribed_title: "Du bist abgemeldet",
+  unsubscribed_body: "Du erhältst keine Bewertungsanfragen mehr von diesem Shop.",
+  unsubscribe_expired_title: "Dieser Link ist abgelaufen",
+  unsubscribe_expired_body: "Wir konnten deine Bewertungsanfrage nicht finden.",
 };
 
 const IT: StorefrontText = {
@@ -476,6 +506,13 @@ const IT: StorefrontText = {
   store_rating_other: "{rating} in base a {count} recensioni in tutto il negozio",
   see_product: "Vedi il prodotto",
   featured_note: "Una selezione di recensioni. La valutazione qui sopra considera tutte le recensioni pubblicate.",
+  unsubscribe_title: "Non ricevere più richieste di recensione?",
+  unsubscribe_body: "Non ti chiederemo più di recensire i tuoi ordini in questo negozio. Le altre email, come gli aggiornamenti sugli ordini, non cambiano.",
+  unsubscribe_button: "Non ricevere più richieste",
+  unsubscribed_title: "Iscrizione annullata",
+  unsubscribed_body: "Non riceverai più richieste di recensione da questo negozio.",
+  unsubscribe_expired_title: "Questo link è scaduto",
+  unsubscribe_expired_body: "Non abbiamo trovato la tua richiesta di recensione.",
 };
 
 const PT: StorefrontText = {
@@ -567,6 +604,13 @@ const PT: StorefrontText = {
   store_rating_other: "{rating} com base em {count} avaliações da loja",
   see_product: "Ver o produto",
   featured_note: "Uma seleção de avaliações. A nota acima considera todas as avaliações publicadas.",
+  unsubscribe_title: "Parar de receber pedidos de avaliação?",
+  unsubscribe_body: "Vamos parar de pedir que você avalie seus pedidos desta loja. Os outros e-mails, como as atualizações dos pedidos, continuam iguais.",
+  unsubscribe_button: "Parar de receber pedidos",
+  unsubscribed_title: "Inscrição cancelada",
+  unsubscribed_body: "Você não vai mais receber pedidos de avaliação desta loja.",
+  unsubscribe_expired_title: "Este link expirou",
+  unsubscribe_expired_body: "Não encontramos seu pedido de avaliação.",
 };
 
 const NL: StorefrontText = {
@@ -658,6 +702,13 @@ const NL: StorefrontText = {
   store_rating_other: "{rating} op basis van {count} beoordelingen in de hele winkel",
   see_product: "Bekijk het product",
   featured_note: "Een selectie van beoordelingen. De score hierboven telt alle gepubliceerde beoordelingen mee.",
+  unsubscribe_title: "Geen beoordelingsverzoeken meer?",
+  unsubscribe_body: "We vragen je niet meer om je bestellingen bij deze winkel te beoordelen. Andere e-mails, zoals updates over je bestellingen, blijven gewoon komen.",
+  unsubscribe_button: "Geen verzoeken meer",
+  unsubscribed_title: "Je bent afgemeld",
+  unsubscribed_body: "Je krijgt geen beoordelingsverzoeken meer van deze winkel.",
+  unsubscribe_expired_title: "Deze link is verlopen",
+  unsubscribe_expired_body: "We konden je beoordelingsverzoek niet vinden.",
 };
 
 // By language (the part of a code before "-")
@@ -701,4 +752,16 @@ export function storefrontText(raw: Raw | null | undefined, locale?: string | nu
 export function shopperLanguage(locale?: unknown, storeLocale?: string | null): string {
   const code = typeof locale === "string" && CODE.test(locale) ? locale : storeLocale && CODE.test(storeLocale) ? storeLocale : "en";
   return language(code);
+}
+
+// The unsubscribe page's language: the one its review request was sent in (one of the store's), else the first of the
+// browser's languages the page has words in (the store's own or one built in), else null for the store's.
+export function unsubscribeLocale(requestLocale?: string | null, acceptLanguage?: string | null, storeLocale?: string | null): string | null {
+  if (requestLocale && CODE.test(requestLocale)) return requestLocale;
+  const browser = (acceptLanguage ?? "").split(",").map((part) => part.split(";")[0].trim());
+  for (const code of browser.filter((code) => CODE.test(code))) {
+    if (storeLocale && language(code) === language(storeLocale)) return storeLocale;
+    if (BUILT_IN[language(code)]) return code;
+  }
+  return null;
 }

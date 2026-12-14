@@ -22,7 +22,7 @@ of version 1 should export its reviews first.
   (`frontend/lib/text.ts`), and merchants can change or translate any of it in the app's settings. Shopper emails
   are sent in the language the review was written in or the order was placed in (the record's `locale`): every phrase
   is a notification field with the same languages built in under `$locale`, which merchants change or translate with
-  Translate. The unsubscribe page uses the request's language (`frontend/lib/unsubscribe-text.ts`).
+  Translate. The unsubscribe page uses the request's language and the same storefront text.
 
 **For the store**, in the Swell dashboard:
 

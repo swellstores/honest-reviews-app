@@ -5,12 +5,11 @@ import { summarize } from '../functions/lib/rating.ts';
 import { parseCsv, toCsv } from '../frontend/lib/csv.ts';
 import { mapColumns, missingColumns, readRows, EXPORT_HEADERS } from '../frontend/lib/import-format.ts';
 import { policyLines, readSettings } from '../frontend/lib/settings.ts';
-import { BUILT_IN, EN, shopperLanguage, storefrontText, TEXT_SECTION_KEYS } from '../frontend/lib/text.ts';
+import { BUILT_IN, EN, shopperLanguage, storefrontText, TEXT_SECTION_KEYS, unsubscribeLocale } from '../frontend/lib/text.ts';
 import { readFileSync } from 'node:fs';
 import { whereFor } from '../frontend/lib/admin.ts';
 import { cleanText, displayName, isEmail, publicReview } from '../frontend/lib/reviews.ts';
 import { stripPhotoMetadata } from '../frontend/lib/photo-metadata.ts';
-import { UNSUBSCRIBE_EN, UNSUBSCRIBE_TEXT, unsubscribeLanguage } from '../frontend/lib/unsubscribe-text.ts';
 
 test('product rating: average to one decimal, counts per star, junk ignored', () => {
   assert.deepEqual(summarize([5, 4, 4, 3, 0, 6, 2.5]), {
@@ -242,13 +241,15 @@ test('every shopper email phrase is a field with every built-in language, and th
   }
 });
 
-test('unsubscribe page: every language has every phrase, picked from the request, then the browser', () => {
-  for (const [lang, words] of Object.entries(UNSUBSCRIBE_TEXT)) {
-    assert.deepEqual(Object.keys(words).sort(), Object.keys(UNSUBSCRIBE_EN).sort(), lang);
-    for (const value of Object.values(words)) assert.ok(value.trim() && !/[<>]/.test(value), lang);
-  }
-  assert.equal(unsubscribeLanguage('es', 'fr-FR,fr;q=0.9'), 'es');
-  assert.equal(unsubscribeLanguage('ja', 'de-DE,de;q=0.9'), 'de');
-  assert.equal(unsubscribeLanguage(null, 'pt-BR'), 'pt');
-  assert.equal(unsubscribeLanguage(undefined, 'ja,ko;q=0.8'), 'en');
+test("unsubscribe page: the request's language, else the browser's, else the store's", () => {
+  assert.equal(unsubscribeLocale('es', 'fr-FR,fr;q=0.9', 'en-US'), 'es');
+  assert.equal(unsubscribeLocale('ru', 'en', 'en-US'), 'ru');
+  assert.equal(unsubscribeLocale(null, 'ja,de-DE;q=0.9', 'en-US'), 'de-DE');
+  assert.equal(unsubscribeLocale(undefined, 'en-GB', 'en-US'), 'en-US');
+  assert.equal(unsubscribeLocale(undefined, 'ja,ko;q=0.8', 'en-US'), null);
+  const raw = { labels: { unsubscribe_title: 'Stop our emails?' }, $locale: { ru: { labels: { unsubscribe_title: 'Больше не присылать?' } } } };
+  assert.equal(storefrontText(raw, 'ru', 'en-US').text.unsubscribe_title, 'Больше не присылать?');
+  assert.equal(storefrontText(raw, 'ru', 'en-US').text.unsubscribe_button, 'Stop review requests');
+  assert.equal(storefrontText(raw, 'es', 'en-US').text.unsubscribe_title, BUILT_IN.es.unsubscribe_title);
+  assert.equal(storefrontText(raw, null, 'en-US').text.unsubscribe_title, 'Stop our emails?');
 });

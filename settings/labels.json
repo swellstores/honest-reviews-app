@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.swell.store/schema-bundle/setting.bundled.json",
   "label": "More storefront text",
-  "description": "Every other word shoppers see in the review blocks, from the star filter to the review form's messages. They're already in English, Spanish, French, German, Italian, Portuguese and Dutch, in the language of each page. Leave a field empty for the default shown, or translate it for another of your store's languages.",
+  "description": "Every other word shoppers see in the review blocks, from the star filter to the review form's messages, and on the page the unsubscribe link in review request emails opens. They're already in English, Spanish, French, German, Italian, Portuguese and Dutch, in the language of each page. Leave a field empty for the default shown, or translate it for another of your store's languages.",
   "position": 4,
   "fields": [
     {"id": "review_count_one", "label": "Review count, one", "type": "text", "localized": true, "placeholder": "{count} review", "description": "Keep {count}: it's filled in."},
@@ -83,6 +83,13 @@
     {"id": "store_rating_one", "label": "Featured reviews: store rating, one review", "type": "text", "localized": true, "placeholder": "{rating} from {count} review across the store", "description": "Keep {rating}, {count}: they're filled in."},
     {"id": "store_rating_other", "label": "Featured reviews: store rating, more than one", "type": "text", "localized": true, "placeholder": "{rating} from {count} reviews across the store", "description": "Keep {rating}, {count}: they're filled in."},
     {"id": "see_product", "label": "Featured reviews: product link", "type": "text", "localized": true, "placeholder": "See the product"},
-    {"id": "featured_note", "label": "Featured reviews: note under the reviews", "type": "text", "localized": true, "placeholder": "A selection of reviews. The rating above counts every published review."}
+    {"id": "featured_note", "label": "Featured reviews: note under the reviews", "type": "text", "localized": true, "placeholder": "A selection of reviews. The rating above counts every published review."},
+    {"id": "unsubscribe_title", "label": "Unsubscribe page: heading", "type": "text", "localized": true, "placeholder": "Stop review requests?"},
+    {"id": "unsubscribe_body", "label": "Unsubscribe page: message", "type": "textarea", "localized": true, "placeholder": "We’ll stop asking you to review your orders from this store. Other emails, such as order updates, aren’t affected."},
+    {"id": "unsubscribe_button", "label": "Unsubscribe page: button", "type": "text", "localized": true, "placeholder": "Stop review requests"},
+    {"id": "unsubscribed_title", "label": "Unsubscribe page: done heading", "type": "text", "localized": true, "placeholder": "You’re unsubscribed"},
+    {"id": "unsubscribed_body", "label": "Unsubscribe page: done message", "type": "text", "localized": true, "placeholder": "You won’t get review requests from this store anymore."},
+    {"id": "unsubscribe_expired_title", "label": "Unsubscribe page: expired link heading", "type": "text", "localized": true, "placeholder": "This link has expired"},
+    {"id": "unsubscribe_expired_body", "label": "Unsubscribe page: expired link message", "type": "text", "localized": true, "placeholder": "We couldn’t find your review request."}
   ]
 }
