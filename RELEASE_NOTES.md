@@ -1,4 +1,4 @@
-Reviews and review emails in your shoppers' language, and Product reviews adds itself under the product details in any Wave theme.
+Product questions, fit questions in the review form, a photo gallery, a reviews page, reports and AI summaries, with reviews and emails in your shoppers' language.
 
 - **Star rating.** Most themes already show your Honest Reviews stars under the product title, so the Star rating block no longer offers one-click add, which could show the stars twice. Add it yourself from the product section's app blocks when your theme doesn't show ratings there.
 - **Add to store.** Adding Product reviews in one click places it right under the product's details in any Wave theme, and Featured reviews goes at the end of your home page.
