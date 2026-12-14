@@ -240,6 +240,8 @@
     var limit = num(props.page_size, 3, 30, 5);
     var showForm = props.show_form !== false;
     var token = new URLSearchParams(location.search).get('review');
+    // A star clicked in a review request email: the form opens with that rating chosen
+    var chosen = token ? Number(new URLSearchParams(location.search).get('rating')) : 0;
     var state = { sort: 'newest', stars: null, page: 1, reviews: [], data: null, voted: {} };
     var alive = true;
 
@@ -475,7 +477,7 @@
       var rate = h('div', { class: 'rate' });
       for (var s = 5; s >= 1; s--) {
         var id = 'hr-star-' + s + '-' + Math.random().toString(36).slice(2, 7);
-        rate.append(h('input', { type: 'radio', name: 'rating', value: s, id: id, required: true }), h('label', { for: id }, h('span', { 'aria-hidden': 'true' }, '★'), h('span', { class: 'sr' }, tn(text, lang, 'star_count', s))));
+        rate.append(h('input', { type: 'radio', name: 'rating', value: s, id: id, required: true, checked: s === chosen }), h('label', { for: id }, h('span', { 'aria-hidden': 'true' }, '★'), h('span', { class: 'sr' }, tn(text, lang, 'star_count', s))));
       }
       var formStatus = h('p', { class: 'status', role: 'status', 'aria-live': 'polite' });
       var submit = h('button', { class: 'btn', type: 'submit' }, text.submit);

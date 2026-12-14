@@ -81,6 +81,32 @@
       }
     },
     {
+      "id": "star_title",
+      "label": "Star links, for screen readers (keep {n})",
+      "type": "short_text",
+      "default": "Rating: {n} of 5",
+      "$locale": {
+        "es": {
+          "default": "Puntuación: {n} de 5"
+        },
+        "fr": {
+          "default": "Note : {n} sur 5"
+        },
+        "de": {
+          "default": "Bewertung: {n} von 5"
+        },
+        "it": {
+          "default": "Voto: {n} su 5"
+        },
+        "pt": {
+          "default": "Nota: {n} de 5"
+        },
+        "nl": {
+          "default": "Score: {n} van 5"
+        }
+      }
+    },
+    {
       "id": "button",
       "label": "Button",
       "type": "short_text",

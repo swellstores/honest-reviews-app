@@ -5,9 +5,13 @@
   {% for item in items %}{% unless item.reviewed %}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 12px;border:1px solid #e7e5e4;border-radius:8px">
     <tr>
-      {% if item.image_url != blank %}<td width="72" style="padding:12px"><img src="{{ item.image_url | escape }}" width="56" height="56" alt="" style="display:block;border-radius:6px;object-fit:cover"></td>{% endif %}
-      <td style="padding:12px;font-weight:600">{{ item.name | escape }}</td>
-      <td align="right" style="padding:12px"><a href="{{ item.url | escape }}" style="display:inline-block;padding:8px 14px;background:#1a1a1a;color:#fff;border-radius:6px;text-decoration:none;font-size:14px">{{ content.button | escape }}</a></td>
+      {% if item.image_url != blank %}<td width="56" valign="top" style="padding:12px 0 12px 12px"><img src="{{ item.image_url | escape }}" width="56" height="56" alt="" style="display:block;border-radius:6px;object-fit:cover"></td>{% endif %}
+      <td valign="top" style="padding:12px">
+        <div style="font-weight:600">{{ item.name | escape }}</div>
+        {%- assign rate_url = item.url | remove: "#write-review" %}
+        <div style="margin-top:6px;font-size:24px;line-height:1;white-space:nowrap">{% for n in (1..5) %}{% assign star_title = content.star_title | replace: "{n}", n %}<a href="{{ rate_url | escape }}&amp;rating={{ n }}#write-review" title="{{ star_title | escape }}" aria-label="{{ star_title | escape }}" style="color:#f5a623;text-decoration:none">&#9733;</a>{% endfor %}</div>
+        <div style="margin-top:8px;font-size:14px"><a href="{{ item.url | escape }}" style="color:#1a1a1a">{{ content.button | escape }}</a></div>
+      </td>
     </tr>
   </table>
   {% endunless %}{% endfor %}
