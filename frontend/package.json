@@ -18,8 +18,8 @@
     "vite": "8.3.8",
     "@vitejs/plugin-react": "6.1.1",
     "@vitejs/plugin-rsc": "0.5.39",
-    "@cloudflare/vite-plugin": "1.68.0",
-    "wrangler": "4.160.0"
+    "@cloudflare/vite-plugin": "1.72.2",
+    "wrangler": "4.173.1"
   },
   "type": "module",
   "scripts": {
