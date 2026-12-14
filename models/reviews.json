@@ -159,6 +159,10 @@
         }
       }
     },
+    "locale": {
+      "type": "string",
+      "description": "The reviewer's language, such as es: emails about the review are sent in it"
+    },
     "source": {
       "type": "string",
       "enum": [

@@ -695,3 +695,10 @@ export function storefrontText(raw: Raw | null | undefined, locale?: string | nu
   }
   return { lang, text };
 }
+
+// The language a shopper wrote in (the page's, else the store's), as the short code the review emails are translated
+// by: "es" for "es-MX". Saved on the review as its locale.
+export function shopperLanguage(locale?: unknown, storeLocale?: string | null): string {
+  const code = typeof locale === "string" && CODE.test(locale) ? locale : storeLocale && CODE.test(storeLocale) ? storeLocale : "en";
+  return language(code);
+}

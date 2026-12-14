@@ -2,25 +2,177 @@
   "$schema": "https://json.swell.store/schema-bundle/notification.bundled.json",
   "collection": "review-requests",
   "label": "Review request",
-  "description": "Asks a buyer, once per order, to review what they bought. Sent only when Review requests are on in the app's settings.",
+  "description": "Asks a buyer, once per order, to review what they bought. Sent only when Review requests are on in the app's settings. Sent in the shopper's language: English, Spanish, French, German, Italian, Portuguese and Dutch are built in, and Translate covers the rest or changes ours.",
   "method": "email",
   "event": "sent",
   "contact": "email",
   "subject": "How do you like your order from {{ store.name }}?",
+  "$locale": {
+    "es": {
+      "subject": "¿Qué te parece tu pedido de {{ store.name }}?"
+    },
+    "fr": {
+      "subject": "Que pensez-vous de votre commande chez {{ store.name }} ?"
+    },
+    "de": {
+      "subject": "Wie gefällt Ihnen Ihre Bestellung bei {{ store.name }}?"
+    },
+    "it": {
+      "subject": "Ti piace il tuo ordine da {{ store.name }}?"
+    },
+    "pt": {
+      "subject": "O que você achou do seu pedido de {{ store.name }}?"
+    },
+    "nl": {
+      "subject": "Hoe bevalt je bestelling bij {{ store.name }}?"
+    }
+  },
   "fields": [
+    {
+      "id": "heading",
+      "label": "Heading",
+      "type": "short_text",
+      "default": "Hi {{ first_name | default: \"there\" }}, how is your order?",
+      "$locale": {
+        "es": {
+          "default": "Hola{% if first_name != blank %} {{ first_name }}{% endif %}, ¿qué tal tu pedido?"
+        },
+        "fr": {
+          "default": "Bonjour{% if first_name != blank %} {{ first_name }}{% endif %}, votre commande vous plaît-elle ?"
+        },
+        "de": {
+          "default": "Hallo{% if first_name != blank %} {{ first_name }}{% endif %}, wie gefällt Ihnen Ihre Bestellung?"
+        },
+        "it": {
+          "default": "Ciao{% if first_name != blank %} {{ first_name }}{% endif %}, come va con il tuo ordine?"
+        },
+        "pt": {
+          "default": "Olá{% if first_name != blank %} {{ first_name }}{% endif %}, o que achou do seu pedido?"
+        },
+        "nl": {
+          "default": "Hallo{% if first_name != blank %} {{ first_name }}{% endif %}, hoe bevalt je bestelling?"
+        }
+      }
+    },
     {
       "id": "intro",
       "label": "Message",
       "type": "long_text",
-      "default": "Your order arrived a few days ago. Would you tell other shoppers what you think? It takes a minute, and every honest review helps."
+      "default": "Your order arrived a few days ago. Would you tell other shoppers what you think? It takes a minute, and every honest review helps.",
+      "$locale": {
+        "es": {
+          "default": "Tu pedido llegó hace unos días. ¿Nos cuentas qué te parece para ayudar a otros compradores? Solo lleva un minuto, y cada opinión sincera ayuda."
+        },
+        "fr": {
+          "default": "Votre commande est arrivée il y a quelques jours. Voulez-vous dire aux autres clients ce que vous en pensez ? Cela prend une minute, et chaque avis sincère compte."
+        },
+        "de": {
+          "default": "Ihre Bestellung ist vor ein paar Tagen angekommen. Möchten Sie anderen Kunden sagen, wie Sie sie finden? Es dauert nur eine Minute, und jede ehrliche Bewertung hilft."
+        },
+        "it": {
+          "default": "Il tuo ordine è arrivato qualche giorno fa. Ci diresti cosa ne pensi, per aiutare altri clienti? Ci vuole un minuto, e ogni recensione sincera è preziosa."
+        },
+        "pt": {
+          "default": "Seu pedido chegou há alguns dias. Que tal contar a outros clientes o que você achou? Leva só um minuto, e cada avaliação sincera ajuda."
+        },
+        "nl": {
+          "default": "Je bestelling is een paar dagen geleden aangekomen. Wil je andere klanten vertellen wat je ervan vindt? Het kost maar een minuut, en elke eerlijke beoordeling helpt."
+        }
+      }
+    },
+    {
+      "id": "button",
+      "label": "Button",
+      "type": "short_text",
+      "default": "Write a review",
+      "$locale": {
+        "es": {
+          "default": "Escribir una opinión"
+        },
+        "fr": {
+          "default": "Écrire un avis"
+        },
+        "de": {
+          "default": "Bewertung schreiben"
+        },
+        "it": {
+          "default": "Scrivi una recensione"
+        },
+        "pt": {
+          "default": "Escrever uma avaliação"
+        },
+        "nl": {
+          "default": "Schrijf een beoordeling"
+        }
+      }
+    },
+    {
+      "id": "footer",
+      "label": "Footer",
+      "type": "short_text",
+      "default": "You got this email because you ordered from {{ store.name }}.",
+      "$locale": {
+        "es": {
+          "default": "Recibes este correo porque hiciste un pedido en {{ store.name }}."
+        },
+        "fr": {
+          "default": "Vous recevez cet e-mail car vous avez passé commande chez {{ store.name }}."
+        },
+        "de": {
+          "default": "Sie erhalten diese E-Mail, weil Sie bei {{ store.name }} bestellt haben."
+        },
+        "it": {
+          "default": "Ricevi questa email perché hai fatto un ordine da {{ store.name }}."
+        },
+        "pt": {
+          "default": "Você recebeu este e-mail porque fez um pedido em {{ store.name }}."
+        },
+        "nl": {
+          "default": "Je krijgt deze e-mail omdat je bij {{ store.name }} hebt besteld."
+        }
+      }
+    },
+    {
+      "id": "unsubscribe",
+      "label": "Unsubscribe link",
+      "type": "short_text",
+      "default": "Don't send me review requests",
+      "$locale": {
+        "es": {
+          "default": "No quiero recibir más solicitudes de opiniones"
+        },
+        "fr": {
+          "default": "Ne plus recevoir de demandes d'avis"
+        },
+        "de": {
+          "default": "Keine Bewertungsanfragen mehr erhalten"
+        },
+        "it": {
+          "default": "Non inviarmi più richieste di recensione"
+        },
+        "pt": {
+          "default": "Não quero receber pedidos de avaliação"
+        },
+        "nl": {
+          "default": "Stuur me geen beoordelingsverzoeken meer"
+        }
+      }
     }
   ],
   "sample": {
     "first_name": "Jane",
     "email": "jane@example.com",
     "items": [
-      { "name": "Harbor Sweater", "url": "https://example.com/products/harbor-sweater?review=abc#write-review", "image_url": "" },
-      { "name": "Wool Socks", "url": "https://example.com/products/wool-socks?review=abc#write-review", "image_url": "" }
+      {
+        "name": "Harbor Sweater",
+        "url": "https://example.com/products/harbor-sweater?review=abc#write-review",
+        "image_url": ""
+      },
+      {
+        "name": "Wool Socks",
+        "url": "https://example.com/products/wool-socks?review=abc#write-review",
+        "image_url": ""
+      }
     ],
     "unsubscribe_url": "https://example.com/.swell/apps/honest_reviews/unsubscribe?t=abc"
   }

@@ -19,7 +19,10 @@ of version 1 should export its reviews first.
   `product_rating` declaration (Wave does).
 - A "How reviews work" notice generated from the store's settings.
 - Every word in the page's language: English, Spanish, French, German, Italian, Portuguese and Dutch are built in
-  (`frontend/lib/text.ts`), and merchants can change or translate any of it in the app's settings.
+  (`frontend/lib/text.ts`), and merchants can change or translate any of it in the app's settings. Shopper emails
+  are sent in the language the review was written in or the order was placed in (the record's `locale`): every phrase
+  is a notification field with the same languages built in under `$locale`, which merchants change or translate with
+  Translate.
 
 **For the store**, in the Swell dashboard:
 

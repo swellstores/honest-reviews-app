@@ -1,4 +1,4 @@
-Reviews in your shoppers' language, and Product reviews adds itself under the product details in any Wave theme.
+Reviews and review emails in your shoppers' language, and Product reviews adds itself under the product details in any Wave theme.
 
 - **Star rating.** Most themes already show your Honest Reviews stars under the product title, so the Star rating block no longer offers one-click add, which could show the stars twice. Add it yourself from the product section's app blocks when your theme doesn't show ratings there.
 - **Add to store.** Adding Product reviews in one click places it right under the product's details in any Wave theme, and Featured reviews goes at the end of your home page.
@@ -6,3 +6,4 @@ Reviews in your shoppers' language, and Product reviews adds itself under the pr
 - **More storefront text.** A new section in the app's settings lets you change or translate any word in the review blocks. Text you set in Storefront text still shows on pages in your store's own language; translate it for your other languages, or the built-in words show there.
 - **Moved reviews.** When a review is moved to another product through the API, the product it left updates its stars and review count too.
 - **Review reminders.** Turn on **Send one reminder** in the Review requests settings to email buyers once more, a few days after the request, about the products they haven't reviewed yet. Buyers who reviewed everything or unsubscribed don't get it, and the Requests page shows each reminder.
+- **Emails in your shoppers' language.** Review requests, reminders and the published and not-published emails are sent in the language the shopper ordered or wrote their review in, with the same built-in languages. Review links open the store in that language. Every phrase is now its own field under Notifications, so you can change any of it and translate it with Translate.

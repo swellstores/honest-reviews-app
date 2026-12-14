@@ -5,7 +5,8 @@ import { summarize } from '../functions/lib/rating.ts';
 import { parseCsv, toCsv } from '../frontend/lib/csv.ts';
 import { mapColumns, missingColumns, readRows, EXPORT_HEADERS } from '../frontend/lib/import-format.ts';
 import { policyLines, readSettings } from '../frontend/lib/settings.ts';
-import { BUILT_IN, EN, storefrontText, TEXT_SECTION_KEYS } from '../frontend/lib/text.ts';
+import { BUILT_IN, EN, shopperLanguage, storefrontText, TEXT_SECTION_KEYS } from '../frontend/lib/text.ts';
+import { readFileSync } from 'node:fs';
 import { whereFor } from '../frontend/lib/admin.ts';
 import { cleanText, displayName, isEmail, publicReview } from '../frontend/lib/reviews.ts';
 import { stripPhotoMetadata } from '../frontend/lib/photo-metadata.ts';
@@ -214,4 +215,28 @@ test('imported photos lose their Exif, XMP and text blocks', () => {
 
   const junk = new Uint8Array([1, 2, 3]);
   assert.equal(stripPhotoMetadata(junk, 'image/jpeg'), junk);
+});
+
+test('reviews save the language they were written in, as a short code', () => {
+  assert.equal(shopperLanguage('es-MX', 'en-US'), 'es');
+  assert.equal(shopperLanguage(undefined, 'de-DE'), 'de');
+  assert.equal(shopperLanguage('<script>', 'fr'), 'fr');
+  assert.equal(shopperLanguage(null, null), 'en');
+});
+
+test('every shopper email phrase is a field with every built-in language, and the templates use only those', () => {
+  for (const name of ['review-request', 'review-reminder', 'review-published', 'review-hidden']) {
+    const note = JSON.parse(readFileSync(`notifications/${name}.json`, 'utf8'));
+    const languages = Object.keys(BUILT_IN).filter((l) => l !== 'en').sort();
+    assert.deepEqual(Object.keys(note.$locale).sort(), languages, name);
+    for (const l of languages) assert.ok(note.$locale[l].subject, `${name} ${l} subject`);
+    const ids = new Set(note.fields.map((f: { id: string }) => f.id));
+    for (const field of note.fields) {
+      assert.ok(field.default, `${name} ${field.id}`);
+      for (const l of languages) assert.ok(field.$locale?.[l]?.default, `${name} ${field.id} ${l}`);
+    }
+    const template = readFileSync(`notifications/${name}.tpl`, 'utf8');
+    for (const [, id] of template.matchAll(/content\.(\w+)/g)) assert.ok(ids.has(id), `${name}.tpl uses ${id}`);
+    assert.doesNotMatch(template, /\b(Hi|Thanks|Write a review|We couldn't)\b/, `${name}.tpl has English words`);
+  }
 });

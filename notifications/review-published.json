@@ -2,7 +2,7 @@
   "$schema": "https://json.swell.store/schema-bundle/notification.bundled.json",
   "collection": "reviews",
   "label": "Review published",
-  "description": "Tells the reviewer their review is on the store. Sent only when the email came from the customer's account or a review request, never one a guest typed.",
+  "description": "Tells the reviewer their review is on the store. Sent only when the email came from the customer's account or a review request, never one a guest typed. Sent in the shopper's language: English, Spanish, French, German, Italian, Portuguese and Dutch are built in, and Translate covers the rest or changes ours.",
   "method": "email",
   "event": "approved",
   "contact": "email",
@@ -13,6 +13,26 @@
     "email_confirmed": true
   },
   "subject": "Your review of {{ product.name }} is published",
+  "$locale": {
+    "es": {
+      "subject": "Tu opinión sobre {{ product.name }} ya está publicada"
+    },
+    "fr": {
+      "subject": "Votre avis sur {{ product.name }} est publié"
+    },
+    "de": {
+      "subject": "Ihre Bewertung von {{ product.name }} ist veröffentlicht"
+    },
+    "it": {
+      "subject": "La tua recensione di {{ product.name }} è stata pubblicata"
+    },
+    "pt": {
+      "subject": "Sua avaliação de {{ product.name }} foi publicada"
+    },
+    "nl": {
+      "subject": "Je beoordeling van {{ product.name }} is gepubliceerd"
+    }
+  },
   "query": {
     "expand": [
       "product"
@@ -26,5 +46,59 @@
     "product": {
       "name": "Harbor Sweater"
     }
-  }
+  },
+  "fields": [
+    {
+      "id": "heading",
+      "label": "Heading",
+      "type": "short_text",
+      "default": "Thanks for reviewing {{ product.name }}",
+      "$locale": {
+        "es": {
+          "default": "Gracias por tu opinión sobre {{ product.name }}"
+        },
+        "fr": {
+          "default": "Merci pour votre avis sur {{ product.name }}"
+        },
+        "de": {
+          "default": "Danke für Ihre Bewertung von {{ product.name }}"
+        },
+        "it": {
+          "default": "Grazie per la tua recensione di {{ product.name }}"
+        },
+        "pt": {
+          "default": "Obrigado por avaliar {{ product.name }}"
+        },
+        "nl": {
+          "default": "Bedankt voor je beoordeling van {{ product.name }}"
+        }
+      }
+    },
+    {
+      "id": "message",
+      "label": "Message",
+      "type": "long_text",
+      "default": "Hi {{ name | default: \"there\" }}, your review{% if title %} \"{{ title }}\"{% endif %} is now published on our store, where other shoppers can read it.",
+      "$locale": {
+        "es": {
+          "default": "Hola{% if name != blank %} {{ name }}{% endif %}, tu opinión{% if title %} «{{ title }}»{% endif %} ya está publicada en nuestra tienda, donde otros compradores pueden leerla."
+        },
+        "fr": {
+          "default": "Bonjour{% if name != blank %} {{ name }}{% endif %}, votre avis{% if title %} « {{ title }} »{% endif %} est maintenant publié sur notre boutique, où les autres clients peuvent le lire."
+        },
+        "de": {
+          "default": "Hallo{% if name != blank %} {{ name }}{% endif %}, Ihre Bewertung{% if title %} „{{ title }}“{% endif %} ist jetzt in unserem Shop veröffentlicht, wo andere Kunden sie lesen können."
+        },
+        "it": {
+          "default": "Ciao{% if name != blank %} {{ name }}{% endif %}, la tua recensione{% if title %} «{{ title }}»{% endif %} è ora pubblicata sul nostro negozio, dove altri clienti possono leggerla."
+        },
+        "pt": {
+          "default": "Olá{% if name != blank %} {{ name }}{% endif %}, sua avaliação{% if title %} “{{ title }}”{% endif %} já está publicada na nossa loja, onde outros clientes podem lê-la."
+        },
+        "nl": {
+          "default": "Hallo{% if name != blank %} {{ name }}{% endif %}, je beoordeling{% if title %} “{{ title }}”{% endif %} staat nu in onze webwinkel, waar andere klanten hem kunnen lezen."
+        }
+      }
+    }
+  ]
 }

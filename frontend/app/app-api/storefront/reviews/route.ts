@@ -1,5 +1,5 @@
 import { loadSettings, policyLines, readSettings, storeLocale } from "@/lib/settings";
-import { storefrontText } from "@/lib/text";
+import { shopperLanguage, storefrontText } from "@/lib/text";
 import {
   cleanText,
   displayName,
@@ -63,6 +63,7 @@ interface Submission {
   photos?: unknown;
   token?: unknown;
   website?: unknown; // a field shoppers never see: only bots fill it
+  locale?: unknown; // the page's language
 }
 
 const HOUR = 3_600_000;
@@ -75,7 +76,11 @@ export function POST(request: Request) {
     if (typeof input.website === "string" && input.website.trim()) return json({ status: "submitted" });
 
     const backend = backendOf(context);
-    const [raw, product] = await Promise.all([loadSettings(backend), findProduct(backend, context, String(input.product || ""))]);
+    const [raw, product, ownLocale] = await Promise.all([
+      loadSettings(backend),
+      findProduct(backend, context, String(input.product || "")),
+      storeLocale(backend, context.storeId),
+    ]);
     if (!product) fail("This product can't be reviewed.", 404, "product_unavailable");
     const settings = readSettings(raw);
     const hash = await ipHash(context);
@@ -154,6 +159,8 @@ export function POST(request: Request) {
       verified_buyer: verified,
       source: link ? "request" : "form",
       storefront_id: context.storefrontId,
+      // Emails about the review are sent in this language
+      locale: shopperLanguage(input.locale, ownLocale),
       ip_hash: hash,
       history: publish ? [{ action: "submitted", date: now }, { action: "published", date: now }] : [{ action: "submitted", date: now }],
     });

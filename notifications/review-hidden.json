@@ -2,7 +2,7 @@
   "$schema": "https://json.swell.store/schema-bundle/notification.bundled.json",
   "collection": "reviews",
   "label": "Review not published",
-  "description": "Tells the reviewer their review won't be shown, and why. Sent only when the email came from the customer's account or a review request, never one a guest typed.",
+  "description": "Tells the reviewer their review won't be shown, and why. Sent only when the email came from the customer's account or a review request, never one a guest typed. Sent in the shopper's language: English, Spanish, French, German, Italian, Portuguese and Dutch are built in, and Translate covers the rest or changes ours.",
   "method": "email",
   "event": "rejected",
   "contact": "email",
@@ -13,6 +13,26 @@
     "email_confirmed": true
   },
   "subject": "About your review of {{ product.name }}",
+  "$locale": {
+    "es": {
+      "subject": "Sobre tu opinión de {{ product.name }}"
+    },
+    "fr": {
+      "subject": "À propos de votre avis sur {{ product.name }}"
+    },
+    "de": {
+      "subject": "Zu Ihrer Bewertung von {{ product.name }}"
+    },
+    "it": {
+      "subject": "A proposito della tua recensione di {{ product.name }}"
+    },
+    "pt": {
+      "subject": "Sobre sua avaliação de {{ product.name }}"
+    },
+    "nl": {
+      "subject": "Over je beoordeling van {{ product.name }}"
+    }
+  },
   "query": {
     "expand": [
       "product"
@@ -28,5 +48,267 @@
     "product": {
       "name": "Harbor Sweater"
     }
-  }
+  },
+  "fields": [
+    {
+      "id": "heading",
+      "label": "Heading",
+      "type": "short_text",
+      "default": "About your review of {{ product.name }}",
+      "$locale": {
+        "es": {
+          "default": "Sobre tu opinión de {{ product.name }}"
+        },
+        "fr": {
+          "default": "À propos de votre avis sur {{ product.name }}"
+        },
+        "de": {
+          "default": "Zu Ihrer Bewertung von {{ product.name }}"
+        },
+        "it": {
+          "default": "A proposito della tua recensione di {{ product.name }}"
+        },
+        "pt": {
+          "default": "Sobre sua avaliação de {{ product.name }}"
+        },
+        "nl": {
+          "default": "Over je beoordeling van {{ product.name }}"
+        }
+      }
+    },
+    {
+      "id": "message",
+      "label": "Message",
+      "type": "long_text",
+      "default": "Hi {{ name | default: \"there\" }}, thank you for your review{% if title %} \"{{ title }}\"{% endif %}.",
+      "$locale": {
+        "es": {
+          "default": "Hola{% if name != blank %} {{ name }}{% endif %}, gracias por tu opinión{% if title %} «{{ title }}»{% endif %}."
+        },
+        "fr": {
+          "default": "Bonjour{% if name != blank %} {{ name }}{% endif %}, merci pour votre avis{% if title %} « {{ title }} »{% endif %}."
+        },
+        "de": {
+          "default": "Hallo{% if name != blank %} {{ name }}{% endif %}, vielen Dank für Ihre Bewertung{% if title %} „{{ title }}“{% endif %}."
+        },
+        "it": {
+          "default": "Ciao{% if name != blank %} {{ name }}{% endif %}, grazie per la tua recensione{% if title %} «{{ title }}»{% endif %}."
+        },
+        "pt": {
+          "default": "Olá{% if name != blank %} {{ name }}{% endif %}, obrigado pela sua avaliação{% if title %} “{{ title }}”{% endif %}."
+        },
+        "nl": {
+          "default": "Hallo{% if name != blank %} {{ name }}{% endif %}, bedankt voor je beoordeling{% if title %} “{{ title }}”{% endif %}."
+        }
+      }
+    },
+    {
+      "id": "reason_spam",
+      "label": "Why: spam",
+      "type": "long_text",
+      "default": "We couldn't publish it because it looks like spam or wasn't written by a real customer.",
+      "$locale": {
+        "es": {
+          "default": "No pudimos publicarla porque parece spam o no la escribió un cliente real."
+        },
+        "fr": {
+          "default": "Nous n'avons pas pu le publier car il ressemble à du spam ou n'a pas été écrit par un vrai client."
+        },
+        "de": {
+          "default": "Wir konnten sie nicht veröffentlichen, weil sie wie Spam aussieht oder nicht von einem echten Kunden stammt."
+        },
+        "it": {
+          "default": "Non abbiamo potuto pubblicarla perché sembra spam o non è stata scritta da un vero cliente."
+        },
+        "pt": {
+          "default": "Não pudemos publicá-la porque parece spam ou não foi escrita por um cliente real."
+        },
+        "nl": {
+          "default": "We konden hem niet publiceren, omdat hij op spam lijkt of niet door een echte klant is geschreven."
+        }
+      }
+    },
+    {
+      "id": "reason_abusive",
+      "label": "Why: abusive",
+      "type": "long_text",
+      "default": "We couldn't publish it because it contains abusive, harassing or obscene language.",
+      "$locale": {
+        "es": {
+          "default": "No pudimos publicarla porque contiene lenguaje ofensivo, acosador u obsceno."
+        },
+        "fr": {
+          "default": "Nous n'avons pas pu le publier car il contient des propos injurieux, harcelants ou obscènes."
+        },
+        "de": {
+          "default": "Wir konnten sie nicht veröffentlichen, weil sie beleidigende, belästigende oder obszöne Sprache enthält."
+        },
+        "it": {
+          "default": "Non abbiamo potuto pubblicarla perché contiene un linguaggio offensivo, molesto o osceno."
+        },
+        "pt": {
+          "default": "Não pudemos publicá-la porque contém linguagem ofensiva, de assédio ou obscena."
+        },
+        "nl": {
+          "default": "We konden hem niet publiceren, omdat hij beledigende, intimiderende of obscene taal bevat."
+        }
+      }
+    },
+    {
+      "id": "reason_private_info",
+      "label": "Why: personal information",
+      "type": "long_text",
+      "default": "We couldn't publish it because it includes someone's personal information.",
+      "$locale": {
+        "es": {
+          "default": "No pudimos publicarla porque incluye información personal de alguien."
+        },
+        "fr": {
+          "default": "Nous n'avons pas pu le publier car il contient des informations personnelles sur quelqu'un."
+        },
+        "de": {
+          "default": "Wir konnten sie nicht veröffentlichen, weil sie persönliche Daten einer Person enthält."
+        },
+        "it": {
+          "default": "Non abbiamo potuto pubblicarla perché include informazioni personali di qualcuno."
+        },
+        "pt": {
+          "default": "Não pudemos publicá-la porque inclui informações pessoais de alguém."
+        },
+        "nl": {
+          "default": "We konden hem niet publiceren, omdat hij persoonlijke gegevens van iemand bevat."
+        }
+      }
+    },
+    {
+      "id": "reason_unrelated",
+      "label": "Why: not about the product",
+      "type": "long_text",
+      "default": "We couldn't publish it because it isn't about the product.",
+      "$locale": {
+        "es": {
+          "default": "No pudimos publicarla porque no trata sobre el producto."
+        },
+        "fr": {
+          "default": "Nous n'avons pas pu le publier car il ne porte pas sur le produit."
+        },
+        "de": {
+          "default": "Wir konnten sie nicht veröffentlichen, weil sie sich nicht auf das Produkt bezieht."
+        },
+        "it": {
+          "default": "Non abbiamo potuto pubblicarla perché non riguarda il prodotto."
+        },
+        "pt": {
+          "default": "Não pudemos publicá-la porque não é sobre o produto."
+        },
+        "nl": {
+          "default": "We konden hem niet publiceren, omdat hij niet over het product gaat."
+        }
+      }
+    },
+    {
+      "id": "reason_illegal",
+      "label": "Why: illegal",
+      "type": "long_text",
+      "default": "We couldn't publish it because it contains content we can't publish by law.",
+      "$locale": {
+        "es": {
+          "default": "No pudimos publicarla porque contiene contenido que la ley no nos permite publicar."
+        },
+        "fr": {
+          "default": "Nous n'avons pas pu le publier car il contient des contenus que la loi nous interdit de publier."
+        },
+        "de": {
+          "default": "Wir konnten sie nicht veröffentlichen, weil sie Inhalte enthält, die wir gesetzlich nicht veröffentlichen dürfen."
+        },
+        "it": {
+          "default": "Non abbiamo potuto pubblicarla perché contiene contenuti che per legge non possiamo pubblicare."
+        },
+        "pt": {
+          "default": "Não pudemos publicá-la porque contém conteúdo que não podemos publicar por lei."
+        },
+        "nl": {
+          "default": "We konden hem niet publiceren, omdat hij inhoud bevat die we wettelijk niet mogen publiceren."
+        }
+      }
+    },
+    {
+      "id": "reason_trade_secret",
+      "label": "Why: confidential",
+      "type": "long_text",
+      "default": "We couldn't publish it because it includes confidential business information.",
+      "$locale": {
+        "es": {
+          "default": "No pudimos publicarla porque incluye información comercial confidencial."
+        },
+        "fr": {
+          "default": "Nous n'avons pas pu le publier car il contient des informations commerciales confidentielles."
+        },
+        "de": {
+          "default": "Wir konnten sie nicht veröffentlichen, weil sie vertrauliche Geschäftsinformationen enthält."
+        },
+        "it": {
+          "default": "Non abbiamo potuto pubblicarla perché include informazioni aziendali riservate."
+        },
+        "pt": {
+          "default": "Não pudemos publicá-la porque inclui informações comerciais confidenciais."
+        },
+        "nl": {
+          "default": "We konden hem niet publiceren, omdat hij vertrouwelijke bedrijfsinformatie bevat."
+        }
+      }
+    },
+    {
+      "id": "reason_other",
+      "label": "Why: any other reason",
+      "type": "long_text",
+      "default": "We couldn't publish it because it doesn't meet our review rules.",
+      "$locale": {
+        "es": {
+          "default": "No pudimos publicarla porque no cumple nuestras normas para opiniones."
+        },
+        "fr": {
+          "default": "Nous n'avons pas pu le publier car il ne respecte pas nos règles relatives aux avis."
+        },
+        "de": {
+          "default": "Wir konnten sie nicht veröffentlichen, weil sie nicht unseren Bewertungsrichtlinien entspricht."
+        },
+        "it": {
+          "default": "Non abbiamo potuto pubblicarla perché non rispetta le nostre regole sulle recensioni."
+        },
+        "pt": {
+          "default": "Não pudemos publicá-la porque não segue nossas regras de avaliações."
+        },
+        "nl": {
+          "default": "We konden hem niet publiceren, omdat hij niet aan onze beoordelingsregels voldoet."
+        }
+      }
+    },
+    {
+      "id": "closing",
+      "label": "Closing",
+      "type": "long_text",
+      "default": "We never hide reviews because of their rating. If you'd like to change your review, or have questions, reply to this email.",
+      "$locale": {
+        "es": {
+          "default": "Nunca ocultamos opiniones por su puntuación. Si quieres cambiar tu opinión o tienes preguntas, responde a este correo."
+        },
+        "fr": {
+          "default": "Nous ne masquons jamais un avis à cause de sa note. Si vous souhaitez modifier votre avis ou avez des questions, répondez à cet e-mail."
+        },
+        "de": {
+          "default": "Wir blenden Bewertungen nie wegen ihrer Sternezahl aus. Wenn Sie Ihre Bewertung ändern möchten oder Fragen haben, antworten Sie einfach auf diese E-Mail."
+        },
+        "it": {
+          "default": "Non nascondiamo mai le recensioni per il loro voto. Se vuoi modificare la tua recensione o hai domande, rispondi a questa email."
+        },
+        "pt": {
+          "default": "Nunca ocultamos avaliações por causa da nota. Se quiser alterar sua avaliação ou tiver dúvidas, responda a este e-mail."
+        },
+        "nl": {
+          "default": "We verbergen beoordelingen nooit vanwege hun score. Wil je je beoordeling aanpassen of heb je vragen, beantwoord dan deze e-mail."
+        }
+      }
+    }
+  ]
 }

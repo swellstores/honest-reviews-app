@@ -541,6 +541,7 @@
                 photos: uploads,
                 token: token || undefined,
                 website: f.elements.website.value,
+                locale: locale,
               },
             })
               .then(function (res) {

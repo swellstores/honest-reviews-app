@@ -7,7 +7,7 @@ Collect product reviews, decide which ones show, and put stars on your products.
 - **Review requests.** One email per fulfilled order, a few days after delivery, asking for a review of what was bought, and if you like one reminder later for anything not yet reviewed. A buyer who reviews from that email is a verified buyer, even when they checked out as a guest. Every email has an unsubscribe link.
 - **Emails.** You hear about each new review. Reviewers hear when their review is published or not, but only at an address from their account or a review request.
 - **Import and export.** Bring your reviews from Judge.me, Shopify Product Reviews, Yotpo, Okendo, Stamped or Loox by CSV, matched to your products by handle or SKU. Export any time.
-- **In your shoppers' language.** The blocks speak English, Spanish, French, German, Italian, Portuguese and Dutch, following the language of each page. Change any word, or translate it for another language, in the app's settings.
+- **In your shoppers' language.** The blocks speak English, Spanish, French, German, Italian, Portuguese and Dutch, following the language of each page, and so do the emails to shoppers. Change any word, or translate it for another language, in the app's settings and in each email.
 - **Inside your dashboard.** A Reviews tab on each product and customer page, and rating columns in your product list.
 
 **Fair by design.** Hiding a review needs a reason from a fixed list, and a low rating is never one of them. Reviews aren't rewarded. A "How reviews work" notice, written from your settings, tells shoppers how reviews are collected and checked.

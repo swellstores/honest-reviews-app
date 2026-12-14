@@ -9,6 +9,7 @@
     "account": { "type": "link", "model": "accounts", "key": "account_id" },
     "email": { "type": "string", "format": "email", "private": true },
     "first_name": { "type": "string" },
+    "locale": { "type": "string", "description": "The buyer's language, such as es: the emails are sent in it" },
     "token": { "type": "string", "private": true, "unique": true, "description": "Proves the buyer in review links" },
     "items": {
       "type": "array",
