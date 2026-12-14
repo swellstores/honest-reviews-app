@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json.swell.store/schema-bundle/setting.bundled.json",
+  "label": "Review form questions",
+  "description": "Ask reviewers a few quick questions with set answers, such as how a product fits. The answers show with each review, add up above the reviews (\"Fit: 70% true to size\"), and let shoppers filter the reviews. Up to 5 questions. Change or translate the words with Translate.",
+  "position": 2,
+  "fields": [
+    {
+      "id": "questions",
+      "label": "Questions",
+      "type": "collection",
+      "item_label": "label",
+      "fields": [
+        {
+          "id": "label",
+          "label": "Question",
+          "type": "text",
+          "localized": true,
+          "required": true,
+          "placeholder": "How does it fit?"
+        },
+        {
+          "id": "answers",
+          "label": "Answers",
+          "type": "textarea",
+          "localized": true,
+          "required": true,
+          "placeholder": "Runs small\nTrue to size\nRuns large",
+          "description": "One answer per line, 2 to 6. Add new answers at the end, so earlier reviews keep theirs."
+        },
+        {
+          "id": "tags",
+          "label": "Only for products tagged",
+          "type": "tags",
+          "description": "Leave empty to ask about every product."
+        }
+      ]
+    }
+  ]
+}

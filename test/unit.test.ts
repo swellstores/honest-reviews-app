@@ -281,3 +281,29 @@ test('AI summaries: when one is due, reading the answer, and the page language',
   assert.equal(summaryFor(text, 'de', 'en-US'), 'EN');
   assert.equal(summaryFor(null, 'es', 'en'), '');
 });
+
+test('review form questions: keys, translations by row, products by tag, and answers kept', async () => {
+  const { formQuestions, questionsFor, cleanAnswers, answerFilter, questionKey } = await import('../frontend/lib/form');
+  assert.equal(questionKey('¿Qué tal queda?'), 'que_tal_queda');
+  const raw = {
+    form: {
+      questions: [
+        { label: 'How does it fit?', answers: 'Runs small\nTrue to size\nRuns large' },
+        { label: 'Pressure', answers: 'Too light\nJust right', tags: ['Massage'] },
+        { label: 'One answer only', answers: 'Yes' },
+      ],
+    },
+    $locale: { es: { form: { questions: [{ label: '¿Qué tal queda?', answers: 'Pequeño\nJusto\nGrande' }, { label: 'Presión', answers: 'Suave' }] } } },
+  };
+  const es = formQuestions(raw, 'es');
+  assert.deepEqual(es.map((q) => [q.key, q.label, q.answers]), [
+    ['how_does_it_fit', '¿Qué tal queda?', ['Pequeño', 'Justo', 'Grande']],
+    ['pressure', 'Presión', ['Too light', 'Just right']],
+  ]);
+  assert.deepEqual(questionsFor(es, ['massage']).length, 2);
+  assert.deepEqual(questionsFor(es, ['oil']).map((q) => q.key), ['how_does_it_fit']);
+  assert.deepEqual(cleanAnswers({ how_does_it_fit: '2', pressure: 5, other: 1 }, es), { how_does_it_fit: 2 });
+  assert.deepEqual(answerFilter('how_does_it_fit:1', es), { key: 'how_does_it_fit', answer: 1 });
+  assert.equal(answerFilter('how_does_it_fit:7', es), null);
+  assert.equal(answerFilter('$where:1', es), null);
+});

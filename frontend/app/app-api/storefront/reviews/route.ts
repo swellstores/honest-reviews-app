@@ -1,3 +1,4 @@
+import { answerFilter, cleanAnswers, formQuestions, questionsFor, type FormQuestion } from "@/lib/form";
 import { summaryFor } from "@/lib/summary";
 import { loadSettings, policyLines, readSettings, storeLocale, withTranslations } from "@/lib/settings";
 import { shopperLanguage, storefrontText } from "@/lib/text";
@@ -29,7 +30,10 @@ export function GET(request: Request) {
     if (!product) return json({ error: "Product not found" }, 404);
     const settings = readSettings(raw);
     const locale = url.searchParams.get("locale");
-    const { lang, text } = storefrontText(await withTranslations(backend, context.appId, raw, locale, ownLocale), locale, ownLocale);
+    const translated = await withTranslations(backend, context.appId, raw, locale, ownLocale);
+    const { lang, text } = storefrontText(translated, locale, ownLocale);
+    const questions = questionsFor(formQuestions(translated, locale), product.tags);
+    const answer = answerFilter(url.searchParams.get("answer"), questions);
     const sort = (url.searchParams.get("sort") || "newest") as Sort;
     const stars = Number(url.searchParams.get("stars")) || undefined;
     const page = Math.min(500, Math.max(1, Number(url.searchParams.get("page")) || 1));
@@ -37,14 +41,18 @@ export function GET(request: Request) {
     const list = await listPublished(backend, context, product.id, {
       sort: Object.hasOwn(SORTS, sort) ? sort : "newest",
       stars: stars && stars >= 1 && stars <= 5 ? stars : undefined,
+      answer,
       page,
       limit,
     });
+    // How many published reviews gave each answer, for the summary above the reviews
+    const tallies = questions.length ? await answerCounts(backend, appPath(context, "reviews"), product.id, questions) : {};
     return json(
       {
         product: { id: product.id, rating: product.rating, count: product.count, counts: product.counts },
         // Written by AI from the reviews, when the store turned summaries on
         summary: raw.ai_summaries?.enabled ? summaryFor(product.summary, locale, ownLocale) : "",
+        questions: questions.map((q) => ({ key: q.key, label: q.label, answers: q.answers, counts: tallies[q.key] ?? q.answers.map(() => 0) })),
         ...list,
         settings: { photos: settings.photos, helpful: settings.helpfulVotes, who: settings.whoCanReview },
         lang,
@@ -68,6 +76,7 @@ interface Submission {
   token?: unknown;
   website?: unknown; // a field shoppers never see: only bots fill it
   locale?: unknown; // the page's language
+  answers?: unknown; // {question key: answer number}
 }
 
 const HOUR = 3_600_000;
@@ -156,6 +165,7 @@ export function POST(request: Request) {
       email,
       email_confirmed: emailConfirmed,
       photos,
+      answers: cleanAnswers(input.answers, questionsFor(formQuestions(raw), product.tags)),
       status: publish ? "approved" : "submitted",
       published: publish,
       ...(publish ? { date_published: now } : {}),
@@ -194,4 +204,21 @@ async function ownPhotos(backend: ReturnType<typeof backendOf>, context: Paramet
     photos.push({ file: { id: file.id, url: file.url, content_type: file.content_type, width: file.width, height: file.height }, hidden: false });
   }
   return photos;
+}
+
+// Each question's answers counted over the product's published reviews (up to 5,000 of them)
+async function answerCounts(backend: ReturnType<typeof backendOf>, path: string, productId: string, questions: FormQuestion[]) {
+  const counts: Record<string, number[]> = Object.fromEntries(questions.map((q) => [q.key, q.answers.map(() => 0)]));
+  for (let page = 1; page <= 5; page++) {
+    const result = await backend.get<{ results: { answers?: Record<string, number> }[] }>(path, {
+      where: { product_id: productId, published: true, answers: { $exists: true } },
+      fields: "answers",
+      limit: 1000,
+      page,
+    });
+    const list = result?.results ?? [];
+    for (const r of list) for (const [key, n] of Object.entries(r.answers ?? {})) if (counts[key] && Number.isInteger(n) && counts[key][n] !== undefined) counts[key][n] += 1;
+    if (list.length < 1000) break;
+  }
+  return counts;
 }

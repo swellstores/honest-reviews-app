@@ -62,6 +62,10 @@
     '.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}' +
     '.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}' +
     '.status{min-height:1.5em}.error{color:var(--swell-color-danger,#b91c1c)}' +
+    '.answers{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.answers p{flex-basis:100%}' +
+    '.chip{min-height:32px;padding:4px 12px;border:1px solid var(--swell-color-border,#d6d3d1);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:.875em;cursor:pointer}' +
+    '.chip[aria-pressed=true]{background:var(--swell-color-accent,#1a1a1a);color:var(--swell-color-on-accent,#fff);border-color:transparent}.chip:disabled{opacity:.5;cursor:default}' +
+    '.chip:focus-visible{outline:2px solid var(--swell-color-accent,#1a1a1a);outline-offset:2px}' +
     '.grid{display:grid;gap:calc(var(--swell-space,8px)*2);grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}' +
     '.card{display:grid;gap:8px;align-content:start;padding:calc(var(--swell-space,8px)*2.5);border:1px solid var(--swell-color-border,#e7e5e4);border-radius:var(--swell-radius,8px);background:var(--swell-color-surface,#fff)}' +
     '.card a{color:inherit}' +
@@ -95,7 +99,8 @@
     for (var i = 2; i < arguments.length; i++) {
       var c = arguments[i];
       if (c === null || c === undefined || c === false) continue;
-      el.append(typeof c === 'string' || typeof c === 'number' ? String(c) : c);
+      if (Array.isArray(c)) c.forEach(function (x) { if (x) el.append(x); });
+      else el.append(typeof c === 'string' || typeof c === 'number' ? String(c) : c);
     }
     return el;
   }
@@ -134,6 +139,14 @@
       return new Intl.NumberFormat(lang || undefined).format(n);
     } catch (e) {
       return String(n);
+    }
+  }
+
+  function percent(x, lang) {
+    try {
+      return new Intl.NumberFormat(lang || undefined, { style: 'percent', maximumFractionDigits: 0 }).format(x);
+    } catch (e) {
+      return Math.round(x * 100) + '%';
     }
   }
 
@@ -242,7 +255,7 @@
     var token = new URLSearchParams(location.search).get('review');
     // A star clicked in a review request email: the form opens with that rating chosen
     var chosen = token ? Number(new URLSearchParams(location.search).get('rating')) : 0;
-    var state = { sort: 'newest', stars: null, page: 1, reviews: [], data: null, voted: {} };
+    var state = { sort: 'newest', stars: null, answer: null, page: 1, reviews: [], data: null, voted: {} };
     var alive = true;
 
     var box = h('section', { class: 'hr', 'aria-busy': 'true' });
@@ -260,7 +273,7 @@
     // Loads a page of reviews: the next one appended (Load more), else page 1. The page only moves once it loaded.
     function load(append) {
       var page = append ? state.page + 1 : 1;
-      var params = { product: ref, sort: state.sort, stars: state.stars, page: page, limit: limit, locale: locale };
+      var params = { product: ref, sort: state.sort, stars: state.stars, answer: state.answer, page: page, limit: limit, locale: locale };
       if (state.fresh) params.t = state.fresh;
       return api(proxy, '/reviews' + qs(params)).then(function (data) {
         if (!alive) return;
@@ -287,7 +300,7 @@
         showForm &&
         h('button', { class: 'btn', type: 'button', 'aria-expanded': formBox ? 'true' : 'false', onclick: function () { openForm(true); } }, text.write);
 
-      if (!p.count && !d.count && !state.stars) {
+      if (!p.count && !d.count && !state.stars && !state.answer) {
         nodes.push(h('div', { class: 'head' }, heading, write), h('p', { class: 'muted' }, text.empty));
       } else {
         var bars = h('ul', { class: 'bars', 'aria-label': text.filter_label });
@@ -330,6 +343,29 @@
             write || h('span'),
           ),
         );
+        // The review form questions' answers, added up: each answer filters the reviews
+        (d.questions || []).forEach(function (q) {
+          var total = q.counts.reduce(function (a, b) { return a + b; }, 0);
+          if (!total) return;
+          var row = h('div', { class: 'answers', role: 'group', 'aria-label': q.label }, h('p', { class: 'small', style: 'font-weight:600' }, q.label));
+          q.answers.forEach(function (a, i) {
+            var value = q.key + ':' + i;
+            var on = state.answer === value;
+            row.append(
+              h('button', {
+                class: 'chip',
+                type: 'button',
+                'aria-pressed': on ? 'true' : 'false',
+                disabled: q.counts[i] ? null : true,
+                onclick: function () {
+                  state.answer = on ? null : value;
+                  load(false).catch(showError);
+                },
+              }, a + ' · ' + percent(q.counts[i] / total, lang)),
+            );
+          });
+          nodes.push(row);
+        });
         // Written by AI from the reviews, when the store turned summaries on
         if (d.summary) nodes.push(h('div', { class: 'reply' }, h('p', null, text.summary_heading), h('p', { class: 'body' }, d.summary), h('p', { class: 'muted small', style: 'margin-top:6px' }, text.summary_note)));
         var sort = h(
@@ -352,7 +388,13 @@
           h(
             'div',
             { class: 'controls' },
-            h('p', { class: 'muted small' }, state.stars ? t(text, 'showing_stars', { stars: whole(state.stars, lang), count: whole(d.count, lang) }) + ' ' : t(text, 'showing', { shown: whole(state.reviews.length, lang), count: whole(d.count, lang) }), state.stars ? h('button', { class: 'btn link', type: 'button', onclick: function () { state.stars = null; load(false).catch(showError); } }, text.show_all) : null),
+            h(
+              'p',
+              { class: 'muted small' },
+              state.stars ? t(text, 'showing_stars', { stars: whole(state.stars, lang), count: whole(d.count, lang) }) + ' ' : t(text, 'showing', { shown: whole(state.reviews.length, lang), count: whole(d.count, lang) }) + ' ',
+              state.answer ? t(text, 'showing_answer', { answer: answerText(d.questions, state.answer) }) + ' ' : null,
+              state.stars || state.answer ? h('button', { class: 'btn link', type: 'button', onclick: function () { state.stars = null; state.answer = null; load(false).catch(showError); } }, text.show_all) : null,
+            ),
             sort,
           ),
         );
@@ -434,9 +476,26 @@
         meta,
         h('p', { class: 'body' }, r.body),
         photos,
+        answersLine(r.answers),
         r.reply ? h('div', { class: 'reply' }, h('p', null, text.store_reply), h('p', { class: 'body' }, r.reply.body)) : null,
         helpful,
       );
+    }
+
+    // "How does it fit? True to size · Pressure: Just right"
+    function answersLine(answers) {
+      var parts = [];
+      (state.data.questions || []).forEach(function (q) {
+        var n = answers ? answers[q.key] : undefined;
+        if (typeof n === 'number' && q.answers[n]) parts.push(q.label + (/[?:¿？：]$/.test(q.label) ? ' ' : ': ') + q.answers[n]);
+      });
+      return parts.length ? h('p', { class: 'small muted' }, parts.join(' · ')) : null;
+    }
+
+    function answerText(questions, value) {
+      var bits = String(value).split(':');
+      var q = (questions || []).filter(function (x) { return x.key === bits[0]; })[0];
+      return q ? q.answers[Number(bits[1])] || '' : '';
     }
 
     function policy(lines, text) {
@@ -544,6 +603,11 @@
                 name: f.elements.name.value,
                 email: viewer.needsEmail ? f.elements.email.value : undefined,
                 photos: uploads,
+                answers: (d.questions || []).reduce(function (all, q) {
+                  var v = f.elements['answer:' + q.key] && f.elements['answer:' + q.key].value;
+                  if (v !== '' && v != null) all[q.key] = Number(v);
+                  return all;
+                }, {}),
                 token: token || undefined,
                 website: f.elements.website.value,
                 locale: locale,
@@ -567,6 +631,13 @@
         h('fieldset', null, h('legend', null, text.your_rating), rate),
         h('label', null, text.title_label, h('span', { class: 'hint muted small' }, text.optional), h('input', { type: 'text', name: 'title', maxlength: 150 })),
         h('label', null, text.body_label, h('textarea', { name: 'body', required: true, maxlength: 5000 })),
+        (d.questions || []).map(function (q) {
+          var select = h('select', { name: 'answer:' + q.key }, h('option', { value: '' }, text.choose_answer));
+          q.answers.forEach(function (a, i) {
+            select.append(h('option', { value: String(i) }, a));
+          });
+          return h('label', null, q.label, h('span', { class: 'hint muted small' }, text.optional), select);
+        }),
         h('label', null, text.name_label, h('input', { type: 'text', name: 'name', maxlength: 60, autocomplete: 'nickname', placeholder: text.name_placeholder })),
         viewer.needsEmail ? h('label', null, text.email_label, h('span', { class: 'hint muted small' }, text.email_hint), h('input', { type: 'email', name: 'email', required: true, autocomplete: 'email', maxlength: 254 })) : null,
         photoInput ? h('label', null, text.photos_label, h('span', { class: 'hint muted small' }, text.photos_hint), photoInput, photoNote) : null,

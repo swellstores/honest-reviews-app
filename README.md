@@ -13,7 +13,9 @@ of version 1 should export its reviews first.
 **For shoppers**, in any storefront that supports Swell app blocks (Wave themes today), with no theme changes:
 
 - **Product reviews** block: the rating with a bar per star, reviews with photos, "Verified buyer", helpful votes and
-  the store's replies, sorting and star filters, and a form to write a review (with up to 4 photos).
+  the store's replies, sorting and star filters, and a form to write a review (with up to 4 photos). The merchant's
+  review form questions (settings › Review form questions, `frontend/lib/form.ts`) add set-answer questions to the
+  form, their answers add up above the reviews, and each answer filters them.
 - **Product questions** block: shoppers' questions with the store's answers (a question shows once it is answered),
   and a form to ask one; guests give an email for the answer.
 - **Customer reviews page** at `/reviews` (`storefront.pages`, answered by `functions/store-reviews-page.ts`): the

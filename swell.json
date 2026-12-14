@@ -204,7 +204,7 @@
 					]
 				}
 			],
-			"script": "frontend://embed.js?v=10",
+			"script": "frontend://embed.js?v=11",
 			"integrity": "auto"
 		},
 		"data": [

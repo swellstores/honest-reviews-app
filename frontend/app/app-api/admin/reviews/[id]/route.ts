@@ -1,3 +1,5 @@
+import { formQuestions } from "@/lib/form";
+import { loadSettings } from "@/lib/settings";
 import { ADMIN_FIELDS, adminReview, applyAction, parseAction } from "@/lib/admin";
 import { REJECT_REASONS, type Review } from "@/lib/reviews";
 import { adminContext, appPath, backendOf, fail, handle, json } from "@/lib/swell";
@@ -21,7 +23,11 @@ export function GET(request: Request, { params }: Params) {
         if (u) users[uid] = u.name || u.email || "A store user";
       }),
     );
-    return json({ review: adminReview(review), users, reasons: REJECT_REASONS });
+    // Its answers to the review form questions, in the store's words
+    const answers = formQuestions(await loadSettings(backend))
+      .filter((q) => typeof review.answers?.[q.key] === "number" && q.answers[review.answers[q.key]])
+      .map((q) => ({ question: q.label, answer: q.answers[review.answers![q.key]] }));
+    return json({ review: adminReview(review), users, reasons: REJECT_REASONS, answers });
   });
 }
 

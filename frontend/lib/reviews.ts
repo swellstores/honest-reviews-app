@@ -30,6 +30,7 @@ export interface Review {
   deleted?: boolean;
   product?: { id: string; name?: string; slug?: string; images?: { file?: { url?: string } }[] };
   history?: { action: string; reason?: string; user_id?: string; date: string }[];
+  answers?: Record<string, number> | null; // its answers to the review form questions (lib/form.ts)
 }
 
 // A reviewer's name to show, or "" for none: reviews from before kept English stand-ins in the name, which now come
@@ -52,12 +53,13 @@ export function publicReview(r: Review) {
     helpful: r.helpful_count || 0,
     photos: (r.photos || []).filter((p) => !p.hidden && p.file?.url).map((p) => ({ url: p.file!.url! })),
     reply: r.reply?.body ? { body: r.reply.body, date: r.reply.date || null } : null,
+    answers: r.answers && typeof r.answers === "object" ? r.answers : {},
   };
 }
 export type PublicReview = ReturnType<typeof publicReview>;
 
 export const PUBLIC_FIELDS =
-  "id,rating,title,body,name,date_published,date_created,verified_buyer,employee,helpful_count,photos,reply";
+  "id,rating,title,body,name,date_published,date_created,verified_buyer,employee,helpful_count,photos,reply,answers";
 
 export const SORTS = {
   newest: "date_published desc",
@@ -82,10 +84,11 @@ export async function listPublished(
   backend: SwellBackendAPI,
   context: SwellRequestContext,
   productId: string,
-  { sort = "newest", stars, page = 1, limit = 10 }: { sort?: Sort; stars?: number; page?: number; limit?: number },
+  { sort = "newest", stars, answer, page = 1, limit = 10 }: { sort?: Sort; stars?: number; answer?: { key: string; answer: number } | null; page?: number; limit?: number },
 ) {
   const where: Record<string, unknown> = published({ product_id: productId });
   if (stars) where.rating = stars;
+  if (answer) where[`answers.${answer.key}`] = answer.answer;
   if (sort === "photos") where["photos.0.file"] = { $exists: true };
   const result = await backend.get<Page<Review>>(appPath(context, "reviews"), {
     where,
@@ -106,13 +109,14 @@ export interface ProductInfo {
   count: number;
   counts: Record<string, number>;
   summary: Record<string, string> | null; // the AI summary of its reviews, per language code
+  tags: string[];
 }
 
 // A product by id, or by its slug when the storefront gave only its address
 export async function findProduct(backend: SwellBackendAPI, context: SwellRequestContext, idOrSlug: string): Promise<ProductInfo | null> {
   if (!/^[A-Za-z0-9_.-]{1,200}$/.test(idOrSlug)) return null;
   const product = await backend.get<Record<string, any> | null>(`/products/${encodeURIComponent(idOrSlug)}`, {
-    fields: "id,name,slug,active,$app",
+    fields: "id,name,slug,active,tags,$app",
   });
   // A product that isn't active isn't on the storefront, so neither are its rating and reviews
   if (!product?.id || product.active === false) return null;
@@ -125,6 +129,7 @@ export async function findProduct(backend: SwellBackendAPI, context: SwellReques
     count: Number(app.review_count) || 0,
     counts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, ...(app.rating_counts ?? {}) },
     summary: app.summary?.text && typeof app.summary.text === "object" ? app.summary.text : null,
+    tags: Array.isArray(product.tags) ? product.tags : [],
   };
 }
 

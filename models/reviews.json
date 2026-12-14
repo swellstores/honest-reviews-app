@@ -15,7 +15,8 @@
       "employee",
       "featured",
       "helpful_count",
-      "reply"
+      "reply",
+      "answers"
     ],
     "query": {
       "where": {
@@ -208,6 +209,10 @@
           "type": "date"
         }
       }
+    },
+    "answers": {
+      "type": "object",
+      "description": "Answers to the review form questions: question key to answer number (settings › Review form questions)"
     }
   },
   "events": {
@@ -241,7 +246,9 @@
       },
       {
         "id": "moved",
-        "hooks": ["after"],
+        "hooks": [
+          "after"
+        ],
         "conditions": {
           "$formula": "and($record.product_id != null, $record.product_id != product_id)"
         }

@@ -130,6 +130,8 @@ export const EN = {
   questions_load_failed: "Questions couldn’t load.",
   summary_heading: "What shoppers say",
   summary_note: "Summarized by AI from the reviews.",
+  choose_answer: "Choose an answer",
+  showing_answer: "Only reviews that answered “{answer}”.",
 };
 
 export type TextKey = keyof typeof EN;
@@ -252,6 +254,8 @@ const ES: StorefrontText = {
   questions_load_failed: "No se pudieron cargar las preguntas.",
   summary_heading: "Lo que dicen los compradores",
   summary_note: "Resumen de las opiniones generado con IA.",
+  choose_answer: "Elige una respuesta",
+  showing_answer: "Solo opiniones que respondieron «{answer}».",
 };
 
 const FR: StorefrontText = {
@@ -368,6 +372,8 @@ const FR: StorefrontText = {
   questions_load_failed: "Les questions n’ont pas pu être chargées.",
   summary_heading: "Ce qu’en disent les clients",
   summary_note: "Résumé des avis généré par IA.",
+  choose_answer: "Choisissez une réponse",
+  showing_answer: "Uniquement les avis ayant répondu « {answer} ».",
 };
 
 const DE: StorefrontText = {
@@ -484,6 +490,8 @@ const DE: StorefrontText = {
   questions_load_failed: "Die Fragen konnten nicht geladen werden.",
   summary_heading: "Was Kunden sagen",
   summary_note: "KI-Zusammenfassung der Bewertungen.",
+  choose_answer: "Antwort wählen",
+  showing_answer: "Nur Bewertungen mit der Antwort „{answer}“.",
 };
 
 const IT: StorefrontText = {
@@ -600,6 +608,8 @@ const IT: StorefrontText = {
   questions_load_failed: "Non è stato possibile caricare le domande.",
   summary_heading: "Cosa dicono i clienti",
   summary_note: "Riepilogo delle recensioni generato con l’IA.",
+  choose_answer: "Scegli una risposta",
+  showing_answer: "Solo recensioni che hanno risposto «{answer}».",
 };
 
 const PT: StorefrontText = {
@@ -715,6 +725,8 @@ const PT: StorefrontText = {
   questions_load_failed: "Não foi possível carregar as perguntas.",
   summary_heading: "O que dizem os clientes",
   summary_note: "Resumo das avaliações gerado por IA.",
+  choose_answer: "Escolha uma resposta",
+  showing_answer: "Só avaliações que responderam “{answer}”.",
 };
 
 const NL: StorefrontText = {
@@ -830,6 +842,8 @@ const NL: StorefrontText = {
   questions_load_failed: "De vragen konden niet worden geladen.",
   summary_heading: "Wat klanten zeggen",
   summary_note: "Door AI samengevat uit de beoordelingen.",
+  choose_answer: "Kies een antwoord",
+  showing_answer: "Alleen beoordelingen met het antwoord ‘{answer}’.",
 };
 
 // By language (the part of a code before "-")

@@ -5,7 +5,7 @@ import { loadSettings, readSettings } from "./settings";
 import { appPath, fail } from "./swell";
 
 export const ADMIN_FIELDS =
-  "id,product_id,account_id,order_id,rating,title,body,name,email,photos,status,rejected_reason,date_published,date_created,verified_buyer,employee,featured,helpful_count,reply,source,storefront_id,history";
+  "id,product_id,account_id,order_id,rating,title,body,name,email,photos,status,rejected_reason,date_published,date_created,verified_buyer,employee,featured,helpful_count,reply,source,storefront_id,history,answers";
 
 export interface ListQuery {
   status?: string;

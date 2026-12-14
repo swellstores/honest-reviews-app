@@ -2,7 +2,7 @@
   "$schema": "https://json.swell.store/schema-bundle/setting.bundled.json",
   "label": "More storefront text",
   "description": "Every other word shoppers see: in the review and question blocks, from the star filter to the forms' messages, and on the page the unsubscribe link in review request emails opens. They're already in English, Spanish, French, German, Italian, Portuguese and Dutch, in the language of each page. Leave a field empty for the default shown, or translate it for another of your store's languages.",
-  "position": 4,
+  "position": 5,
   "fields": [
     {"id": "review_count_one", "label": "Review count, one", "type": "text", "localized": true, "placeholder": "{count} review", "description": "Keep {count}: it's filled in."},
     {"id": "review_count_other", "label": "Review count, more than one", "type": "text", "localized": true, "placeholder": "{count} reviews", "description": "Keep {count}: it's filled in."},
@@ -107,6 +107,8 @@
     {"id": "question_failed", "label": "Questions: couldn’t send", "type": "text", "localized": true, "placeholder": "Your question couldn’t be sent. Please try again."},
     {"id": "questions_load_failed", "label": "Questions: couldn’t load", "type": "text", "localized": true, "placeholder": "Questions couldn’t load."},
     {"id": "summary_heading", "label": "AI summary: heading", "type": "text", "localized": true, "placeholder": "What shoppers say"},
-    {"id": "summary_note", "label": "AI summary: note under it", "type": "text", "localized": true, "placeholder": "Summarized by AI from the reviews."}
+    {"id": "summary_note", "label": "AI summary: note under it", "type": "text", "localized": true, "placeholder": "Summarized by AI from the reviews."},
+    {"id": "choose_answer", "label": "Review form questions: no answer chosen", "type": "text", "localized": true, "placeholder": "Choose an answer"},
+    {"id": "showing_answer", "label": "Review form questions: filter on", "type": "text", "localized": true, "placeholder": "Only reviews that answered “{answer}”.", "description": "Keep {answer}: it's filled in."}
   ]
 }

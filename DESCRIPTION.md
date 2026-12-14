@@ -2,6 +2,7 @@ Collect product reviews, decide which ones show, and put stars on your products.
 
 - **Reviews on the product page.** The Product reviews block shows the average rating with a bar for each star, reviews with photos, a "Verified buyer" badge, helpful votes and your replies. Shoppers can sort, filter by stars and write a review with up to four photos.
 - **Stars on your products.** Wave themes show each product's stars and review count under its title and on product cards, and give search engines the rating for your product pages. If your theme doesn't show them under the title, add the Star rating block there.
+- **Questions in the review form.** Ask how a product fits, or anything with set answers. The answers add up above the reviews, and shoppers filter by them.
 - **Product questions.** Shoppers ask about a product in the Product questions block. You answer from your dashboard, the answer shows on the product page and the shopper gets it by email.
 - **Reviews page.** A Customer reviews page with your store's rating and newest reviews, in any Wave theme.
 - **AI summaries.** On stores with AI credits, a short summary of what shoppers say above each product's reviews, in your store's languages.

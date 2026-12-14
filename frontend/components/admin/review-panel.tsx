@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type { AdminReview } from "@/lib/admin";
 import { REJECT_REASONS, type RejectReason } from "@/lib/labels";
 import { formatDate, Stars, StatusBadge } from "./bits";
@@ -10,6 +10,7 @@ import { api, useToast } from "./shell";
 interface Detail {
   review: AdminReview;
   users: Record<string, string>;
+  answers?: { question: string; answer: string }[];
 }
 
 const HISTORY: Record<string, string> = {
@@ -202,6 +203,12 @@ export default function ReviewPanel({
                 )}
                 <dt>Helpful</dt>
                 <dd>{r.helpful_count || 0}</dd>
+                {detail?.answers?.map((a) => (
+                  <Fragment key={a.question}>
+                    <dt>{a.question}</dt>
+                    <dd>{a.answer}</dd>
+                  </Fragment>
+                ))}
               </dl>
 
               <div className="stack" style={{ gap: 8 }}>

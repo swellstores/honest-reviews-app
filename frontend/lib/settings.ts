@@ -52,12 +52,14 @@ export async function withTranslations(backend: SwellBackendAPI, appId: string, 
   const language = (code: string) => code.toLowerCase().split(/[-_]/)[0];
   if (!locale || !/^[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8}){0,2}$/.test(locale) || language(locale) === language(ownLocale || "en")) return raw;
   try {
-    const localized = await backend.get<Raw>(`/settings/${appId}`, { $locale: locale, fields: "text,labels" });
+    const localized = await backend.get<Raw>(`/settings/${appId}`, { $locale: locale, fields: "text,labels,form" });
     const translated: Raw = {};
     for (const section of ["text", "labels"]) {
       const values = Object.entries(localized?.[section] ?? {}).filter(([key, value]) => value !== raw?.[section]?.[key]);
       translated[section] = Object.fromEntries(values);
     }
+    // The review form questions, read row by row in this language (lib/form.ts)
+    if (Array.isArray(localized?.form?.questions)) translated.form = { questions: localized.form.questions };
     return { ...raw, $locale: { [locale]: translated } };
   } catch (error) {
     console.error("Storefront text translations read failed", error);

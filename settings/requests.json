@@ -2,7 +2,7 @@
   "$schema": "https://json.swell.store/schema-bundle/setting.bundled.json",
   "label": "Review requests",
   "description": "Email each buyer once, a few days after their order is fulfilled, asking them to review what they bought, and if you like, one reminder later. Every buyer gets them except those who unsubscribed from these requests (each email has the link). The emails ask only for a review: add no offers to them.",
-  "position": 2,
+  "position": 3,
   "fields": [
     {
       "id": "enabled",
