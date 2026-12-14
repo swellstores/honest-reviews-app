@@ -263,3 +263,21 @@ test('Google reviews feed: schema order, escaped text, anonymous reviewers', () 
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   assert.match(feedXml('Shop', [r]), /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<feed [^>]+>\n<version>2\.3<\/version>/);
 });
+
+test('AI summaries: when one is due, reading the answer, and the page language', async () => {
+  const { dueForSummary, parseSummaries, summaryFor } = await import('../frontend/lib/summary');
+  assert.equal(dueForSummary(2, 0), false);
+  assert.equal(dueForSummary(3, undefined), true);
+  assert.equal(dueForSummary(5, 3), false);
+  assert.equal(dueForSummary(6, 3), true);
+  assert.equal(dueForSummary(230, 200), false);
+  assert.equal(dueForSummary(240, 200), true);
+  assert.equal(dueForSummary(4, 6), true);
+  assert.deepEqual(parseSummaries('Here:\n{"en-US":" Soft  and warm. ","es":"Suave."}', ['en-US', 'es', 'ru']), { 'en-US': 'Soft and warm.', es: 'Suave.' });
+  assert.equal(parseSummaries('no json', ['en']), null);
+  assert.equal(parseSummaries('{"fr":"x"}', ['en']), null);
+  const text = { 'en-US': 'EN', es: 'ES' };
+  assert.equal(summaryFor(text, 'es-MX', 'en-US'), 'ES');
+  assert.equal(summaryFor(text, 'de', 'en-US'), 'EN');
+  assert.equal(summaryFor(null, 'es', 'en'), '');
+});

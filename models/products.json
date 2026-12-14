@@ -17,11 +17,36 @@
       "public": true,
       "description": "Published reviews per star",
       "fields": {
-        "1": { "type": "int" },
-        "2": { "type": "int" },
-        "3": { "type": "int" },
-        "4": { "type": "int" },
-        "5": { "type": "int" }
+        "1": {
+          "type": "int"
+        },
+        "2": {
+          "type": "int"
+        },
+        "3": {
+          "type": "int"
+        },
+        "4": {
+          "type": "int"
+        },
+        "5": {
+          "type": "int"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "description": "The AI summary of the product's published reviews: text per language code, and the review count and date it was written from",
+      "fields": {
+        "text": {
+          "type": "object"
+        },
+        "count": {
+          "type": "int"
+        },
+        "date": {
+          "type": "date"
+        }
       }
     }
   }

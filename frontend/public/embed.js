@@ -330,6 +330,8 @@
             write || h('span'),
           ),
         );
+        // Written by AI from the reviews, when the store turned summaries on
+        if (d.summary) nodes.push(h('div', { class: 'reply' }, h('p', null, text.summary_heading), h('p', { class: 'body' }, d.summary), h('p', { class: 'muted small', style: 'margin-top:6px' }, text.summary_note)));
         var sort = h(
           'select',
           {

@@ -105,6 +105,7 @@ export interface ProductInfo {
   rating: number;
   count: number;
   counts: Record<string, number>;
+  summary: Record<string, string> | null; // the AI summary of its reviews, per language code
 }
 
 // A product by id, or by its slug when the storefront gave only its address
@@ -123,6 +124,7 @@ export async function findProduct(backend: SwellBackendAPI, context: SwellReques
     rating: Number(app.rating) || 0,
     count: Number(app.review_count) || 0,
     counts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, ...(app.rating_counts ?? {}) },
+    summary: app.summary?.text && typeof app.summary.text === "object" ? app.summary.text : null,
   };
 }
 

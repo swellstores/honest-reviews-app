@@ -16,6 +16,10 @@ of version 1 should export its reviews first.
   the store's replies, sorting and star filters, and a form to write a review (with up to 4 photos).
 - **Product questions** block: shoppers' questions with the store's answers (a question shows once it is answered),
   and a form to ask one; guests give an email for the answer.
+- **Customer reviews page** at `/reviews` (`storefront.pages`, answered by `functions/store-reviews-page.ts`): the
+  store's rating and newest reviews, server-rendered in any Wave theme.
+- **AI summaries** above a product's reviews, when the merchant turns them on: `functions/summarize-reviews.ts` writes
+  them every 10 minutes through the store's AI gateway (`"ai"` in swell.json), in every store language.
 - **Featured reviews** block: reviews the store picked, with the store's rating across all products.
 - Stars under the product title, on product cards and in search results, where the storefront reads the app's
   `product_rating` declaration (Wave does).

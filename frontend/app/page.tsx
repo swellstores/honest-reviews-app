@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AiSummaries from "@/components/admin/ai-summaries";
 import { formatDate, NotConnected, plural, Stars, StatusBadge, Thumb } from "@/components/admin/bits";
 import { overview } from "@/lib/admin";
 import { pageAdmin } from "@/lib/page";
@@ -154,6 +155,20 @@ export default async function OverviewPage() {
               </div>
             </div>
           )}
+          {data.googleFeed && (
+            <div className="card">
+              <div className="card-head">
+                <h2>Reviews page</h2>
+              </div>
+              <div className="card-body stack" style={{ gap: 8 }}>
+                <p className="muted small">Your store&apos;s rating and newest reviews on one page of your storefront, in any Wave theme. Add it to your menu in the storefront editor.</p>
+                <a className="small" href={data.googleFeed.replace(/\/\.swell\/apps\/.*$/, "/reviews")} target="_blank" rel="noopener noreferrer">
+                  {data.googleFeed.replace(/\/\.swell\/apps\/.*$/, "/reviews")}
+                </a>
+              </div>
+            </div>
+          )}
+          {data.summaries && <AiSummaries data={data.summaries} />}
           <div className="card">
             <div className="card-head">
               <h2>Lowest-rated products</h2>

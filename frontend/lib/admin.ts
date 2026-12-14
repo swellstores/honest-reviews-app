@@ -1,3 +1,4 @@
+import { summariesOverview } from "./ai";
 import type { SwellBackendAPI, SwellRequestContext } from "@swell/apps-sdk";
 import { REJECT_REASONS, type RejectReason, type Review } from "./reviews";
 import { loadSettings, readSettings } from "./settings";
@@ -205,7 +206,7 @@ export async function overview(backend: SwellBackendAPI, context: SwellRequestCo
     return { counts, stars };
   };
 
-  const [{ counts, stars }, newest, lowest, googleFeed] = await Promise.all([
+  const [{ counts, stars }, newest, lowest, googleFeed, summaries] = await Promise.all([
     tally(),
     listReviews(backend, context, { limit: 5 }),
     backend.get<{ results: Record<string, any>[] }>("/products", {
@@ -215,6 +216,7 @@ export async function overview(backend: SwellBackendAPI, context: SwellRequestCo
       limit: 5,
     }),
     googleFeedUrl(backend, context),
+    loadSettings(backend).then((raw) => summariesOverview(backend, context, raw)),
   ]);
   const total = stars.reduce((sum, s) => sum + s.published * s.stars, 0);
   return {
@@ -222,6 +224,7 @@ export async function overview(backend: SwellBackendAPI, context: SwellRequestCo
     rating: counts.published ? Math.round((total / counts.published) * 10) / 10 : 0,
     stars,
     googleFeed,
+    summaries,
     newest: newest.reviews,
     lowest: (lowest?.results ?? []).map((p) => ({
       id: p.id as string,

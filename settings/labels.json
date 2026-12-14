@@ -105,6 +105,8 @@
     {"id": "too_many_questions", "label": "Questions: too many in an hour", "type": "textarea", "localized": true, "placeholder": "You’ve asked several questions in the last hour. Please try again later."},
     {"id": "load_more_questions", "label": "Questions: show more button", "type": "text", "localized": true, "placeholder": "Show more questions"},
     {"id": "question_failed", "label": "Questions: couldn’t send", "type": "text", "localized": true, "placeholder": "Your question couldn’t be sent. Please try again."},
-    {"id": "questions_load_failed", "label": "Questions: couldn’t load", "type": "text", "localized": true, "placeholder": "Questions couldn’t load."}
+    {"id": "questions_load_failed", "label": "Questions: couldn’t load", "type": "text", "localized": true, "placeholder": "Questions couldn’t load."},
+    {"id": "summary_heading", "label": "AI summary: heading", "type": "text", "localized": true, "placeholder": "What shoppers say"},
+    {"id": "summary_note", "label": "AI summary: note under it", "type": "text", "localized": true, "placeholder": "Summarized by AI from the reviews."}
   ]
 }

@@ -1,3 +1,4 @@
+import { summaryFor } from "@/lib/summary";
 import { loadSettings, policyLines, readSettings, storeLocale, withTranslations } from "@/lib/settings";
 import { shopperLanguage, storefrontText } from "@/lib/text";
 import {
@@ -42,6 +43,8 @@ export function GET(request: Request) {
     return json(
       {
         product: { id: product.id, rating: product.rating, count: product.count, counts: product.counts },
+        // Written by AI from the reviews, when the store turned summaries on
+        summary: raw.ai_summaries?.enabled ? summaryFor(product.summary, locale, ownLocale) : "",
         ...list,
         settings: { photos: settings.photos, helpful: settings.helpfulVotes, who: settings.whoCanReview },
         lang,

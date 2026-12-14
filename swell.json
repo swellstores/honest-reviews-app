@@ -33,6 +33,9 @@
 		}
 	],
 	"type": "admin",
+	"ai": {
+		"description": "Summarizes each product's reviews for shoppers, in your store's languages"
+	},
 	"permissions": [
 		"write_products",
 		"write_accounts",
@@ -201,7 +204,7 @@
 					]
 				}
 			],
-			"script": "frontend://embed.js?v=9",
+			"script": "frontend://embed.js?v=10",
 			"integrity": "auto"
 		},
 		"data": [
@@ -232,12 +235,44 @@
 						"verified_buyer": false
 					}
 				]
+			},
+			{
+				"id": "store_reviews",
+				"label": "Store reviews page",
+				"description": "The store's rating and its newest published reviews, for the reviews page",
+				"scope": "store",
+				"from": {
+					"function": "store-reviews-page"
+				},
+				"cache": 300,
+				"sample": {
+					"title": "Customer reviews",
+					"body": "<p>4.8 from 120 reviews across the store</p>",
+					"items": [
+						{
+							"title": "★★★★★ Lovely and warm",
+							"text": "“Fits well and the wool is soft.” — Sam K. · Harbor Sweater",
+							"url": "/products/harbor-sweater"
+						}
+					]
+				}
 			}
 		],
 		"product_rating": {
 			"average": "rating",
 			"count": "review_count",
 			"reviews": "reviews"
-		}
+		},
+		"pages": [
+			{
+				"id": "reviews",
+				"label": "Customer reviews",
+				"path": "/reviews",
+				"data": [
+					"store_reviews"
+				],
+				"primary": "store_reviews"
+			}
+		]
 	}
 }
