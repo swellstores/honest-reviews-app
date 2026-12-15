@@ -5,7 +5,7 @@ export const config: SwellConfig = {
   cron: { schedule: '*/10 * * * *' },
 };
 
-const MODEL = 'claude-haiku-5-5';
+const MODEL = 'swell-data'; // the gateway's task for reading and summarizing
 const PER_RUN = 3; // the gateway lets an app run 4 calls at once
 const BUDGET_MS = 8500; // functions stop at 10 s
 
@@ -14,8 +14,8 @@ const BUDGET_MS = 8500; // functions stop at 10 s
 export default async function (req: SwellRequest) {
   const settings = await req.swell.settings();
   if (!settings?.ai_summaries?.enabled || !req.accessToken) return;
-  const gateway = new URL('/ai/', req.store.admin_url);
-  const status = await fetch(new URL('openai/v1/status', gateway), { headers: { Authorization: `Bearer ${req.accessToken}` } })
+  const gateway = new URL('/ai/v1/', req.store.admin_url);
+  const status = await fetch(new URL('status', gateway), { headers: { Authorization: `Bearer ${req.accessToken}` } })
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null);
   if (!status?.can_spend) return;
@@ -52,9 +52,9 @@ export default async function (req: SwellRequest) {
       const reviews = (result?.results ?? []) as { rating: number; title?: string; body?: string }[];
       const count = product.$app?.[app]?.review_count ?? reviews.length;
       const prompt = summaryPrompt(product.name || '', reviews, locales);
-      const res = await fetch(new URL('anthropic/v1/messages', gateway), {
+      const res = await fetch(new URL('messages', gateway), {
         method: 'POST',
-        headers: { 'x-api-key': req.accessToken as string, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+        headers: { authorization: `Bearer ${req.accessToken}`, 'content-type': 'application/json' },
         body: JSON.stringify({ model: MODEL, max_tokens: 400 + 250 * locales.length, system: prompt.system, messages: [{ role: 'user', content: prompt.user }] }),
         signal,
       }).catch((error) => {

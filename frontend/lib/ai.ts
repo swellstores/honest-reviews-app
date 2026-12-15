@@ -11,7 +11,7 @@ export interface AiStatus {
 export async function aiStatus(context: SwellRequestContext): Promise<AiStatus | null> {
   if (!context.accessToken || !context.adminUrl) return null;
   try {
-    const res = await fetch(new URL("/ai/openai/v1/status", context.adminUrl), { headers: { Authorization: `Bearer ${context.accessToken}` } });
+    const res = await fetch(new URL("/ai/v1/status", context.adminUrl), { headers: { Authorization: `Bearer ${context.accessToken}` } });
     if (!res.ok) return null;
     const s = (await res.json()) as Partial<AiStatus>;
     // A gateway from before `available` doesn't send it: treated as available
