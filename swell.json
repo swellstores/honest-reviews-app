@@ -106,6 +106,12 @@
 							"description": "Leave empty for the heading in the app's Storefront text settings."
 						},
 						{
+							"id": "show_heading",
+							"type": "boolean",
+							"label": "Show the heading",
+							"default": true
+						},
+						{
 							"id": "page_size",
 							"type": "number",
 							"label": "Reviews per page",
@@ -139,6 +145,12 @@
 							"type": "text",
 							"label": "Heading",
 							"description": "Leave empty for the heading in the app's Storefront text settings."
+						},
+						{
+							"id": "show_heading",
+							"type": "boolean",
+							"label": "Show the heading",
+							"default": true
 						},
 						{
 							"id": "page_size",
@@ -176,6 +188,12 @@
 							"type": "text",
 							"label": "Heading",
 							"description": "Leave empty for the heading in the app's Storefront text settings."
+						},
+						{
+							"id": "show_heading",
+							"type": "boolean",
+							"label": "Show the heading",
+							"default": true
 						},
 						{
 							"id": "count",
@@ -222,6 +240,12 @@
 							"description": "Leave empty for the heading in the app's Storefront text settings."
 						},
 						{
+							"id": "show_heading",
+							"type": "boolean",
+							"label": "Show the heading",
+							"default": true
+						},
+						{
 							"id": "count",
 							"type": "number",
 							"label": "Photos",
@@ -232,7 +256,7 @@
 					]
 				}
 			],
-			"script": "frontend://embed.js?v=13",
+			"script": "frontend://embed.js?v=14",
 			"integrity": "auto"
 		},
 		"data": [

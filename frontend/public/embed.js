@@ -114,6 +114,15 @@
     return el;
   }
 
+  // A block's own heading, or nothing when the merchant or theme turned it off (the section shows its own).
+  function blockHeading(props, title) {
+    return props.show_heading === false ? null : h('h2', null, title);
+  }
+
+  function head(title, action) {
+    return title || action ? h('div', { class: 'head' }, title, action) : null;
+  }
+
   function stars(rating, label) {
     var wrap = h('span', { class: 'stars', role: 'img', 'aria-label': label });
     // To the nearest half star: 4.3 shows four and a half
@@ -302,7 +311,7 @@
       var lang = d.lang;
       var p = d.product;
       var nodes = [];
-      var heading = h('h2', null, props.heading || text.heading);
+      var heading = blockHeading(props, props.heading || text.heading);
       box.removeAttribute('aria-busy');
       box.setAttribute('aria-label', props.heading || text.heading);
       var write =
@@ -310,7 +319,7 @@
         h('button', { class: 'btn', type: 'button', 'aria-expanded': formBox ? 'true' : 'false', onclick: function () { openForm(true); } }, text.write);
 
       if (!p.count && !d.count && !state.stars && !state.answer) {
-        nodes.push(h('div', { class: 'head' }, heading, write), h('p', { class: 'muted' }, text.empty));
+        nodes.push(head(heading, write), h('p', { class: 'muted' }, text.empty));
       } else {
         var bars = h('ul', { class: 'bars', 'aria-label': text.filter_label });
         for (var s = 5; s >= 1; s--) {
@@ -435,7 +444,7 @@
       if (formBox) nodes.push(formBox);
       nodes.push(statusLine);
       nodes.push(policy(d.policy, text));
-      box.replaceChildren.apply(box, nodes);
+      box.replaceChildren.apply(box, nodes.filter(Boolean));
       if (firstNew) {
         firstNew.setAttribute('tabindex', '-1');
         firstNew.focus();
@@ -812,16 +821,14 @@
             ),
           );
         });
-        box.replaceChildren(
-          h(
-            'div',
-            { class: 'head' },
-            h('h2', null, props.heading || text.featured_heading),
+        box.replaceChildren.apply(box, [
+          head(
+            blockHeading(props, props.heading || text.featured_heading),
             d.store.count ? h('p', { class: 'meta' }, stars(d.store.rating, ratedLabel(text, lang, d.store.rating, d.store.count)), h('span', { 'aria-hidden': 'true' }, tn(text, lang, 'store_rating', d.store.count, { rating: oneDecimal(d.store.rating, lang) }))) : null,
           ),
           grid,
           h('p', { class: 'small muted' }, text.featured_note),
-        );
+        ].filter(Boolean));
       })
       .catch(function () {
         if (alive) {
@@ -881,7 +888,7 @@
       box.removeAttribute('aria-busy');
       box.setAttribute('aria-label', title);
       var ask = showForm && h('button', { class: 'btn secondary', type: 'button', 'aria-expanded': formBox ? 'true' : 'false', onclick: function () { openForm(true); } }, text.ask_question);
-      var nodes = [h('div', { class: 'head' }, h('h2', null, title), ask)];
+      var nodes = [head(blockHeading(props, title), ask)];
       if (!d.count) nodes.push(h('p', { class: 'muted' }, text.no_questions));
       else {
         var list = h('ul', { class: 'list' });
@@ -917,7 +924,7 @@
       }
       if (formBox) nodes.push(formBox);
       nodes.push(statusLine);
-      box.replaceChildren.apply(box, nodes);
+      box.replaceChildren.apply(box, nodes.filter(Boolean));
       if (firstNew) {
         firstNew.setAttribute('tabindex', '-1');
         firstNew.focus();
@@ -1067,7 +1074,7 @@
             h('li', null, h('button', { type: 'button', onclick: function () { show(i); dialog.showModal(); } }, h('img', { src: p.url, alt: t(text, 'photo_alt', { n: whole(p.review.photos.map(function (x) { return x.url; }).indexOf(p.url) + 1, lang), name: name }), loading: 'lazy' }))),
           );
         });
-        box.replaceChildren(h('h2', null, title), grid, dialog);
+        box.replaceChildren.apply(box, [blockHeading(props, title), grid, dialog].filter(Boolean));
       })
       .catch(function () {
         if (alive) {
