@@ -64,7 +64,7 @@ export async function post(req: SwellRequest) {
     ? String(text[`store_rating_${plural}` as keyof typeof text] ?? text.store_rating_other)
         .replace('{rating}', number(average, 1))
         .replace('{count}', number(count))
-    : text.empty;
+    : text.no_reviews;
 
   const items = [];
   for (const r of reviews) {

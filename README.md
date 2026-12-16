@@ -20,8 +20,10 @@ of version 1 should export its reviews first.
   and a form to ask one; guests give an email for the answer.
 - **Customer reviews page** at `/reviews` (`storefront.pages`, answered by `functions/store-reviews-page.ts`): the
   store's rating and newest reviews, server-rendered in any Wave theme.
-- **AI summaries** above a product's reviews, when the merchant turns them on: `functions/summarize-reviews.ts` writes
-  them every 10 minutes through the store's AI gateway (`"ai"` in swell.json), in every store language.
+- **AI summaries** above a product's reviews, when the merchant turns them on: `functions/summarize-reviews.ts` runs
+  every 10 minutes and writes up to 3 due summaries per run (a product with 3 or more reviews and no summary, or at
+  least 3 and a fifth more reviews since its last one) through the store's AI gateway (`"ai"` in swell.json), in every
+  store language.
 - **Photo gallery** block: review photos, the product's on a product page or the store's elsewhere, each opening
   with its review.
 - **Featured reviews** block: reviews the store picked, with the store's rating across all products.
@@ -60,7 +62,7 @@ are deleted after 60 days, and a deleted customer's reviews, questions, requests
 | `swell.json` | The app: its blocks (`storefront.embeds`), its product reviews data source and `product_rating` declaration |
 | `models/` | Reviews, helpful votes, review requests; rating fields on products |
 | `settings/` | Who can review, when reviews appear, photos, votes, review requests, storefront text (`text` and `labels`) |
-| `notifications/` | The four emails |
+| `notifications/` | The seven emails: review requests and reminders, published and not published, answered questions, and the merchant's new review and new question alerts |
 | `functions/` | Product ratings, review requests, privacy cleanup |
 | `frontend/` | The app's Worker (Vinext): admin pages, `/app-api/storefront/*` (the blocks' backend, reached through the storefront's app proxy), `/app-api/admin/*`, and `public/embed.js` (the blocks) |
 | `components/` | The Reviews tabs on the dashboard's product and customer pages |
