@@ -207,6 +207,7 @@
 							"id": "min_stars",
 							"type": "select",
 							"label": "When there aren't enough featured reviews, add reviews with at least",
+							"description": "4 or 5 stars. Reviews you feature always come first; these fill the rest.",
 							"default": "4",
 							"options": [
 								{
