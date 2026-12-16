@@ -193,7 +193,7 @@ export default function TransferPage() {
           <h2>Export reviews</h2>
         </div>
         <div className="card-body stack">
-          <p className="muted">Every review with its status, reply, photos and reviewer email, as a CSV you can import again here or into another app.</p>
+          <p className="muted">Every review with its status, reply, photos, reviewer email and answers to your review form questions, as a CSV you can import again here or into another app.</p>
           <div>
             <a className="btn" href="/app-api/admin/export">
               Download CSV
