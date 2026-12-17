@@ -532,7 +532,7 @@
         return;
       }
       var text = state.data ? state.data.text : null;
-      formBox = h('div', { id: 'write-review' }, h('p', { class: 'muted', role: 'status' }, t(text, 'loading')));
+      formBox = h('div', { id: 'write-review' }, h('div', { role: 'status' }, h('span', { class: 'sr' }, t(text, 'loading')), skeleton()));
       if (state.data) render(0);
       api(proxy, '/viewer' + qs({ product: ref, review: token }))
         .then(function (viewer) {
