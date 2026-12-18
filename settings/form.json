@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.swell.store/schema-bundle/setting.bundled.json",
   "label": "Review form questions",
-  "description": "Ask reviewers a few quick questions with set answers, such as how a product fits. The answers show with each review, add up above the reviews (\"Fit: 70% true to size\"), and let shoppers filter the reviews. Up to 5 questions. Change or translate the words with Translate.",
+  "description": "The answers show with each review, add up above the reviews (\"Fit: 70% true to size\") and let shoppers filter them. Up to 5 questions.",
   "position": 2,
   "fields": [
     {

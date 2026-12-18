@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.swell.store/schema-bundle/setting.bundled.json",
   "label": "Storefront text",
-  "description": "The words shoppers see most in the review blocks. Leave a field empty for the default shown, which is already in English, Spanish, French, German, Italian, Portuguese and Dutch, in the language of each page. Each can be translated for your store's other languages.",
+  "description": "The defaults shown are in English, Spanish, French, German, Italian, Portuguese and Dutch, matching each page's language. Leave a field empty to use them.",
   "position": 4,
   "fields": [
     { "id": "heading", "label": "Reviews heading", "type": "text", "localized": true, "placeholder": "Customer reviews" },

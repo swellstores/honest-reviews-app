@@ -31,10 +31,10 @@ const FLAGS = [
   { key: "waiting", label: "Waiting 7+ days" },
 ];
 
-const EMPTY: Record<string, [string, string]> = {
-  submitted: ["Nothing is waiting for approval", "New reviews that need a look appear here."],
-  approved: ["No published reviews yet", "Reviews you publish, and verified buyers' reviews, appear here."],
-  rejected: ["No hidden reviews", "Reviews you hide for a listed reason appear here."],
+const EMPTY: Record<string, [string, string?]> = {
+  submitted: ["Nothing is waiting for approval"],
+  approved: ["No published reviews yet"],
+  rejected: ["No hidden reviews"],
   all: ["No reviews yet", "Add the Product reviews block to your product pages, or import reviews from another app."],
 };
 
@@ -229,7 +229,7 @@ export default function Inbox({
       {!rows.length ? (
         <div className="empty">
           <h3>{filtered ? "No reviews match" : EMPTY[status]?.[0]}</h3>
-          <p className="muted">{filtered ? "Try other filters or another status." : EMPTY[status]?.[1]}</p>
+          {(filtered || EMPTY[status]?.[1]) && <p className="muted">{filtered ? "Try other filters or another status." : EMPTY[status]?.[1]}</p>}
         </div>
       ) : (
         <div className={`tbl-wrap${busy ? " busy" : ""}`}>

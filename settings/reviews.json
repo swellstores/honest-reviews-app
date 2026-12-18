@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.swell.store/schema-bundle/setting.bundled.json",
   "label": "Reviews",
-  "description": "Who can write reviews and when they appear on your store. You can hide a review only for a listed reason (spam, abuse, private information, unrelated, illegal, trade secret), never for its rating. Shoppers can read these rules under \"How reviews work\" next to your reviews.",
+  "description": "You can hide a review only for a listed reason (spam, abuse, private information, unrelated, illegal, trade secret), never for its rating. Shoppers can read these rules under \"How reviews work\" next to your reviews.",
   "position": 1,
   "fields": [
     {

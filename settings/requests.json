@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.swell.store/schema-bundle/setting.bundled.json",
   "label": "Review requests",
-  "description": "Email each buyer once, a few days after their order is fulfilled, asking them to review what they bought, and if you like, one reminder later. Every buyer gets them except those who unsubscribed from these requests (each email has the link). The emails ask only for a review: add no offers to them.",
+  "description": "Buyers who unsubscribed (each email has the link) get none. The emails ask only for a review: add no offers to them.",
   "position": 3,
   "fields": [
     {
@@ -26,7 +26,7 @@
       "label": "Send one reminder",
       "type": "toggle",
       "default": false,
-      "description": "Only to buyers who haven't reviewed everything they bought, and only for the products they haven't reviewed. Never more than one.",
+      "description": "Only for products the buyer hasn't reviewed yet",
       "conditions": {
         "requests.enabled": true
       }
@@ -47,7 +47,7 @@
       "id": "store_url",
       "label": "Store address for review links",
       "type": "url",
-      "description": "Optional. Links go to the swell.store address of the storefront the order came from; set this to use your own domain instead, such as https://shop.example.com.",
+      "description": "Your own domain, such as https://shop.example.com. Leave empty to use the swell.store address of the order's storefront.",
       "conditions": {
         "requests.enabled": true
       }
