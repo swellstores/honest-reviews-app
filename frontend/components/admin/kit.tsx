@@ -45,6 +45,12 @@ export function K({
     });
     return () => offs.forEach((off) => off());
   }, [names, hydrated]);
+  // A field without a visible label: Swell UI 0.1.3 doesn't give its aria-label to the input inside. Its next version
+  // does, and this can go then.
+  const name = props["aria-label"] as string | undefined;
+  useEffect(() => {
+    if (name && hydrated) customElements.whenDefined(as).then(() => ref.current?.querySelector(`.${as}-control`)?.setAttribute("aria-label", name));
+  }, [as, name, hydrated]);
 
   if (!hydrated) {
     const attrs: Record<string, unknown> = { "data-kit": as };

@@ -5,6 +5,7 @@ import { pageAdmin } from "@/lib/page";
 import { monthlyReport } from "@/lib/reports";
 
 const whole = (n: number) => n.toLocaleString("en-US");
+const short = new Intl.NumberFormat("en-US", { notation: "compact" }).format;
 const pct = (part: number, all: number) => (all ? `${Math.round((part / all) * 100)}%` : "–");
 
 // Reports: how review requests turn into reviews, and how reviews and ratings move, over the last 12 months
@@ -79,7 +80,7 @@ export default async function ReportsPage() {
               label="Reviews published"
               points={rows.map((r) => ({ month: r.month, value: r.reviews, tip: plural(r.reviews, "review") }))}
               ticks={niceTicks(Math.max(4, ...rows.map((r) => r.reviews)))}
-              format={whole}
+              format={short}
             />
           </div>
         </div>

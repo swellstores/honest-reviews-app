@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { NO_CONNECTION } from "@/lib/labels";
 import { Icon } from "./bits";
 
 const NAV = [
@@ -43,10 +44,18 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
     headers: { accept: "application/json", ...(body === undefined ? {} : { "content-type": "application/json" }) },
     body: body === undefined ? undefined : JSON.stringify(body),
     credentials: "same-origin",
+  }).catch(() => {
+    throw new Error(NO_CONNECTION);
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error((data as { error?: string }).error || "Something went wrong. Please try again.");
   return data as T;
+}
+
+// What has a tooltip in a list lies over its row's link, so that link is pressed for it
+function openRow(e: MouseEvent) {
+  const row = (e.target as Element).closest(".tbl [title]")?.closest("tr");
+  row?.querySelector(".title")?.dispatchEvent(new window.MouseEvent("click", e.nativeEvent));
 }
 
 // The frame every page sits in: the title, the tabs between the app's pages (switched without reloading), and short
@@ -76,7 +85,7 @@ export function Shell({ pending, children }: { pending: ReactNode; children: Rea
   return (
     <ToastContext.Provider value={show}>
       <ToastNow.Provider value={toast}>
-        <main className="page">
+        <main className="page" onClick={openRow}>
           <h1>Reviews</h1>
           <nav className="tabs" aria-label="Honest Reviews" ref={tabs}>
             {NAV.map((n) => (

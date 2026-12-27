@@ -23,16 +23,13 @@ export async function monthlyReport(backend: SwellBackendAPI, context: SwellRequ
   const count = (path: string, where: Record<string, unknown>) =>
     backend
       .get<{ count: number }>(path, { where, limit: 1, fields: "id" })
-      .then((r) => r?.count ?? 0)
-      .catch(() => 0);
+      .then((r) => r?.count ?? 0);
   return Promise.all(
     months.map(async ({ month, range }) => {
       const [sent, reviewed, group] = await Promise.all([
         count(requests, { status: "sent", date_sent: range }),
         count(requests, { status: "sent", date_sent: range, "items.reviewed": true }),
-        backend
-          .get<Record<string, any> | null>(`${reviews}/:group`, { where: { published: true, date_published: range }, count: { $sum: 1 }, total: { $sum: "rating" } })
-          .catch(() => null),
+        backend.get<Record<string, any> | null>(`${reviews}/:group`, { where: { published: true, date_published: range }, count: { $sum: 1 }, total: { $sum: "rating" } }),
       ]);
       const n = Number(group?.count) || 0;
       return { month, sent, reviewed, reviews: n, average: n ? Math.round((Number(group?.total) / n) * 10) / 10 : null };

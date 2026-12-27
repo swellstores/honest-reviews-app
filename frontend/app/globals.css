@@ -98,11 +98,9 @@ button {
 .tabs a {
   position: relative;
   flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   height: 36px;
   padding: 0 12px;
+  line-height: 36px;
   color: var(--swell-dashboard-text-secondary);
   font-weight: 500;
   text-decoration: none;
@@ -127,8 +125,10 @@ button {
   margin-left: -6px;
 }
 .count {
+  margin-left: 3px;
   color: var(--swell-dashboard-text-secondary);
   font-size: 12px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
@@ -418,12 +418,13 @@ table.tbl {
 }
 .tbl .num {
   text-align: right;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .nowrap {
   white-space: nowrap;
 }
-/* A title's link or button covers its whole row; what else can be pressed lies over it */
+/* A title's link or button covers its whole row; what else can be pressed or has a tooltip lies over it */
 .tbl tr:has(.title) {
   position: relative;
 }
@@ -433,9 +434,12 @@ table.tbl {
 .tbl tr.selected td {
   background: var(--swell-dashboard-accent-soft);
 }
-.tbl tr:has(.title) :is(.check, .actions) > * {
+.tbl tr:has(.title) :is(.check > *, .actions > *, [title]) {
   position: relative;
   z-index: 1;
+}
+.tbl tr:has(.title) [title] {
+  cursor: pointer;
 }
 .title {
   font: inherit;
@@ -518,6 +522,10 @@ table.tbl {
 .months {
   min-width: 640px;
 }
+.tbl.months th {
+  white-space: normal;
+  vertical-align: bottom;
+}
 .framed {
   border: 1px solid var(--swell-dashboard-border);
   border-radius: var(--swell-dashboard-radius);
@@ -537,6 +545,8 @@ table.tbl {
   align-items: center;
   gap: 8px;
   padding: 9px;
+  /* The kit's small buttons and select, round like the bar */
+  --swell-border-small-radius: 999px;
   border: 1px solid var(--swell-dashboard-accent);
   border-radius: 26px;
   background: var(--swell-dashboard-surface);
@@ -544,7 +554,10 @@ table.tbl {
   animation: rise 200ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 .bulk-count {
-  padding: 0 8px 0 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--swell-dashboard-accent-ink);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -769,8 +782,9 @@ code {
 .ask-buyers > :first-child {
   width: 220px;
 }
-.ask-buyers .muted {
-  line-height: 32px;
+/* Beside the field, not beside the message under it */
+.ask-buyers > [invalid] + * {
+  margin-bottom: 24px;
 }
 .drop {
   position: relative;
@@ -846,9 +860,15 @@ progress::-moz-progress-bar {
   top: 12px;
   right: 16px;
 }
+/* In a panel, at the end of its text, over the foot */
 .panel .toasts {
-  /* Under the panel's title */
-  top: 64px;
+  position: relative;
+  inset: auto;
+}
+.panel .toast {
+  position: absolute;
+  bottom: 12px;
+  right: 16px;
 }
 body:has(dialog[open]) > .toasts {
   display: none;
@@ -1252,8 +1272,6 @@ body:has(dialog[open]) > .toasts {
   }
   .months th {
     font-size: 11px;
-    white-space: normal;
-    vertical-align: bottom;
   }
   .months :is(th, td):not(:first-child, :last-child) {
     padding-inline: 3px;

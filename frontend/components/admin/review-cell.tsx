@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { AdminReview } from "@/lib/admin";
 import { REJECT_REASONS, type RejectReason } from "@/lib/labels";
-import { plural, Stars, StatusBadge } from "./bits";
+import { plural, Stars, StatusBadge, Verified } from "./bits";
 import When from "./when";
 
 // A list's first column: the review's stars, title and text. Its link covers the whole row. On a narrow page, where the
@@ -36,7 +36,10 @@ export default function ReviewCell({ review: r, href, date, status, onOpen }: { 
             <StatusBadge status={r.status} />{" "}
           </span>
         )}
-        <When iso={date} ago /> · {r.product?.name ?? "Deleted product"} · {r.name || "A shopper"}
+        <When iso={date} ago /> · {r.product?.name ?? "Deleted product"} ·{" "}
+        <span className="nowrap">
+          {r.name || "A shopper"} {r.verified_buyer && <Verified />}
+        </span>
         {r.status === "rejected" && r.rejected_reason && ` · ${REJECT_REASONS[r.rejected_reason as RejectReason] ?? r.rejected_reason}`}
       </div>
     </div>

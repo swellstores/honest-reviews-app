@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { plural } from "./bits";
 import { K } from "./kit";
 import { api, useToast } from "./shell";
 
@@ -10,18 +11,24 @@ export default function AskBuyers({ enabled }: { enabled: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const [days, setDays] = useState("30");
+  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Set at once, so a second press in the same moment doesn't send twice
+  const sending = useRef(false);
   const [, startTransition] = useTransition();
 
   const send = async () => {
+    if (sending.current) return;
+    sending.current = true;
     setBusy(true);
     try {
       const res = await api<{ queued: number }>("/requests", { days: Number(days) });
-      toast(res.queued ? `${res.queued} review ${res.queued === 1 ? "request" : "requests"} scheduled.` : "Every fulfilled order in that time already has a request.");
+      toast(res.queued ? `${plural(res.queued, "review request")} scheduled.` : "Every fulfilled order in that time already has a request.");
       startTransition(() => router.refresh());
     } catch (e) {
       toast((e as Error).message, "danger");
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   };
@@ -34,16 +41,34 @@ export default function AskBuyers({ enabled }: { enabled: boolean }) {
       </div>
       <form
         className="card-body row ask-buyers"
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          send();
+          if (e.currentTarget.checkValidity()) return send();
+          setError("Choose from 1 to 90 days.");
+          e.currentTarget.querySelector("input")!.focus();
         }}
       >
-        <K as="swell-input" type="number" label="Orders fulfilled in the last (days)" min="1" max="90" required value={days} on={{ input: (e) => setDays(e.currentTarget.value) }} />
+        <K
+          as="swell-input"
+          type="number"
+          label="Orders fulfilled in the last (days)"
+          min="1"
+          max="90"
+          required
+          invalid={Boolean(error)}
+          error={error}
+          value={days}
+          on={{
+            input: (e) => {
+              setError("");
+              setDays(e.currentTarget.value);
+            },
+          }}
+        />
         <K as="swell-button" type="submit" variant="secondary" loading={busy} disabled={!enabled}>
           Send requests
         </K>
-        {!enabled && <span className="muted">Turn review requests on first.</span>}
       </form>
     </div>
   );

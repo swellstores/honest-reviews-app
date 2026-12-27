@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { AdminQuestions } from "@/lib/questions";
 import { plural, ProductCell } from "./bits";
 import { K } from "./kit";
-import Panel, { useRowFocus } from "./panel";
+import Panel, { drafts, useRowFocus } from "./panel";
 import { api, useToast } from "./shell";
 import When from "./when";
 
@@ -46,6 +46,7 @@ export default function Questions({ list, counts, status }: { list: AdminQuestio
     place.current = rows.indexOf(q);
     try {
       await api("/questions", { id: q.id, ...body });
+      if (body.action === "answer") drafts.delete(q.id);
       toast(done);
       setOpen(null);
       startTransition(() => router.refresh());
@@ -64,7 +65,7 @@ export default function Questions({ list, counts, status }: { list: AdminQuestio
         <K as="swell-radio" appearance="segmented" aria-label="Status" value={status} on={{ change: (e) => go({ status: e.currentTarget.value }) }}>
           {STATUSES.map((s) => (
             <K as="swell-radio-option" key={s.value} value={s.value} data-on={s.value === status}>
-              {s.label} <span className="muted">{counts[s.value] ?? 0}</span>
+              {s.label} <span className="muted">{(counts[s.value] ?? 0).toLocaleString("en-US")}</span>
             </K>
           ))}
         </K>
@@ -165,7 +166,7 @@ export default function Questions({ list, counts, status }: { list: AdminQuestio
 
 // One question: answer it or change the answer, hide it, show it again, or delete a hidden one
 function QuestionPanel({ q, answering, pending, act, onClose }: { q: Row; answering?: boolean; pending: string | null; act: Act; onClose: () => void }) {
-  const [answer, setAnswer] = useState(q.answer);
+  const [answer, setAnswer] = useState(drafts.get(q.id) || q.answer);
   const [deleting, setDeleting] = useState(false);
   const field = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -252,7 +253,12 @@ function QuestionPanel({ q, answering, pending, act, onClose }: { q: Row; answer
             rows={6}
             maxlength={5000}
             value={answer}
-            on={{ input: (e) => setAnswer(e.currentTarget.value) }}
+            on={{
+              input: (e) => {
+                drafts.set(q.id, e.currentTarget.value);
+                setAnswer(e.currentTarget.value);
+              },
+            }}
           />
         </div>
       ) : (

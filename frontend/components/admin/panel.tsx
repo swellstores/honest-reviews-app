@@ -4,6 +4,9 @@ import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from "react
 import { Icon } from "./bits";
 import { ToastView } from "./shell";
 
+// Words typed in a panel and not saved yet, by the record's id: they stay when the panel closes
+export const drafts = new Map<string, string>();
+
 // One record, in a panel over its list. Escape, a press outside or the close button closes it, and the focus goes back
 // to where it was. When a press takes its own button away, the focus moves to the element marked data-focus.
 export default function Panel({ title, foot, onClose, children }: { title: string; foot?: ReactNode; onClose: () => void; children: ReactNode }) {
@@ -40,8 +43,8 @@ export default function Panel({ title, foot, onClose, children }: { title: strin
         </button>
       </div>
       <div className="panel-body">{children}</div>
-      {foot && <div className="panel-foot">{foot}</div>}
       <ToastView />
+      {foot && <div className="panel-foot">{foot}</div>}
     </dialog>
   );
 }

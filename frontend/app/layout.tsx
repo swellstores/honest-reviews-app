@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 // shows, before the page is drawn.
 const UI = "/.swell/ui/v1";
 
-// How many reviews wait for approval, next to the "All reviews" tab. It arrives after the page's frame.
+// How many reviews are pending, next to the "All reviews" tab. It arrives after the page's frame.
 async function PendingCount() {
   const admin = await pageAdmin();
   if (!admin) return null;
@@ -26,12 +26,7 @@ async function PendingCount() {
       (r) => r?.count ?? 0,
       () => 0,
     );
-  return pending > 0 ? (
-    <span className="count">
-      {pending}
-      <span className="sr"> waiting for approval</span>
-    </span>
-  ) : null;
+  return pending > 0 ? <span className="count"> {pending.toLocaleString("en-US")} pending</span> : null;
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

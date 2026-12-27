@@ -5,7 +5,7 @@ import type { AdminReview } from "@/lib/admin";
 import { REJECT_REASONS, type RejectReason } from "@/lib/labels";
 import { Stars, StatusBadge } from "./bits";
 import { K } from "./kit";
-import Panel from "./panel";
+import Panel, { drafts } from "./panel";
 import { api, useToast } from "./shell";
 import When from "./when";
 
@@ -56,7 +56,7 @@ export default function ReviewPanel({
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
-  const [reply, setReply] = useState(seed?.reply?.body || "");
+  const [reply, setReply] = useState(drafts.get(id) ?? (seed?.reply?.body || ""));
   // The reply the store has, to keep words typed since then when the review is read again
   const saved = useRef(seed?.reply?.body || "");
   const [asking, setAsking] = useState<"hide" | "delete" | null>(startHiding ? "hide" : null);
@@ -89,6 +89,8 @@ export default function ReviewPanel({
     setBusy(key);
     try {
       await api(`/reviews/${id}`, body);
+      // A saved reply is no draft anymore, unless more was typed meanwhile
+      if (drafts.get(id) === body.body) drafts.delete(id);
       toast(done);
       onChanged();
       if (body.action === "delete") return onClose();
@@ -289,7 +291,12 @@ export default function ReviewPanel({
               rows={4}
               maxlength={5000}
               value={reply}
-              on={{ input: (e) => setReply(e.currentTarget.value) }}
+              on={{
+                input: (e) => {
+                  drafts.set(id, e.currentTarget.value);
+                  setReply(e.currentTarget.value);
+                },
+              }}
             />
             <div className="row">
               <K

@@ -99,6 +99,8 @@ export default function Inbox({
     setOpen({ id, hiding });
   };
   const closePanel = () => {
+    // Opened by its address, the review's row has the focus next
+    place.current ??= rows.findIndex((r) => r.id === open?.id);
     setOpen(null);
     setTimeout(refocus);
     if (params.get("review")) {
@@ -156,7 +158,7 @@ export default function Inbox({
             <K as="swell-radio" appearance="segmented" aria-label="Status" value={status} on={{ change: (e) => go({ status: e.currentTarget.value }) }}>
               {STATUSES.map((s) => (
                 <K as="swell-radio-option" key={s.value} value={s.value} data-on={s.value === status}>
-                  {s.label} <span className="muted">{counts[s.value] ?? 0}</span>
+                  {s.label} <span className="muted">{(counts[s.value] ?? 0).toLocaleString("en-US")}</span>
                 </K>
               ))}
             </K>
@@ -240,10 +242,10 @@ export default function Inbox({
                   />
                 </th>
                 <th>Review</th>
-                <th className="wide" style={{ width: "19%" }}>
+                <th className="wide" style={{ width: "17%" }}>
                   Product
                 </th>
-                <th className="wide" style={{ width: "19%" }}>
+                <th className="wide" style={{ width: "15%" }}>
                   Reviewer
                 </th>
                 <th className="wide" style={{ width: 100 }}>
@@ -259,7 +261,7 @@ export default function Inbox({
                     Reason
                   </th>
                 )}
-                <th className="actions" style={{ width: status === "all" || status === "submitted" ? 140 : 88 }}>
+                <th className="actions" style={{ width: status === "all" || status === "submitted" ? 148 : 88 }}>
                   <span className="sr">Actions</span>
                 </th>
               </tr>
