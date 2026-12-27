@@ -1,5 +1,5 @@
 import { h, type ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { REJECT_REASONS, STATUS_LABELS, type RejectReason, type Status } from '../../frontend/lib/labels';
 
 // What the dashboard's Reviews tabs (product and customer pages) show and do. They call the app's admin routes with
@@ -34,15 +34,20 @@ export async function call<T>(fetchFn: Fetch, path: string, body?: unknown): Pro
   return data as T;
 }
 
+// The kit's own colors, which follow the dashboard's theme
+export const MUTED = { color: 'var(--swell-color-muted)' };
+const STAR = 'var(--swell-color-warning)';
+const NO_STAR = 'color-mix(in srgb, var(--swell-color-muted) 35%, transparent)';
+
 // To the nearest half star, like the storefront: 4.3 shows four and a half
-const HALF = { background: 'linear-gradient(90deg, #b7791f 50%, rgba(183, 121, 31, 0.3) 50%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
+const HALF = { background: `linear-gradient(90deg, ${STAR} 50%, ${NO_STAR} 50%)`, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' };
 
 export function Stars({ rating }: { rating: number }) {
   const shown = Math.round(rating * 2) / 2;
   return (
-    <span role="img" aria-label={`Rated ${Math.round(rating * 10) / 10} out of 5`} style={{ color: '#b7791f', letterSpacing: '1px', whiteSpace: 'nowrap' }}>
+    <span role="img" aria-label={`Rated ${Math.round(rating * 10) / 10} out of 5`} style={{ color: STAR, font: '13px/1 system-ui, sans-serif', letterSpacing: '1px', whiteSpace: 'nowrap' }}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} aria-hidden="true" style={i <= shown ? undefined : i - 0.5 === shown ? HALF : { opacity: 0.3 }}>
+        <span key={i} aria-hidden="true" style={i <= shown ? undefined : i - 0.5 === shown ? HALF : { color: NO_STAR }}>
           ★
         </span>
       ))}
@@ -60,6 +65,14 @@ export function ReviewRow({ row, fetchFn, onChanged, showProduct }: { row: Row; 
   const [reply, setReply] = useState(row.reply?.body || '');
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  const buttons = useRef<HTMLDivElement>(null);
+  const acted = useRef(false);
+
+  // A change can take its own button away: the focus then goes to the review's first one
+  useEffect(() => {
+    if (acted.current && document.activeElement === document.body) buttons.current?.querySelector<HTMLElement>('swell-button')?.focus();
+    acted.current = false;
+  }, [row]);
 
   const act = async (body: Record<string, unknown>, done: string) => {
     setBusy(String(body.action));
@@ -68,6 +81,7 @@ export function ReviewRow({ row, fetchFn, onChanged, showProduct }: { row: Row; 
       await call(fetchFn, `/reviews/${row.id}`, body);
       setHiding(false);
       setReplying(false);
+      acted.current = true;
       onChanged(done);
     } catch (e) {
       setError((e as Error).message);
@@ -78,50 +92,59 @@ export function ReviewRow({ row, fetchFn, onChanged, showProduct }: { row: Row; 
 
   const type = row.status === 'approved' ? 'success' : row.status === 'submitted' ? 'warning' : undefined;
   return (
-    <li style={{ display: 'grid', gap: '6px', padding: '12px 0', borderTop: '1px solid var(--swell-color-border, #e5e7eb)' }}>
-      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-        <Stars rating={row.rating} />
-        <swell-badge size="small" type={type}>
-          {STATUS_LABELS[row.status]}
-        </swell-badge>
-        {row.verified_buyer && <swell-text type="caption">✓ Verified buyer</swell-text>}
-        {row.featured && <swell-text type="caption">★ Featured</swell-text>}
-      </div>
-      {row.title && <swell-text type="strong">{row.title}</swell-text>}
-      <swell-text style={{ whiteSpace: 'pre-line' }}>{row.body}</swell-text>
-      <swell-text type="caption">
-        {row.name || 'A shopper'}
-        {row.email ? ` · ${row.email}` : ''} · {date(row.date_created)}
-        {showProduct && row.product ? ` · ${row.product.name}` : ''}
-        {row.status === 'rejected' && row.rejected_reason ? ` · Hidden: ${REJECT_REASONS[row.rejected_reason]}` : ''}
-      </swell-text>
-      {row.reply?.body && !replying && (
-        <swell-text type="caption" style={{ whiteSpace: 'pre-line' }}>
-          Store reply: {row.reply.body}
-        </swell-text>
-      )}
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-        {row.status !== 'approved' && (
-          <Btn size="small" loading={busy === 'publish'} onClick={() => act({ action: 'publish' }, 'Review published.')}>
-            Publish
+    <li style={{ display: 'grid', gap: '10px', padding: '14px 0', borderBottom: '1px solid var(--swell-color-border)' }}>
+      <div style={{ display: 'flex', gap: '8px 24px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <div style={{ flex: '1 1 320px', minWidth: 0, display: 'grid', gap: '4px', overflowWrap: 'anywhere' }}>
+          <div style={{ display: 'flex', gap: '4px 8px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <Stars rating={row.rating} />
+            {row.title && <swell-text type="strong">{row.title}</swell-text>}
+            <swell-badge size="small" type={type}>
+              {STATUS_LABELS[row.status]}
+            </swell-badge>
+          </div>
+          <swell-text style={{ whiteSpace: 'pre-line' }}>{row.body}</swell-text>
+          <swell-text type="caption" style={MUTED}>
+            {[
+              row.name || 'A shopper',
+              row.verified_buyer && 'Verified buyer',
+              row.email,
+              date(row.date_created),
+              showProduct && row.product?.name,
+              row.featured && 'Featured',
+              row.status === 'rejected' && row.rejected_reason && `Hidden: ${REJECT_REASONS[row.rejected_reason]}`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </swell-text>
+          {row.reply?.body && !replying && (
+            <swell-text type="caption" style={{ whiteSpace: 'pre-line' }}>
+              Store reply: {row.reply.body}
+            </swell-text>
+          )}
+        </div>
+        <div ref={buttons} style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+          {row.status !== 'approved' && (
+            <Btn size="small" variant="secondary" loading={busy === 'publish'} onClick={() => act({ action: 'publish' }, 'Review published.')}>
+              Publish
+            </Btn>
+          )}
+          {row.status !== 'rejected' && (
+            <Btn size="small" variant="secondary" appearance="plain" aria-expanded={hiding} onClick={() => setHiding(!hiding)}>
+              Hide…
+            </Btn>
+          )}
+          {row.status === 'approved' && (
+            <Btn size="small" variant="secondary" appearance="plain" loading={busy === 'feature'} onClick={() => act({ action: 'feature', value: !row.featured }, row.featured ? 'No longer featured.' : 'Review featured.')}>
+              {row.featured ? 'Unfeature' : 'Feature'}
+            </Btn>
+          )}
+          <Btn size="small" variant="secondary" appearance="plain" aria-expanded={replying} onClick={() => setReplying(!replying)}>
+            {row.reply?.body ? 'Edit reply' : 'Reply'}
           </Btn>
-        )}
-        {row.status !== 'rejected' && (
-          <Btn size="small" variant="secondary" appearance="outline" onClick={() => setHiding(!hiding)}>
-            Hide…
-          </Btn>
-        )}
-        {row.status === 'approved' && (
-          <Btn size="small" variant="secondary" appearance="outline" loading={busy === 'feature'} onClick={() => act({ action: 'feature', value: !row.featured }, row.featured ? 'No longer featured.' : 'Review featured.')}>
-            {row.featured ? 'Unfeature' : 'Feature'}
-          </Btn>
-        )}
-        <Btn size="small" appearance="plain" onClick={() => setReplying(!replying)}>
-          {row.reply?.body ? 'Edit reply' : 'Reply'}
-        </Btn>
+        </div>
       </div>
       {hiding && (
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+        <div style={{ display: 'grid', gap: '8px', maxWidth: '420px' }}>
           <swell-select label="Why hide it?" hint="Never for its rating. Reviewers we can email are told why." value={reason} onchange={(e: Event) => setReason((e.currentTarget as HTMLSelectElement).value)}>
             <swell-select-option value="">Choose a reason</swell-select-option>
             {(Object.keys(REJECT_REASONS) as RejectReason[]).map((r) => (
@@ -130,9 +153,11 @@ export function ReviewRow({ row, fetchFn, onChanged, showProduct }: { row: Row; 
               </swell-select-option>
             ))}
           </swell-select>
-          <Btn size="small" disabled={!reason} loading={busy === 'hide'} onClick={() => act({ action: 'hide', reason }, 'Review hidden.')}>
-            Hide review
-          </Btn>
+          <div>
+            <Btn size="small" disabled={!reason} loading={busy === 'hide'} onClick={() => act({ action: 'hide', reason }, 'Review hidden.')}>
+              Hide review
+            </Btn>
+          </div>
         </div>
       )}
       {replying && (
@@ -147,6 +172,32 @@ export function ReviewRow({ row, fetchFn, onChanged, showProduct }: { row: Row; 
       )}
       {error && <swell-status type="danger">{error}</swell-status>}
     </li>
+  );
+}
+
+// The list couldn't be read
+export function Failed({ error, retry }: { error: string; retry: () => void }) {
+  return (
+    <swell-status type="danger">
+      {error}
+      <Btn slot="end" size="xsmall" variant="secondary" onClick={retry}>
+        Try again
+      </Btn>
+    </swell-status>
+  );
+}
+
+// Three reviews' worth of bars while the list loads
+export function Waiting() {
+  return (
+    <div aria-busy="true" style={{ display: 'grid', gap: '20px' }}>
+      {[0, 1, 2].map((i) => (
+        <div key={i} style={{ display: 'grid', gap: '8px' }}>
+          <swell-skeleton style={{ width: '35%' }} />
+          <swell-skeleton style={{ width: '80%' }} />
+        </div>
+      ))}
+    </div>
   );
 }
 
