@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { whereFor } from '../frontend/lib/admin.ts';
 import { cleanText, displayName, isEmail, publicReview } from '../frontend/lib/reviews.ts';
 import { ago, dateFull, dateShort } from '../frontend/lib/dates.ts';
+import { niceTicks } from '../frontend/lib/reports.ts';
 import { stripPhotoMetadata } from '../frontend/lib/photo-metadata.ts';
 
 import { feedXml, reviewXml } from '../frontend/lib/google-feed.ts';
@@ -331,4 +332,16 @@ test('dashboard dates: the store\'s time zone, short, and the year only when it 
   assert.equal(dateShort('2025-01-01T00:00:00Z', 'America/Los_Angeles', now), 'Jan 1, 2025');
   assert.equal(dateFull('2026-10-03T14:05:00Z', 'UTC').replace(/\s/g, ' '), 'Oct 3, 2026, 2:05 PM');
   for (const none of [undefined, null, '', 'soon']) assert.deepEqual([dateShort(none, 'UTC', now), dateFull(none, 'UTC'), ago(none, 'UTC', now)], ['', '', '']);
+});
+
+test('reports: a chart\'s scale has round numbers at every size, written short without rounding', () => {
+  const short = new Intl.NumberFormat('en-US', { notation: 'compact' }).format;
+  const scale = (max: number) => niceTicks(max).map(short).join(' ');
+  assert.equal(scale(4), '0 2 4');
+  assert.equal(scale(5), '0 5 10');
+  assert.equal(scale(41), '0 25 50');
+  assert.equal(scale(4100), '0 2.5K 5K');
+  assert.equal(scale(10_500), '0 10K 20K');
+  assert.equal(scale(1_224_567), '0 1M 2M');
+  assert.equal(scale(2_000_001), '0 2M 4M');
 });

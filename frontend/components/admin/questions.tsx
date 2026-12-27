@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { AdminQuestions } from "@/lib/questions";
 import { plural, ProductCell } from "./bits";
 import { K } from "./kit";
-import Panel, { drafts, useRowFocus } from "./panel";
+import Panel, { Discard, draftSaved, useDraft, useRowFocus } from "./panel";
 import { api, useToast } from "./shell";
 import When from "./when";
 
@@ -46,9 +46,10 @@ export default function Questions({ list, counts, status }: { list: AdminQuestio
     place.current = rows.indexOf(q);
     try {
       await api("/questions", { id: q.id, ...body });
-      if (body.action === "answer") drafts.delete(q.id);
+      draftSaved(q.id, body.body);
       toast(done);
-      setOpen(null);
+      // Another question may be open by now
+      setOpen((now) => (now?.id === q.id ? null : now));
       startTransition(() => router.refresh());
     } catch (e) {
       toast((e as Error).message, "danger");
@@ -101,7 +102,7 @@ export default function Questions({ list, counts, status }: { list: AdminQuestio
                 <tr key={q.id}>
                   <td>
                     <div className="review-cell">
-                      <button type="button" className="title two-lines" onClick={() => setOpen({ id: q.id })}>
+                      <button type="button" className="title two-lines" tabIndex={0} onClick={() => setOpen({ id: q.id })}>
                         {q.body}
                       </button>
                       {q.answer && <div className="clip secondary">{q.answer}</div>}
@@ -166,7 +167,7 @@ export default function Questions({ list, counts, status }: { list: AdminQuestio
 
 // One question: answer it or change the answer, hide it, show it again, or delete a hidden one
 function QuestionPanel({ q, answering, pending, act, onClose }: { q: Row; answering?: boolean; pending: string | null; act: Act; onClose: () => void }) {
-  const [answer, setAnswer] = useState(drafts.get(q.id) || q.answer);
+  const draft = useDraft(q.id, q.answer);
   const [deleting, setDeleting] = useState(false);
   const field = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -202,15 +203,16 @@ function QuestionPanel({ q, answering, pending, act, onClose }: { q: Row; answer
             </>
           ) : (
             <>
-              <span className="grow" />
               <K as="swell-button" variant="secondary" loading={busy("hide")} onClick={() => act(q, { action: "hide" }, "Question hidden.")}>
                 Hide
               </K>
+              <span className="grow" />
+              <Discard draft={draft} disabled={busy("answer")} />
               <K
                 as="swell-button"
                 loading={busy("answer")}
-                disabled={!answer.trim() || answer.trim() === q.answer}
-                onClick={() => act(q, { action: "answer", body: answer }, q.status === "answered" ? "Answer saved." : "Answered and published.")}
+                disabled={!draft.text.trim() || !draft.changed}
+                onClick={() => act(q, { action: "answer", body: draft.text }, q.status === "answered" ? "Answer saved." : "Answered and published.")}
               >
                 {q.status === "answered" ? "Save answer" : "Answer and publish"}
               </K>
@@ -252,13 +254,8 @@ function QuestionPanel({ q, answering, pending, act, onClose }: { q: Row; answer
             hint={q.status === "answered" ? "Shown under the question on the product page." : "Answering shows the question with your answer on the product page, and emails the answer to the shopper."}
             rows={6}
             maxlength={5000}
-            value={answer}
-            on={{
-              input: (e) => {
-                drafts.set(q.id, e.currentTarget.value);
-                setAnswer(e.currentTarget.value);
-              },
-            }}
+            value={draft.text}
+            on={{ input: (e) => draft.type(e.currentTarget.value) }}
           />
         </div>
       ) : (

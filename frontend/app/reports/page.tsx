@@ -2,7 +2,7 @@ import Link from "next/link";
 import { NotConnected, plural } from "@/components/admin/bits";
 import { Columns, monthName, StarsLine } from "@/components/admin/charts";
 import { pageAdmin } from "@/lib/page";
-import { monthlyReport } from "@/lib/reports";
+import { monthlyReport, niceTicks } from "@/lib/reports";
 
 const whole = (n: number) => n.toLocaleString("en-US");
 const short = new Intl.NumberFormat("en-US", { notation: "compact" }).format;
@@ -134,10 +134,4 @@ export default async function ReportsPage() {
       <p className="secondary small">A request got a review when the buyer reviewed at least one of its products.</p>
     </div>
   );
-}
-
-// 0, a middle and a top tick on round numbers
-function niceTicks(max: number) {
-  const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000].find((s) => s * 2 >= max) ?? Math.ceil(max / 2);
-  return [0, step, step * 2];
 }

@@ -24,7 +24,7 @@ export default async function OverviewPage() {
         <div className="notice warn">
           <p className="grow">
             <span className="strong">{plural(counts.pending, "review")}</span> {counts.pending === 1 ? "is" : "are"} waiting for your approval
-            {counts.waiting > 0 && `, ${counts.waiting} for more than 7 days. Reviews left waiting can look like hiding negative feedback`}.
+            {counts.waiting > 0 && `, ${counts.waiting.toLocaleString("en-US")} for more than 7 days. Reviews left waiting can look like hiding negative feedback`}.
           </p>
           <Link className="btn sm" href="/reviews?status=submitted">
             See pending reviews

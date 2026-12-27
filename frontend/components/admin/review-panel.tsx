@@ -5,7 +5,7 @@ import type { AdminReview } from "@/lib/admin";
 import { REJECT_REASONS, type RejectReason } from "@/lib/labels";
 import { Stars, StatusBadge } from "./bits";
 import { K } from "./kit";
-import Panel, { drafts } from "./panel";
+import Panel, { Discard, draftSaved, useDraft } from "./panel";
 import { api, useToast } from "./shell";
 import When from "./when";
 
@@ -56,9 +56,9 @@ export default function ReviewPanel({
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
-  const [reply, setReply] = useState(drafts.get(id) ?? (seed?.reply?.body || ""));
-  // The reply the store has, to keep words typed since then when the review is read again
-  const saved = useRef(seed?.reply?.body || "");
+  const r = detail?.review ?? seed;
+  const reply = useDraft(id, r?.reply?.body || "");
+  const { sync } = reply;
   const [asking, setAsking] = useState<"hide" | "delete" | null>(startHiding ? "hide" : null);
   const [reason, setReason] = useState("");
   const foot = useRef<HTMLDivElement>(null);
@@ -68,13 +68,11 @@ export default function ReviewPanel({
     return api<Detail>(`/reviews/${id}`).then(
       (d) => {
         setDetail(d);
-        const before = saved.current;
-        saved.current = d.review.reply?.body || "";
-        setReply((typed) => (typed.trim() === before ? saved.current : typed));
+        sync();
       },
       (e) => setError((e as Error).message),
     );
-  }, [id]);
+  }, [id, sync]);
 
   useEffect(() => {
     load();
@@ -89,8 +87,7 @@ export default function ReviewPanel({
     setBusy(key);
     try {
       await api(`/reviews/${id}`, body);
-      // A saved reply is no draft anymore, unless more was typed meanwhile
-      if (drafts.get(id) === body.body) drafts.delete(id);
+      draftSaved(id, body.body);
       toast(done);
       onChanged();
       if (body.action === "delete") return onClose();
@@ -111,7 +108,6 @@ export default function ReviewPanel({
     act({ action, value }, value ? on : off, action, () => (field.checked = !value));
   };
 
-  const r = detail?.review ?? seed;
   const gone = error === "Unknown review";
   const history = [...(detail?.review.history ?? [])].reverse();
   return (
@@ -290,13 +286,8 @@ export default function ReviewPanel({
               hint="Shown under the review, marked “Store reply”."
               rows={4}
               maxlength={5000}
-              value={reply}
-              on={{
-                input: (e) => {
-                  drafts.set(id, e.currentTarget.value);
-                  setReply(e.currentTarget.value);
-                },
-              }}
+              value={reply.text}
+              on={{ input: (e) => reply.type(e.currentTarget.value) }}
             />
             <div className="row">
               <K
@@ -304,11 +295,12 @@ export default function ReviewPanel({
                 variant="secondary"
                 size="small"
                 loading={busy === "reply"}
-                disabled={reply.trim() === (r.reply?.body || "")}
-                onClick={() => act({ action: "reply", body: reply }, reply.trim() ? "Reply saved." : "Reply removed.")}
+                disabled={!reply.changed}
+                onClick={() => act({ action: "reply", body: reply.text }, reply.text.trim() ? "Reply saved." : "Reply removed.")}
               >
-                {!r.reply?.body ? "Post reply" : reply.trim() ? "Save reply" : "Remove reply"}
+                {!r.reply?.body ? "Post reply" : reply.text.trim() ? "Save reply" : "Remove reply"}
               </K>
+              <Discard draft={reply} size="small" disabled={busy === "reply"} />
               {r.reply?.body && (
                 <span className="muted small">
                   Posted <When iso={r.reply.date} />

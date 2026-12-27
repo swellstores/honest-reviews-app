@@ -424,7 +424,7 @@ table.tbl {
 .nowrap {
   white-space: nowrap;
 }
-/* A title's link or button covers its whole row; what else can be pressed or has a tooltip lies over it */
+/* A title's link or button covers its whole row; what else can be pressed lies over it */
 .tbl tr:has(.title) {
   position: relative;
 }
@@ -434,12 +434,9 @@ table.tbl {
 .tbl tr.selected td {
   background: var(--swell-dashboard-accent-soft);
 }
-.tbl tr:has(.title) :is(.check > *, .actions > *, [title]) {
+.tbl tr:has(.title) :is(.check, .actions) > * {
   position: relative;
   z-index: 1;
-}
-.tbl tr:has(.title) [title] {
-  cursor: pointer;
 }
 .title {
   font: inherit;
@@ -883,6 +880,7 @@ body:has(dialog[open]) > .toasts {
   background: var(--swell-dashboard-surface);
   box-shadow: 0 0 0 1px var(--swell-dashboard-border), var(--swell-dashboard-shadow-pop);
   font-weight: 500;
+  cursor: pointer;
   animation: fade 160ms linear both;
 }
 

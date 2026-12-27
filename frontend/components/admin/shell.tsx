@@ -15,17 +15,17 @@ const NAV = [
   { href: "/import", label: "Import & export" },
 ];
 
-type Toast = { id: number; message: string; tone?: "danger" };
+type Toast = { id: number; message: string; tone?: "danger"; close: () => void };
 const ToastContext = createContext<(message: string, tone?: "danger") => void>(() => {});
 const ToastNow = createContext<Toast | null>(null);
 export const useToast = () => useContext(ToastContext);
 
 // The short message after an action. The panel over the page shows it too (panel.tsx): a page behind an open dialog
-// can't be read out.
+// can't be read out. A press closes it, but not the second one of a double press on a button that it now covers.
 export function ToastView() {
   const toast = useContext(ToastNow);
   const view = toast && (
-    <div key={toast.id} className="toast">
+    <div key={toast.id} className="toast" onClick={() => Date.now() - toast.id > 500 && toast.close()}>
       <Icon name={toast.tone ? "alert" : "check"} className={toast.tone ?? "success"} />
       {toast.message}
     </div>
@@ -52,10 +52,12 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
   return data as T;
 }
 
-// What has a tooltip in a list lies over its row's link, so that link is pressed for it
-function openRow(e: MouseEvent) {
-  const row = (e.target as Element).closest(".tbl [title]")?.closest("tr");
-  row?.querySelector(".title")?.dispatchEvent(new window.MouseEvent("click", e.nativeEvent));
+// A title's link lies over its whole row, so it shows the tooltip of what is under it there
+function showTip(e: MouseEvent) {
+  const link = e.target as HTMLElement;
+  if (!link.matches(".tbl .title")) return;
+  const tip = document.elementsFromPoint(e.clientX, e.clientY).find((el) => el !== link && el.matches("[title]"));
+  link.title = tip?.getAttribute("title") ?? "";
 }
 
 // The frame every page sits in: the title, the tabs between the app's pages (switched without reloading), and short
@@ -66,7 +68,7 @@ export function Shell({ pending, children }: { pending: ReactNode; children: Rea
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const show = useCallback((message: string, tone?: "danger") => {
     if (timer.current) clearTimeout(timer.current);
-    setToast({ id: Date.now(), message, tone });
+    setToast({ id: Date.now(), message, tone, close: () => setToast(null) });
     // An error stays longer, and screen readers announce it at once
     timer.current = setTimeout(() => setToast(null), tone ? 7000 : 4500);
   }, []);
@@ -85,7 +87,7 @@ export function Shell({ pending, children }: { pending: ReactNode; children: Rea
   return (
     <ToastContext.Provider value={show}>
       <ToastNow.Provider value={toast}>
-        <main className="page" onClick={openRow}>
+        <main className="page" onMouseMove={showTip}>
           <h1>Reviews</h1>
           <nav className="tabs" aria-label="Honest Reviews" ref={tabs}>
             {NAV.map((n) => (

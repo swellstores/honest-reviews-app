@@ -59,9 +59,8 @@ export function ProductCell({ product }: { product: { name: string; image?: stri
 // A reviewer whose order was found
 export function Verified() {
   return (
-    <span title="Verified buyer">
+    <span role="img" aria-label="Verified buyer" title="Verified buyer">
       <Icon name="check" className="success verified" />
-      <span className="sr">Verified buyer</span>
     </span>
   );
 }

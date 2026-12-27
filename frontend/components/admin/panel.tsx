@@ -1,14 +1,48 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Icon } from "./bits";
+import { K } from "./kit";
 import { ToastView } from "./shell";
 
 // Words typed in a panel and not saved yet, by the record's id: they stay when the panel closes
-export const drafts = new Map<string, string>();
+const drafts = new Map<string, string>();
+
+// Saved words are no draft anymore, unless more was typed meanwhile
+export function draftSaved(id: string, body: unknown) {
+  if (drafts.get(id) === body) drafts.delete(id);
+}
+
+// The words in a panel's field: those typed, or else those saved. `sync` lets go of a draft that has been saved.
+export function useDraft(id: string, saved: string) {
+  const [draft, setDraft] = useState(drafts.get(id));
+  const sync = useCallback(() => setDraft(drafts.get(id)), [id]);
+  const type = (words: string) => {
+    if (words === saved) drafts.delete(id);
+    else drafts.set(id, words);
+    sync();
+  };
+  const text = draft ?? saved;
+  return { text, saved, changed: text.trim() !== saved, type, sync };
+}
+
+// Beside Save, while the saved words are changed: brings them back, with the focus in their field
+export function Discard({ draft, ...props }: { draft: ReturnType<typeof useDraft>; size?: "small"; disabled: boolean }) {
+  if (!draft.saved || !draft.changed) return null;
+  const discard = (e: MouseEvent) => {
+    e.currentTarget.closest("dialog")!.querySelector("textarea")!.focus();
+    draft.type(draft.saved);
+  };
+  return (
+    <K as="swell-button" variant="secondary" appearance="plain" onClick={discard} {...props}>
+      Discard changes
+    </K>
+  );
+}
 
 // One record, in a panel over its list. Escape, a press outside or the close button closes it, and the focus goes back
-// to where it was. When a press takes its own button away, the focus moves to the element marked data-focus.
+// to where it was (a list's titles have a tabIndex because Safari focuses a pressed link or button only then). When a
+// press takes its own button away, the focus moves to the element marked data-focus.
 export default function Panel({ title, foot, onClose, children }: { title: string; foot?: ReactNode; onClose: () => void; children: ReactNode }) {
   const id = useId();
   const ref = useRef<HTMLDialogElement>(null);

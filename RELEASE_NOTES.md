@@ -2,8 +2,8 @@ Honest Reviews now looks and works like the rest of your Swell dashboard, in eve
 
 - **Your dashboard's theme.** The app's pages use the colors, fonts and corners of the theme you chose, and change with it.
 - **All reviews.** More reviews fit on the screen, hidden reviews show why they were hidden, and actions for the reviews you select stay in reach at the bottom.
-- **One review.** A reply you're typing stays when you publish or close the review, and the newest history comes first.
-- **Questions.** Questions are a list like your reviews. Open one to answer it, change the answer or hide it.
+- **One review.** A reply you're typing stays when you publish or close the review, and Discard changes brings back the posted one. The newest history comes first.
+- **Questions.** Questions are a list like your reviews. Open one to answer it, change the answer or hide it. What you type stays when you close the question, and Discard changes brings back the published answer.
 - **Reports.** The numbers behind the charts are in one table, by month.
 - **Import.** You can drop a file on the page. An import that stops says how far it got instead of "Done".
 - **On a phone.** Every page fits the screen.

@@ -36,3 +36,10 @@ export async function monthlyReport(backend: SwellBackendAPI, context: SwellRequ
     }),
   );
 }
+
+// A chart's scale for numbers up to `max`, of any size: 0, a middle and a top on round whole numbers
+export function niceTicks(max: number) {
+  const size = 10 ** Math.floor(Math.log10(max / 2));
+  const step = [1, 2, 2.5, 5, 10].map((n) => n * size).find((s) => Number.isInteger(s) && s * 2 >= max)!;
+  return [0, step, step * 2];
+}
