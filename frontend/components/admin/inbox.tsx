@@ -98,6 +98,9 @@ export default function Inbox({
     place.current = rows.findIndex((r) => r.id === id);
     setOpen({ id, hiding });
   };
+  // By the time a review is deleted, another one can be open
+  const openNow = useRef(open);
+  openNow.current = open;
   const closePanel = () => {
     // Opened by its address, the review's row has the focus next
     place.current ??= rows.findIndex((r) => r.id === open?.id);
@@ -408,6 +411,7 @@ export default function Inbox({
           seed={rows.find((r) => r.id === open.id)}
           startHiding={open.hiding}
           onClose={closePanel}
+          onDeleted={() => openNow.current?.id === open.id && closePanel()}
           onChanged={refresh}
           onFilter={(changes) => {
             setOpen(null);

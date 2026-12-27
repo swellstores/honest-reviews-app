@@ -107,7 +107,7 @@ export default function Questions({ list, counts, status }: { list: AdminQuestio
                       </button>
                       {q.answer && <div className="clip secondary">{q.answer}</div>}
                       <div className="muted small narrow">
-                        <When iso={date} ago /> · {q.product?.name ?? "Deleted product"} · {q.name || "A shopper"}
+                        <When iso={date} ago /> · {q.name || "A shopper"} · {q.product?.name ?? "Deleted product"}
                       </div>
                     </div>
                   </td>

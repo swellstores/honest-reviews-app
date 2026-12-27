@@ -83,7 +83,7 @@ export function ReviewRow({ row, fetchFn, onChanged, showProduct }: { row: Row; 
       const li = item.current!;
       const next = li.nextElementSibling ?? li.previousElementSibling;
       const to = next ? next.querySelector<HTMLElement>('swell-button') : document.querySelector('swell-tabs')?.shadowRoot?.querySelector<HTMLElement>('[aria-selected="true"]');
-      if (acted.current && (document.activeElement === document.body || li.contains(document.activeElement))) to?.focus();
+      if (acted.current && (document.activeElement === document.body || li.contains(document.activeElement))) to?.focus({ preventScroll: true });
     },
     [],
   );

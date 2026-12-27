@@ -4,7 +4,7 @@
 :root {
   /* The main button's fill, which the dashboard names since December 2026 */
   --fill: var(--swell-dashboard-accent-fill, var(--swell-dashboard-accent));
-  --fill-hover: var(--swell-dashboard-accent-fill-hover, var(--swell-dashboard-accent-strong));
+  --fill-hover: var(--swell-dashboard-accent-fill-hover, color-mix(in srgb, var(--swell-dashboard-accent), #000 10%));
 }
 * {
   box-sizing: border-box;

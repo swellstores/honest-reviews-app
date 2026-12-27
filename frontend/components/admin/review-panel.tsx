@@ -42,6 +42,7 @@ export default function ReviewPanel({
   seed,
   startHiding,
   onClose,
+  onDeleted,
   onChanged,
   onFilter,
 }: {
@@ -49,6 +50,7 @@ export default function ReviewPanel({
   seed?: AdminReview;
   startHiding?: boolean;
   onClose: () => void;
+  onDeleted: () => void;
   onChanged: () => void;
   onFilter: (changes: Record<string, string>) => void;
 }) {
@@ -90,7 +92,7 @@ export default function ReviewPanel({
       draftSaved(id, body.body);
       toast(done);
       onChanged();
-      if (body.action === "delete") return onClose();
+      if (body.action === "delete") return onDeleted();
       setAsking(null);
       setReason("");
       await load();
