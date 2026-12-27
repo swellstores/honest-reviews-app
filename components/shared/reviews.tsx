@@ -1,6 +1,6 @@
 import { h, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { REJECT_REASONS, STATUS_LABELS, type RejectReason, type Status } from '../../frontend/lib/labels';
+import { NO_CONNECTION, REJECT_REASONS, STATUS_LABELS, type RejectReason, type Status } from '../../frontend/lib/labels';
 
 // What the dashboard's Reviews tabs (product and customer pages) show and do. They call the app's admin routes with
 // the frame's fetch, which adds the component token naming the signed-in store user.
@@ -28,6 +28,8 @@ export async function call<T>(fetchFn: Fetch, path: string, body?: unknown): Pro
     method: body === undefined ? 'GET' : 'POST',
     headers: { accept: 'application/json', ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
     body: body === undefined ? undefined : JSON.stringify(body),
+  }).catch(() => {
+    throw new Error(NO_CONNECTION);
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error((data as { error?: string }).error || 'Something went wrong. Please try again.');
@@ -65,6 +67,7 @@ export function ReviewRow({ row, fetchFn, onChanged, showProduct }: { row: Row; 
   const [reply, setReply] = useState(row.reply?.body || '');
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  const item = useRef<HTMLLIElement>(null);
   const buttons = useRef<HTMLDivElement>(null);
   const acted = useRef(false);
 
@@ -73,6 +76,16 @@ export function ReviewRow({ row, fetchFn, onChanged, showProduct }: { row: Row; 
     if (acted.current && document.activeElement === document.body) buttons.current?.querySelector<HTMLElement>('swell-button')?.focus();
     acted.current = false;
   }, [row]);
+  // Or the review out of the list, as Publish does under Pending: the focus then goes to the one after it, or to the tab
+  useEffect(
+    () => () => {
+      const li = item.current!;
+      const next = li.nextElementSibling ?? li.previousElementSibling;
+      const to = next ? next.querySelector<HTMLElement>('swell-button') : document.querySelector('swell-tabs')?.shadowRoot?.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (acted.current && li.contains(document.activeElement)) to?.focus();
+    },
+    [],
+  );
 
   const act = async (body: Record<string, unknown>, done: string) => {
     setBusy(String(body.action));
@@ -92,7 +105,7 @@ export function ReviewRow({ row, fetchFn, onChanged, showProduct }: { row: Row; 
 
   const type = row.status === 'approved' ? 'success' : row.status === 'submitted' ? 'warning' : undefined;
   return (
-    <li style={{ display: 'grid', gap: '10px', padding: '14px 0', borderBottom: '1px solid var(--swell-color-border)' }}>
+    <li ref={item} style={{ display: 'grid', gap: '10px', padding: '14px 0', borderBottom: '1px solid var(--swell-color-border)' }}>
       <div style={{ display: 'flex', gap: '8px 24px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <div style={{ flex: '1 1 320px', minWidth: 0, display: 'grid', gap: '4px', overflowWrap: 'anywhere' }}>
           <div style={{ display: 'flex', gap: '4px 8px', alignItems: 'center', flexWrap: 'wrap' }}>

@@ -11,3 +11,5 @@ export type RejectReason = keyof typeof REJECT_REASONS;
 
 export const STATUS_LABELS = { submitted: "Pending", approved: "Published", rejected: "Hidden" } as const;
 export type Status = keyof typeof STATUS_LABELS;
+
+export const NO_CONNECTION = "Couldn't connect. Check your connection and try again.";

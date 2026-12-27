@@ -46,12 +46,12 @@ export default function ProductReviews({ context, fetch }: ComponentProps<unknow
             </swell-text>
             <Stars rating={product.rating} />
             <swell-text>
-              {product.count} published {product.count === 1 ? 'review' : 'reviews'}
+              {product.count.toLocaleString('en-US')} published {product.count === 1 ? 'review' : 'reviews'}
             </swell-text>
           </div>
           {!!product.count && (
             <swell-text type="caption" style={MUTED}>
-              {[5, 4, 3, 2, 1].map((s) => `${s} ${s === 1 ? 'star' : 'stars'}: ${product.counts[s] || 0}`).join(' · ')}
+              {[5, 4, 3, 2, 1].map((s) => `${s} ${s === 1 ? 'star' : 'stars'}: ${(product.counts[s] || 0).toLocaleString('en-US')}`).join(' · ')}
             </swell-text>
           )}
         </div>
@@ -84,7 +84,7 @@ export default function ProductReviews({ context, fetch }: ComponentProps<unknow
       {rows && count > rows.length && (
         <div>
           <Btn size="small" variant="secondary" onClick={() => setLimit(limit + 10)}>
-            Show more ({count - rows.length} more)
+            Show more ({(count - rows.length).toLocaleString('en-US')} more)
           </Btn>
         </div>
       )}

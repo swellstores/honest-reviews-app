@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { ComponentProps } from '@swell/apps-sdk/components';
 import { Btn, call, Failed, MUTED, ReviewRow, useReviews, Waiting } from './shared/reviews';
 
@@ -20,16 +20,23 @@ export default function CustomerReviews({ context, fetch }: ComponentProps<unkno
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
+  const foot = useRef<HTMLDivElement>(null);
   const { rows, count, error, reload } = useReviews(fetch, id ? `account=${id}&limit=${limit}` : null);
 
   if (!id) return <swell-text>Save the customer to see their reviews.</swell-text>;
+
+  // The pressed button goes away with this: the focus moves to Cancel, and from there back
+  const ask = (on: boolean) => {
+    setConfirming(on);
+    setTimeout(() => [...foot.current!.querySelectorAll<HTMLElement>('swell-button')].pop()!.focus());
+  };
 
   const anonymize = async () => {
     setBusy(true);
     setProblem('');
     try {
       const res = await call<{ anonymized: number }>(fetch, `/customers/${id}/anonymize`, {});
-      setMessage(`${res.anonymized} ${res.anonymized === 1 ? 'review' : 'reviews'} anonymized.`);
+      setMessage(`${res.anonymized.toLocaleString('en-US')} ${res.anonymized === 1 ? 'review' : 'reviews'} anonymized.`);
       setConfirming(false);
       reload();
     } catch (e) {
@@ -48,7 +55,7 @@ export default function CustomerReviews({ context, fetch }: ComponentProps<unkno
       {rows && !!rows.length && (
         <>
           <swell-text style={MUTED}>
-            {count} {count === 1 ? 'review' : 'reviews'}
+            {count.toLocaleString('en-US')} {count === 1 ? 'review' : 'reviews'}
           </swell-text>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {rows.map((r) => (
@@ -67,27 +74,27 @@ export default function CustomerReviews({ context, fetch }: ComponentProps<unkno
           {count > rows.length && (
             <div>
               <Btn size="small" variant="secondary" onClick={() => setLimit(limit + 10)}>
-                Show more ({count - rows.length} more)
+                Show more ({(count - rows.length).toLocaleString('en-US')} more)
               </Btn>
             </div>
           )}
           {!confirming ? (
-            <div>
-              <Btn size="small" variant="secondary" onClick={() => setConfirming(true)}>
+            <div ref={foot}>
+              <Btn size="small" variant="secondary" onClick={() => ask(true)}>
                 Anonymize reviews…
               </Btn>
             </div>
           ) : (
-            <div style={{ display: 'grid', gap: '8px' }}>
+            <div ref={foot} style={{ display: 'grid', gap: '8px' }}>
               <swell-status type="warning">
                 For a privacy request: removes the customer's name, email, photos and account link from all their reviews. The review text stays. This can't be undone.
               </swell-status>
               {problem && <swell-status type="danger">{problem}</swell-status>}
               <div style={{ display: 'flex', gap: '8px' }}>
                 <Btn size="small" variant="destructive" loading={busy} onClick={anonymize}>
-                  Anonymize {count} {count === 1 ? 'review' : 'reviews'}
+                  Anonymize {count.toLocaleString('en-US')} {count === 1 ? 'review' : 'reviews'}
                 </Btn>
-                <Btn size="small" variant="secondary" appearance="plain" onClick={() => setConfirming(false)}>
+                <Btn size="small" variant="secondary" appearance="plain" onClick={() => ask(false)}>
                   Cancel
                 </Btn>
               </div>
