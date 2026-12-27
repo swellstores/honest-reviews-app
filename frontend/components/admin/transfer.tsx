@@ -51,7 +51,9 @@ export default function TransferPage() {
     setProgress(null);
     if (!file) return;
     if (file.size > 20_000_000) return setError("That file is larger than 20 MB. Split it into smaller files.");
-    const table = parseCsv(await file.text());
+    const text = await file.text().catch(() => null);
+    if (text === null) return setError("This file couldn't be read. Choose a CSV file.");
+    const table = parseCsv(text);
     if (table.length < 2) return setError("That file has no reviews in it.");
     const { map, rows, problems } = readRows(table);
     setParsed({ file: file.name, headers: table[0], map, rows, problems, missing: missingColumns(map) });
@@ -222,7 +224,7 @@ export default function TransferPage() {
                 <div className="stack">
                   {/* Only the start and the end are read out, not every step */}
                   <p className="strong" role="status">
-                    {running ? "Importing. Keep this page open." : finished ? "Import finished" : `Import stopped after ${progress.done} of ${total}`}
+                    {running ? "Importing. Keep this page open." : finished ? "Import finished" : `Import stopped after ${progress.done.toLocaleString("en-US")} of ${total.toLocaleString("en-US")}`}
                   </p>
                   {running && <progress aria-label="Reviews checked" value={progress.done} max={total} />}
                   <p>
