@@ -4,7 +4,9 @@ const DAY = 86_400_000;
 
 const write = (iso: string | null | undefined, timeZone: string, options: Intl.DateTimeFormatOptions) => {
   const date = new Date(iso || NaN);
-  return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("en-US", { timeZone, ...options }).format(date);
+  if (Number.isNaN(date.getTime())) return "";
+  // An imported date without a time is kept as midnight UTC: the same day in every zone
+  return new Intl.DateTimeFormat("en-US", { timeZone: date.getTime() % DAY ? timeZone : "UTC", ...options }).format(date);
 };
 
 // "Oct 3", or "Oct 3, 2025" for another year than this one

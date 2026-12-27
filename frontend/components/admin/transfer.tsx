@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { parseCsv } from "@/lib/csv";
 import { missingColumns, readRows, type Field, type ImportRow } from "@/lib/import-format";
 import { plural, Stars } from "./bits";
@@ -57,6 +57,25 @@ export default function TransferPage() {
     setParsed({ file: file.name, headers: table[0], map, rows, problems, missing: missingColumns(map) });
   };
 
+  // The whole page takes a file, so one dropped beside the box isn't opened by the browser
+  useEffect(() => {
+    const onDrag = (e: DragEvent) => {
+      if (!e.dataTransfer?.types.includes("Files")) return;
+      e.preventDefault();
+      setOver(!running && e.type === "dragover");
+      if (!running && e.type === "drop") onFile(e.dataTransfer.files[0]);
+    };
+    const onLeave = (e: DragEvent) => !e.relatedTarget && setOver(false);
+    window.addEventListener("dragover", onDrag);
+    window.addEventListener("drop", onDrag);
+    window.addEventListener("dragleave", onLeave);
+    return () => {
+      window.removeEventListener("dragover", onDrag);
+      window.removeEventListener("drop", onDrag);
+      window.removeEventListener("dragleave", onLeave);
+    };
+  }, [running]);
+
   const run = async () => {
     if (!parsed) return;
     setRunning(true);
@@ -94,19 +113,7 @@ export default function TransferPage() {
           <p className="card-sub">You see what will be imported before anything is saved.</p>
         </div>
         <div className="card-body stack" style={{ gap: 16 }}>
-          <label
-            className={`drop${over ? " over" : ""}${running ? " off" : ""}`}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setOver(true);
-            }}
-            onDragLeave={() => setOver(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setOver(false);
-              if (!running) onFile(e.dataTransfer.files[0]);
-            }}
-          >
+          <label className={`drop${over ? " over" : ""}${running ? " off" : ""}`}>
             {/* Emptied after each choice, so the same file can be chosen again once it's corrected */}
             <input
               type="file"

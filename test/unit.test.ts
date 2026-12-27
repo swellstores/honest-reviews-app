@@ -187,6 +187,11 @@ test('admin search escapes regex characters and filters soft-deleted reviews', (
   assert.equal(where.$or[0].title.$regex, 'a\\.b\\(');
 });
 
+test('import: a stray % in a product handle stays as it is', () => {
+  const { rows, problems } = readRows(parseCsv('rating,body,product_handle\n5,Great socks,100%-Wool\n4,Good hat,/products/na%C3%AFve-hat\n'));
+  assert.deepEqual([rows.map((r) => r.product.handle), problems], [['100%-wool', 'naïve-hat'], []]);
+});
+
 test('import: rows without an id get a content id, stable across files; hidden reasons come back', () => {
   const a = readRows(parseCsv('rating,body,product_handle\n5,Great socks,socks\n4,Good hat,hat\n'));
   const b = readRows(parseCsv('rating,body,product_handle\n3,Different review,socks\n'));
@@ -322,6 +327,8 @@ test('dashboard dates: the store\'s time zone, short, and the year only when it 
   assert.equal(dateShort('2025-12-31T23:00:00Z', 'UTC', now), 'Dec 31, 2025');
   assert.equal(dateShort('2025-12-31T23:00:00Z', 'Pacific/Auckland', now), 'Jan 1', 'already this year there');
   assert.equal(dateShort('2026-10-03T02:00:00Z', 'America/Los_Angeles', now), 'Oct 2');
+  assert.equal(dateShort('2026-12-01T00:00:00.000Z', 'America/Los_Angeles', now), 'Dec 1', 'an imported date without a time keeps its day');
+  assert.equal(dateShort('2025-01-01T00:00:00Z', 'America/Los_Angeles', now), 'Jan 1, 2025');
   assert.equal(dateFull('2026-10-03T14:05:00Z', 'UTC').replace(/\s/g, ' '), 'Oct 3, 2026, 2:05 PM');
   for (const none of [undefined, null, '', 'soon']) assert.deepEqual([dateShort(none, 'UTC', now), dateFull(none, 'UTC'), ago(none, 'UTC', now)], ['', '', '']);
 });

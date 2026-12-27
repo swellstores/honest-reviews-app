@@ -83,8 +83,13 @@ function statusOf(value: string | undefined): ImportRow["status"] {
 // A product page address to its handle: /products/<handle>
 function handleOf(value: string): string {
   const v = value.trim();
-  const m = v.match(/\/products\/([^/?#]+)/);
-  return decodeURIComponent(m ? m[1] : v).toLowerCase();
+  const handle = v.match(/\/products\/([^/?#]+)/)?.[1] ?? v;
+  try {
+    return decodeURIComponent(handle).toLowerCase();
+  } catch {
+    // A stray %
+    return handle.toLowerCase();
+  }
 }
 
 function dateOf(value: string | undefined): string | null {
