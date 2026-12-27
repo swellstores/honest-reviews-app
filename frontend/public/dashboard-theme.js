@@ -13,8 +13,9 @@
   const kit = Promise.all([import("/.swell/ui/v1/index.js"), import("/.swell/ui/v1/dashboard.js")]);
   const configure = () => kit.then(([ui, look]) => ui.configure({ ...look.default, ...config, theme: root.dataset.theme }));
 
-  function show({ scheme, ui = {}, time_zone: zone }) {
+  function show({ scheme, dashboard = "", ui = {}, time_zone: zone }) {
     root.dataset.theme = scheme === "dark" ? "dark" : "light";
+    root.dataset.dashboard = dashboard;
     root.style.cssText = `color-scheme: ${root.dataset.theme}`;
     for (const [name, value] of Object.entries(ui.tokens ?? {})) root.style.setProperty(`--swell-dashboard-${name}`, value);
 

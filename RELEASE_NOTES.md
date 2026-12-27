@@ -1,6 +1,6 @@
-Honest Reviews now looks and works like the rest of your Swell dashboard, in every theme and on a phone.
+Honest Reviews now looks and works like the new Swell dashboard, also on a phone.
 
-- **Your dashboard's theme.** The app's pages use the colors, fonts and corners of the theme you chose, and change with it.
+- **Your dashboard's theme.** On the new dashboard, the app's pages use the colors and corners of the theme you chose. On the classic dashboard, they follow light and dark.
 - **All reviews.** More reviews fit on the screen, hidden reviews show why they were hidden, and actions for the reviews you select stay in reach at the bottom.
 - **One review.** A reply you're typing stays when you publish or close the review, and Discard changes brings back the posted one. The newest history comes first.
 - **Questions.** Questions are a list like your reviews. Open one to answer it, change the answer or hide it. What you type stays when you close the question, and Discard changes brings back the published answer.

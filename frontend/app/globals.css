@@ -1290,3 +1290,19 @@ body:has(dialog[open]) > .toasts {
     margin-left: 34px;
   }
 }
+
+/* Classic keeps its Get help button and the free trial's note over the page, up to 73px from the window's bottom */
+[data-dashboard="classic"] {
+  .page {
+    padding-bottom: 96px;
+  }
+  .page:has(.bulk) {
+    padding-bottom: 160px;
+  }
+  .bulk {
+    bottom: 84px;
+  }
+  .panel-foot {
+    padding-bottom: 80px;
+  }
+}
