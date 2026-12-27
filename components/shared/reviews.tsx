@@ -76,13 +76,14 @@ export function ReviewRow({ row, fetchFn, onChanged, showProduct }: { row: Row; 
     if (acted.current && document.activeElement === document.body) buttons.current?.querySelector<HTMLElement>('swell-button')?.focus();
     acted.current = false;
   }, [row]);
-  // Or the review out of the list, as Publish does under Pending: the focus then goes to the one after it, or to the tab
+  // Or the review out of the list, as Publish does under Pending: the focus, still on it or already lost with the form
+  // to hide it, then goes to the one after it, or to the tab
   useEffect(
     () => () => {
       const li = item.current!;
       const next = li.nextElementSibling ?? li.previousElementSibling;
       const to = next ? next.querySelector<HTMLElement>('swell-button') : document.querySelector('swell-tabs')?.shadowRoot?.querySelector<HTMLElement>('[aria-selected="true"]');
-      if (acted.current && li.contains(document.activeElement)) to?.focus();
+      if (acted.current && (document.activeElement === document.body || li.contains(document.activeElement))) to?.focus();
     },
     [],
   );
