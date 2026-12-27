@@ -1,5 +1,6 @@
-import { NotConnected } from "@/components/admin/bits";
-import { Columns, monthName, StarsLine, TableView } from "@/components/admin/charts";
+import Link from "next/link";
+import { NotConnected, plural } from "@/components/admin/bits";
+import { Columns, monthName, StarsLine } from "@/components/admin/charts";
 import { pageAdmin } from "@/lib/page";
 import { monthlyReport } from "@/lib/reports";
 
@@ -21,27 +22,39 @@ export default async function ReportsPage() {
     tip: r.sent ? `${pct(r.reviewed, r.sent)} of ${whole(r.sent)} ${r.sent === 1 ? "request" : "requests"} got a review` : "No requests sent",
   }));
 
+  if (!sent && !published) {
+    return (
+      <div className="card empty">
+        <h2>Nothing to report for the last 12 months</h2>
+        <p>Monthly numbers appear here once review requests are sent or reviews are published.</p>
+        <Link className="btn" href="/requests">
+          Ask buyers for reviews
+        </Link>
+      </div>
+    );
+  }
+
   return (
-    <div className="stack" style={{ gap: 16 }}>
+    <div className="grid">
+      <p className="secondary">The last 12 months.</p>
       <div className="stats">
-        <div className="card stat">
+        <div className="stat">
           <span className="stat-label">Requests sent</span>
           <span className="stat-value">{whole(sent)}</span>
         </div>
-        <div className="card stat">
+        <div className="stat">
           <span className="stat-label">Requests that got a review</span>
           <span className="stat-value">{pct(reviewed, sent)}</span>
         </div>
-        <div className="card stat">
+        <div className="stat">
           <span className="stat-label">Reviews published</span>
           <span className="stat-value">{whole(published)}</span>
         </div>
-        <div className="card stat">
+        <div className="stat">
           <span className="stat-label">Average rating</span>
           <span className="stat-value">{published ? (Math.round((stars / published) * 10) / 10).toFixed(1) : "–"}</span>
         </div>
       </div>
-      <p className="muted small">The last 12 months. A request counts as reviewed when the buyer reviewed at least one of its products.</p>
 
       <div className="card">
         <div className="card-head">
@@ -49,25 +62,22 @@ export default async function ReportsPage() {
         </div>
         <div className="card-body">
           {sent ? (
-            <>
-              <Columns points={conversion} max={100} ticks={[0, 50, 100]} format={(n) => `${n}%`} />
-              <TableView head={["Month", "Sent", "Got a review", "Share"]} rows={rows.map((r) => [monthName(r.month), whole(r.sent), whole(r.reviewed), pct(r.reviewed, r.sent)])} />
-            </>
+            <Columns label="Requests that got a review" points={conversion} ticks={[0, 50, 100]} format={(n) => `${n}%`} />
           ) : (
             <p className="muted">No review requests were sent in the last 12 months. Turn them on in the app&apos;s settings under Review requests.</p>
           )}
         </div>
       </div>
 
-      <div className="split" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" }}>
+      <div className="halves">
         <div className="card">
           <div className="card-head">
             <h2>Reviews published</h2>
           </div>
           <div className="card-body">
             <Columns
-              points={rows.map((r) => ({ month: r.month, value: r.reviews, tip: `${whole(r.reviews)} ${r.reviews === 1 ? "review" : "reviews"}` }))}
-              max={4}
+              label="Reviews published"
+              points={rows.map((r) => ({ month: r.month, value: r.reviews, tip: plural(r.reviews, "review") }))}
               ticks={niceTicks(Math.max(4, ...rows.map((r) => r.reviews)))}
               format={whole}
             />
@@ -78,15 +88,49 @@ export default async function ReportsPage() {
             <h2>Average rating</h2>
           </div>
           <div className="card-body">
-            <StarsLine points={rows.map((r) => ({ month: r.month, value: r.average, tip: r.average === null ? "No reviews" : `${r.average.toFixed(1)} stars from ${whole(r.reviews)} ${r.reviews === 1 ? "review" : "reviews"}` }))} />
+            <StarsLine
+              label="Average rating"
+              points={rows.map((r) => ({ month: r.month, value: r.average, tip: r.average === null ? "No reviews" : `${r.average.toFixed(1)} stars from ${plural(r.reviews, "review")}` }))}
+            />
           </div>
         </div>
       </div>
+
       <div className="card">
-        <div className="card-body">
-          <TableView head={["Month", "Reviews published", "Average rating"]} rows={rows.map((r) => [monthName(r.month), whole(r.reviews), r.average === null ? "–" : r.average.toFixed(1)])} />
+        <div className="card-head lined">
+          <h2>By month</h2>
+        </div>
+        <div className="scroll" tabIndex={0} role="region" aria-label="By month">
+          <table className="tbl months">
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th className="num">Requests sent</th>
+                <th className="num">Got a review</th>
+                <th className="num">Share</th>
+                <th className="num">Reviews published</th>
+                <th className="num">Average rating</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows
+                .slice()
+                .reverse()
+                .map((r) => (
+                  <tr key={r.month}>
+                    <td className="nowrap">{monthName(r.month)}</td>
+                    <td className="num">{whole(r.sent)}</td>
+                    <td className="num">{whole(r.reviewed)}</td>
+                    <td className="num">{pct(r.reviewed, r.sent)}</td>
+                    <td className="num">{whole(r.reviews)}</td>
+                    <td className="num">{r.average === null ? "–" : r.average.toFixed(1)}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
         </div>
       </div>
+      <p className="secondary small">A request got a review when the buyer reviewed at least one of its products.</p>
     </div>
   );
 }

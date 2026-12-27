@@ -10,8 +10,8 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
   console.error(error);
   return (
     <div className="card empty" role="alert">
-      <h3>This page couldn&apos;t load</h3>
-      <p className="muted">Your store didn&apos;t answer in time. Your reviews are safe; try again in a moment.</p>
+      <h2>This page couldn&apos;t load</h2>
+      <p>Your store didn&apos;t answer in time. Your reviews are safe; try again in a moment.</p>
       <button
         type="button"
         className="btn"

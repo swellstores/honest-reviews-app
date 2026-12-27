@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Icon } from "./bits";
 
 const NAV = [
   { href: "/", label: "Overview" },
@@ -13,9 +14,28 @@ const NAV = [
   { href: "/import", label: "Import & export" },
 ];
 
-type Toast = { message: string; tone?: "danger" };
+type Toast = { id: number; message: string; tone?: "danger" };
 const ToastContext = createContext<(message: string, tone?: "danger") => void>(() => {});
+const ToastNow = createContext<Toast | null>(null);
 export const useToast = () => useContext(ToastContext);
+
+// The short message after an action. The panel over the page shows it too (panel.tsx): a page behind an open dialog
+// can't be read out.
+export function ToastView() {
+  const toast = useContext(ToastNow);
+  const view = toast && (
+    <div key={toast.id} className="toast">
+      <Icon name={toast.tone ? "alert" : "check"} className={toast.tone ?? "success"} />
+      {toast.message}
+    </div>
+  );
+  return (
+    <div className="toasts">
+      <div role="status">{!toast?.tone && view}</div>
+      <div role="alert">{toast?.tone && view}</div>
+    </div>
+  );
+}
 
 export async function api<T>(path: string, body?: unknown): Promise<T> {
   const res = await fetch(`/app-api/admin${path}`, {
@@ -30,56 +50,46 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
 }
 
 // The frame every page sits in: the title, the tabs between the app's pages (switched without reloading), and short
-// messages after an action. It also follows the dashboard's light or dark theme while the page is open.
+// messages after an action
 export function Shell({ pending, children }: { pending: ReactNode; children: ReactNode }) {
   const pathname = usePathname() || "/";
   const [toast, setToast] = useState<Toast | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const show = useCallback((message: string, tone?: "danger") => {
     if (timer.current) clearTimeout(timer.current);
-    setToast({ message, tone });
+    setToast({ id: Date.now(), message, tone });
     // An error stays longer, and screen readers announce it at once
     timer.current = setTimeout(() => setToast(null), tone ? 7000 : 4500);
-  }, []);
-
-  useEffect(() => {
-    if (window.parent === window) return;
-    const onMessage = (event: MessageEvent) => {
-      if (event.source !== window.parent || event.data?.type !== "swell:theme") return;
-      const scheme = event.data.scheme === "dark" ? "dark" : "light";
-      document.documentElement.dataset.theme = scheme;
-      (window as { SwellUI?: { setTheme?: (theme: string) => void } }).SwellUI?.setTheme?.(scheme);
-    };
-    window.addEventListener("message", onMessage);
-    window.parent.postMessage({ type: "swell:theme:get" }, "*");
-    return () => window.removeEventListener("message", onMessage);
   }, []);
 
   const current = NAV.slice()
     .reverse()
     .find((n) => (n.href === "/" ? pathname === "/" : pathname.startsWith(n.href)))?.href;
 
+  // On a phone the tabs scroll sideways: the page's own tab comes into view
+  const tabs = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const tab = tabs.current?.querySelector<HTMLElement>("[aria-current]");
+    if (tab) tabs.current!.scrollLeft = tab.offsetLeft - (tabs.current!.clientWidth - tab.offsetWidth) / 2;
+  }, [current]);
+
   return (
     <ToastContext.Provider value={show}>
-      <main className="page">
-        <div className="page-head">
+      <ToastNow.Provider value={toast}>
+        <main className="page">
           <h1>Reviews</h1>
-        </div>
-        <nav className="tabs" aria-label="Honest Reviews">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} aria-current={n.href === current ? "page" : undefined}>
-              {n.label}
-              {n.href === "/reviews" && pending}
-            </Link>
-          ))}
-        </nav>
-        {children}
-      </main>
-      {toast && (
-        <div className={`toast${toast.tone ? ` ${toast.tone}` : ""}`} role={toast.tone ? "alert" : "status"} aria-live={toast.tone ? "assertive" : "polite"}>
-          {toast.message}
-        </div>
-      )}
+          <nav className="tabs" aria-label="Honest Reviews" ref={tabs}>
+            {NAV.map((n) => (
+              <Link key={n.href} href={n.href} aria-current={n.href === current ? "page" : undefined}>
+                {n.label}
+                {n.href === "/reviews" && pending}
+              </Link>
+            ))}
+          </nav>
+          {children}
+        </main>
+        <ToastView />
+      </ToastNow.Provider>
     </ToastContext.Provider>
   );
 }

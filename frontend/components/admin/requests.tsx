@@ -29,19 +29,22 @@ export default function AskBuyers({ enabled }: { enabled: boolean }) {
   return (
     <div className="card">
       <div className="card-head">
-        <div>
-          <h2>Ask recent buyers</h2>
-          <p className="card-sub">New to Honest Reviews? Send requests now for orders fulfilled lately. Each order gets one request, ever.</p>
-        </div>
+        <h2>Ask recent buyers</h2>
+        <p className="card-sub">Send requests now for orders fulfilled lately, such as those from before you added Honest Reviews. Each order gets one request, ever.</p>
       </div>
-      <div className="card-body row" style={{ alignItems: "flex-end" }}>
-        <div style={{ width: 220 }}>
-          <K as="swell-input" type="number" label="Orders fulfilled in the last (days)" min="1" max="90" value={days} on={{ input: (e) => setDays(e.currentTarget.value) }} />
-        </div>
-        <K as="swell-button" loading={busy} disabled={busy || !enabled} onClick={send}>
+      <form
+        className="card-body row ask-buyers"
+        onSubmit={(e) => {
+          e.preventDefault();
+          send();
+        }}
+      >
+        <K as="swell-input" type="number" label="Orders fulfilled in the last (days)" min="1" max="90" required value={days} on={{ input: (e) => setDays(e.currentTarget.value) }} />
+        <K as="swell-button" type="submit" variant="secondary" loading={busy} disabled={!enabled}>
           Send requests
         </K>
-      </div>
+        {!enabled && <span className="muted">Turn review requests on first.</span>}
+      </form>
     </div>
   );
 }

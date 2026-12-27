@@ -9,6 +9,7 @@ import { BUILT_IN, EN, shopperLanguage, storefrontText, TEXT_SECTION_KEYS, unsub
 import { readFileSync } from 'node:fs';
 import { whereFor } from '../frontend/lib/admin.ts';
 import { cleanText, displayName, isEmail, publicReview } from '../frontend/lib/reviews.ts';
+import { ago, dateFull, dateShort } from '../frontend/lib/dates.ts';
 import { stripPhotoMetadata } from '../frontend/lib/photo-metadata.ts';
 
 import { feedXml, reviewXml } from '../frontend/lib/google-feed.ts';
@@ -306,4 +307,21 @@ test('review form questions: keys, translations by row, products by tag, and ans
   assert.deepEqual(answerFilter('how_does_it_fit:1', es), { key: 'how_does_it_fit', answer: 1 });
   assert.equal(answerFilter('how_does_it_fit:7', es), null);
   assert.equal(answerFilter('$where:1', es), null);
+});
+
+test('dashboard dates: the store\'s time zone, short, and the year only when it isn\'t this one', () => {
+  const now = Date.parse('2026-12-27T12:00:00Z');
+  const back = (ms: number) => ago(new Date(now - ms).toISOString(), 'UTC', now);
+  const MINUTE = 60_000;
+  const HOUR = 60 * MINUTE;
+  assert.deepEqual([-MINUTE / 2, 0, 59_000, MINUTE, 59 * MINUTE, HOUR, 23.9 * HOUR, 24 * HOUR, 47 * HOUR, 6.9 * 24 * HOUR].map(back), [
+    'just now', 'just now', 'just now', '1m ago', '59m ago', '1h ago', '23h ago', '1d ago', '1d ago', '6d ago',
+  ]);
+  assert.equal(back(7 * 24 * HOUR), 'Dec 20');
+  assert.equal(back(-24 * HOUR), 'Dec 28', 'a day ahead is a date');
+  assert.equal(dateShort('2025-12-31T23:00:00Z', 'UTC', now), 'Dec 31, 2025');
+  assert.equal(dateShort('2025-12-31T23:00:00Z', 'Pacific/Auckland', now), 'Jan 1', 'already this year there');
+  assert.equal(dateShort('2026-10-03T02:00:00Z', 'America/Los_Angeles', now), 'Oct 2');
+  assert.equal(dateFull('2026-10-03T14:05:00Z', 'UTC').replace(/\s/g, ' '), 'Oct 3, 2026, 2:05 PM');
+  for (const none of [undefined, null, '', 'soon']) assert.deepEqual([dateShort(none, 'UTC', now), dateFull(none, 'UTC'), ago(none, 'UTC', now)], ['', '', '']);
 });

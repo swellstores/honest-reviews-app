@@ -19,7 +19,7 @@ export const pageAdmin = cache(async () => {
   }
 });
 
-// The dashboard's theme when it opened the page (it also tells the page when the theme changes: components/admin/shell)
+// The dashboard's theme when it opened the page (it also tells the page when the theme changes: public/dashboard-theme.js)
 export async function dashboardScheme(): Promise<"light" | "dark"> {
   return (await headers()).get("Swell-Dashboard-Scheme") === "dark" ? "dark" : "light";
 }

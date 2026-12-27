@@ -1,10 +1,8 @@
-import type { ReactNode } from "react";
-
 // Small server-rendered charts for the Reports page: one series each, in the dashboard's accent, with each month's
-// value on hover or keyboard focus, and the same numbers in a table below.
+// value on hover. A screen reader hears the chart's name; the numbers are in the page's table.
 
 const MONTH = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
-const MONTH_YEAR = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+const MONTH_YEAR = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 export const monthLabel = (m: string) => MONTH.format(new Date(`${m}-01T00:00:00Z`));
 export const monthName = (m: string) => MONTH_YEAR.format(new Date(`${m}-01T00:00:00Z`));
 
@@ -14,11 +12,11 @@ export interface Point {
   tip: string;
 }
 
-// Columns from a zero baseline; a month with no value shows an empty slot
-export function Columns({ points, max, ticks, format }: { points: Point[]; max: number; ticks: number[]; format: (n: number) => string }) {
-  const top = Math.max(max, ...points.map((p) => p.value ?? 0), 1);
+// Columns from a zero baseline up to the top tick; a month with no value shows an empty slot
+export function Columns({ label, points, ticks, format }: { label: string; points: Point[]; ticks: number[]; format: (n: number) => string }) {
+  const top = ticks[ticks.length - 1];
   return (
-    <div className="chart" role="img" aria-label="Column chart; the table below has the numbers">
+    <div className="chart" role="img" aria-label={`${label}, by month. The table below has the numbers.`}>
       <div className="chart-plot">
         {ticks.map((t) => (
           <span key={t} className="chart-grid" style={{ bottom: `${(t / top) * 100}%` }}>
@@ -27,7 +25,7 @@ export function Columns({ points, max, ticks, format }: { points: Point[]; max: 
         ))}
         <div className="chart-cols">
           {points.map((p) => (
-            <div key={p.month} className="chart-slot" tabIndex={0} aria-label={`${monthName(p.month)}: ${p.tip}`}>
+            <div key={p.month} className="chart-slot">
               {p.value !== null && p.value > 0 && <span className="chart-bar" style={{ height: `${(p.value / top) * 100}%` }} />}
               <span className="chart-tip">
                 <strong>{monthName(p.month)}</strong>
@@ -44,7 +42,7 @@ export function Columns({ points, max, ticks, format }: { points: Point[]; max: 
 }
 
 // A 2px line over 1 to 5 stars, broken where a month has no reviews, with a dot on each month that has a value
-export function StarsLine({ points }: { points: Point[] }) {
+export function StarsLine({ label, points }: { label: string; points: Point[] }) {
   const w = 600;
   const hgt = 160;
   const x = (i: number) => ((i + 0.5) / points.length) * w;
@@ -59,7 +57,7 @@ export function StarsLine({ points }: { points: Point[] }) {
   });
   if (run) runs.push(run);
   return (
-    <div className="chart" role="img" aria-label="Line chart of the average rating; the table below has the numbers">
+    <div className="chart" role="img" aria-label={`${label}, by month. The table below has the numbers.`}>
       <div className="chart-plot">
         {[1, 2, 3, 4, 5].map((t) => (
           <span key={t} className="chart-grid" style={{ bottom: `${((t - 1) / 4) * 100}%` }}>
@@ -73,7 +71,7 @@ export function StarsLine({ points }: { points: Point[] }) {
         </svg>
         <div className="chart-cols">
           {points.map((p) => (
-            <div key={p.month} className="chart-slot" tabIndex={0} aria-label={`${monthName(p.month)}: ${p.tip}`}>
+            <div key={p.month} className="chart-slot">
               {p.value !== null && <span className="chart-dot" style={{ bottom: `${((p.value - 1) / 4) * 100}%` }} />}
               <span className="chart-tip">
                 <strong>{monthName(p.month)}</strong>
@@ -91,38 +89,10 @@ export function StarsLine({ points }: { points: Point[] }) {
 
 function Months({ points }: { points: Point[] }) {
   return (
-    <div className="chart-months" aria-hidden="true">
+    <div className="chart-months">
       {points.map((p, i) => (
         <span key={p.month}>{(points.length - 1 - i) % 2 === 0 ? monthLabel(p.month) : ""}</span>
       ))}
     </div>
-  );
-}
-
-export function TableView({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
-  return (
-    <details className="chart-table">
-      <summary className="small">Show as a table</summary>
-      <div className="tbl-wrap">
-        <table className="tbl">
-          <thead>
-            <tr>
-              {head.map((h) => (
-                <th key={h}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r, i) => (
-              <tr key={i}>
-                {r.map((c, j) => (
-                  <td key={j}>{c}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </details>
   );
 }

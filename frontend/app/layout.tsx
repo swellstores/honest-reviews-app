@@ -12,10 +12,9 @@ export const metadata: Metadata = {
 
 // Swell UI and the dashboard's look come from the Swell platform, which serves them on every app's own address:
 // dashboard.css holds the dashboard's colors as --swell-dashboard-* variables, dashboard.js the Swell UI settings that
-// draw the kit's elements like the dashboard's own controls. Configured here, before any element's code arrives.
-const KIT = "/.swell/ui/v1/index.js";
-const DASHBOARD = "/.swell/ui/v1/dashboard";
-const ELEMENTS = ["button", "input", "select", "select-option", "radio", "radio-option", "checkbox", "popover", "textarea", "switch", "chip"].map((name) => `swell-${name}`);
+// draw the kit's elements like the dashboard's own controls. public/dashboard-theme.js sets both to what the dashboard
+// shows, before the page is drawn.
+const UI = "/.swell/ui/v1";
 
 // How many reviews wait for approval, next to the "All reviews" tab. It arrives after the page's frame.
 async function PendingCount() {
@@ -28,23 +27,22 @@ async function PendingCount() {
       () => 0,
     );
   return pending > 0 ? (
-    <span className="count" title={`${pending} waiting for approval`}>
+    <span className="count">
       {pending}
+      <span className="sr"> waiting for approval</span>
     </span>
   ) : null;
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const scheme = await dashboardScheme();
-  // Configure first, then fetch the elements these pages use while the page's own code loads
-  const configure = `import{configure,load}from"${KIT}";import look from"${DASHBOARD}.js";configure({...look,theme:"${scheme}"});load(${JSON.stringify(ELEMENTS)}).catch(()=>{});`;
   return (
-    <html lang="en" data-theme={scheme}>
+    <html lang="en" data-theme={scheme} suppressHydrationWarning>
       <head>
-        <link rel="stylesheet" href={`${DASHBOARD}.css`} />
-        <link rel="modulepreload" href={KIT} />
-        <link rel="modulepreload" href={`${DASHBOARD}.js`} />
-        <script type="module" data-cfasync="false" dangerouslySetInnerHTML={{ __html: configure }} />
+        <link rel="stylesheet" href={`${UI}/dashboard.css`} />
+        <link rel="modulepreload" href={`${UI}/index.js`} />
+        <link rel="modulepreload" href={`${UI}/dashboard.js`} />
+        <script src="/dashboard-theme.js" data-cfasync="false" />
       </head>
       <body>
         <Shell

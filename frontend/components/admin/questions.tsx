@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { Fragment, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { AdminQuestions } from "@/lib/questions";
-import { formatDate, plural, Thumb } from "./bits";
+import { plural, ProductCell } from "./bits";
 import { K } from "./kit";
+import Panel, { useRowFocus } from "./panel";
 import { api, useToast } from "./shell";
+import When from "./when";
 
 const STATUSES = [
   { value: "submitted", label: "Waiting" },
@@ -20,6 +22,10 @@ const EMPTY: Record<string, [string, string]> = {
 };
 
 type Row = AdminQuestions["questions"][number];
+type Act = (q: Row, body: Record<string, unknown>, done: string) => Promise<void>;
+
+const restored = (q: Row) => (q.answer ? "Shown on your store again." : "Moved back to Waiting.");
+const restore = (q: Row) => (q.answer ? "Show again" : "Move to Waiting");
 
 // Questions shoppers asked about products. Answering one shows it with the answer on the product page and emails the
 // shopper the answer; hiding keeps it off the store.
@@ -28,14 +34,20 @@ export default function Questions({ list, counts, status }: { list: AdminQuestio
   const toast = useToast();
   const [busy, startTransition] = useTransition();
   const [pending, setPending] = useState<string | null>(null);
+  const [open, setOpen] = useState<{ id: string; answering?: boolean } | null>(null);
   const go = (next: Record<string, string>) => startTransition(() => router.replace(`/questions?${new URLSearchParams({ status, ...next })}`, { scroll: false }));
+  const rows = list.questions;
 
-  const act = async (id: string, body: Record<string, unknown>, done: string) => {
+  const { card, place } = useRowFocus(list);
+
+  const act: Act = async (q, body, done) => {
     if (pending) return;
-    setPending(`${id}:${body.action}`);
+    setPending(`${q.id}:${body.action}`);
+    place.current = rows.indexOf(q);
     try {
-      await api("/questions", { id, ...body });
+      await api("/questions", { id: q.id, ...body });
       toast(done);
+      setOpen(null);
       startTransition(() => router.refresh());
     } catch (e) {
       toast((e as Error).message, "danger");
@@ -45,8 +57,9 @@ export default function Questions({ list, counts, status }: { list: AdminQuestio
   };
 
   const first = (list.page - 1) * 25 + 1;
+  const opened = open && rows.find((q) => q.id === open.id);
   return (
-    <div className="card">
+    <div className="card" ref={card} tabIndex={-1}>
       <div className="toolbar">
         <K as="swell-radio" appearance="segmented" aria-label="Status" value={status} on={{ change: (e) => go({ status: e.currentTarget.value }) }}>
           {STATUSES.map((s) => (
@@ -56,22 +69,84 @@ export default function Questions({ list, counts, status }: { list: AdminQuestio
           ))}
         </K>
       </div>
-      {!list.questions.length ? (
+      {!rows.length ? (
         <div className="empty">
-          <h3>{EMPTY[status]?.[0]}</h3>
-          <p className="muted" style={{ maxWidth: 480 }}>
-            {EMPTY[status]?.[1]}
-          </p>
+          <h2>{EMPTY[status]?.[0]}</h2>
+          <p>{EMPTY[status]?.[1]}</p>
         </div>
       ) : (
-        <ul className={`qa-list${busy ? " busy" : ""}`}>
-          {list.questions.map((q) => (
-            <QuestionRow key={q.id} q={q} pending={pending} act={act} />
-          ))}
-        </ul>
+        <table className={`tbl${busy ? " busy" : ""}`} aria-busy={busy}>
+          <thead>
+            <tr>
+              <th>Question</th>
+              <th className="wide" style={{ width: "19%" }}>
+                Product
+              </th>
+              <th className="wide" style={{ width: "19%" }}>
+                Shopper
+              </th>
+              <th className="wide" style={{ width: 100 }}>
+                {status === "answered" ? "Answered" : "Asked"}
+              </th>
+              <th className="actions" style={{ width: status === "submitted" ? 140 : status === "hidden" ? 150 : 80 }}>
+                <span className="sr">Actions</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((q) => {
+              const date = status === "answered" ? q.dateAnswered : q.date;
+              return (
+                <tr key={q.id}>
+                  <td>
+                    <div className="review-cell">
+                      <button type="button" className="title two-lines" onClick={() => setOpen({ id: q.id })}>
+                        {q.body}
+                      </button>
+                      {q.answer && <div className="clip secondary">{q.answer}</div>}
+                      <div className="muted small narrow">
+                        <When iso={date} ago /> · {q.product?.name ?? "Deleted product"} · {q.name || "A shopper"}
+                      </div>
+                    </div>
+                  </td>
+                  <td className="wide">
+                    <ProductCell product={q.product} />
+                  </td>
+                  <td className="wide">
+                    <div className="clip">{q.name || "A shopper"}</div>
+                    {q.email && (
+                      <div className="clip muted small" title={q.email}>
+                        {q.email}
+                      </div>
+                    )}
+                  </td>
+                  <td className="wide muted">
+                    <When iso={date} ago />
+                  </td>
+                  <td className="actions">
+                    {q.status === "submitted" && (
+                      <K as="swell-button" size="small" variant="secondary" onClick={() => setOpen({ id: q.id, answering: true })}>
+                        Answer
+                      </K>
+                    )}
+                    {q.status === "hidden" ? (
+                      <K as="swell-button" size="small" variant="secondary" loading={pending === `${q.id}:restore`} onClick={() => act(q, { action: "restore" }, restored(q))}>
+                        {restore(q)}
+                      </K>
+                    ) : (
+                      <K as="swell-button" size="small" variant="secondary" appearance="plain" loading={pending === `${q.id}:hide`} onClick={() => act(q, { action: "hide" }, "Question hidden.")}>
+                        Hide
+                      </K>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       )}
       <div className="tbl-foot">
-        <span>{list.count ? `${first}–${first + list.questions.length - 1} of ${plural(list.count, "question")}` : "0 questions"}</span>
+        <span>{list.count ? `${first}–${first + rows.length - 1} of ${plural(list.count, "question")}` : "0 questions"}</span>
         {list.pages > 1 && (
           <span className="row">
             <K as="swell-button" size="small" variant="secondary" disabled={list.page <= 1} onClick={() => go({ page: String(list.page - 1) })}>
@@ -83,103 +158,111 @@ export default function Questions({ list, counts, status }: { list: AdminQuestio
           </span>
         )}
       </div>
+      {opened && <QuestionPanel key={opened.id} q={opened} answering={open.answering} pending={pending} act={act} onClose={() => setOpen(null)} />}
     </div>
   );
 }
 
-function QuestionRow({ q, pending, act }: { q: Row; pending: string | null; act: (id: string, body: Record<string, unknown>, done: string) => void }) {
+// One question: answer it or change the answer, hide it, show it again, or delete a hidden one
+function QuestionPanel({ q, answering, pending, act, onClose }: { q: Row; answering?: boolean; pending: string | null; act: Act; onClose: () => void }) {
   const [answer, setAnswer] = useState(q.answer);
-  const [editing, setEditing] = useState(q.status === "submitted");
   const [deleting, setDeleting] = useState(false);
+  const field = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (answering) field.current?.querySelector("textarea")?.focus();
+  }, [answering]);
   const busy = (action: string) => pending === `${q.id}:${action}`;
   return (
-    <li className="qa-item">
-      <div className="product-cell">
-        <Thumb src={q.product?.image} />
-        <span className="strong">{q.product?.name ?? <span className="muted">Deleted product</span>}</span>
-      </div>
-      <p className="pre">{q.body}</p>
-      <p className="muted small">
-        {q.name || "A shopper"}
-        {q.email ? ` · ${q.email}` : ""} · Asked {formatDate(q.date)}
-        {q.dateAnswered ? ` · Answered ${formatDate(q.dateAnswered)}` : ""}
-      </p>
-      {editing ? (
-        <div className="stack" style={{ gap: 8 }}>
+    <Panel
+      title="Question"
+      onClose={onClose}
+      foot={
+        <div className="panel-actions">
+          {deleting ? (
+            <Fragment key="delete">
+              <p className="ask">Delete this question for good?</p>
+              <span className="grow" />
+              <K as="swell-button" data-focus variant="secondary" onClick={() => setDeleting(false)}>
+                Keep it
+              </K>
+              <K as="swell-button" variant="destructive" loading={busy("delete")} onClick={() => act(q, { action: "delete" }, "Question deleted.")}>
+                Delete for good
+              </K>
+            </Fragment>
+          ) : q.status === "hidden" ? (
+            <>
+              <K as="swell-button" data-focus variant="destructive" appearance="plain" onClick={() => setDeleting(true)}>
+                Delete…
+              </K>
+              <span className="grow" />
+              <K as="swell-button" loading={busy("restore")} onClick={() => act(q, { action: "restore" }, restored(q))}>
+                {restore(q)}
+              </K>
+            </>
+          ) : (
+            <>
+              <span className="grow" />
+              <K as="swell-button" variant="secondary" loading={busy("hide")} onClick={() => act(q, { action: "hide" }, "Question hidden.")}>
+                Hide
+              </K>
+              <K
+                as="swell-button"
+                loading={busy("answer")}
+                disabled={!answer.trim() || answer.trim() === q.answer}
+                onClick={() => act(q, { action: "answer", body: answer }, q.status === "answered" ? "Answer saved." : "Answered and published.")}
+              >
+                {q.status === "answered" ? "Save answer" : "Answer and publish"}
+              </K>
+            </>
+          )}
+        </div>
+      }
+    >
+      <p className="pre strong">{q.body}</p>
+      <dl className="facts">
+        <dt>Product</dt>
+        <dd>{q.product?.name ?? "Deleted product"}</dd>
+        <dt>Shopper</dt>
+        <dd>{q.name || "A shopper"}</dd>
+        {q.email && (
+          <>
+            <dt>Email</dt>
+            <dd>{q.email}</dd>
+          </>
+        )}
+        <dt>Asked</dt>
+        <dd>
+          <When iso={q.date} />
+        </dd>
+        {q.dateAnswered && (
+          <>
+            <dt>Answered</dt>
+            <dd>
+              <When iso={q.dateAnswered} />
+            </dd>
+          </>
+        )}
+      </dl>
+      {q.status !== "hidden" ? (
+        <div ref={field}>
           <K
             as="swell-textarea"
             label="Your answer"
             hint={q.status === "answered" ? "Shown under the question on the product page." : "Answering shows the question with your answer on the product page, and emails the answer to the shopper."}
-            rows={3}
+            rows={6}
             maxlength={5000}
             value={answer}
             on={{ input: (e) => setAnswer(e.currentTarget.value) }}
           />
-          <div className="row">
-            <K
-              as="swell-button"
-              size="small"
-              loading={busy("answer")}
-              disabled={!answer.trim() || answer.trim() === q.answer}
-              onClick={() => act(q.id, { action: "answer", body: answer }, q.status === "answered" ? "Answer saved." : "Answered and published.")}
-            >
-              {q.status === "answered" ? "Save answer" : "Answer and publish"}
-            </K>
-            {q.status === "answered" && (
-              <K as="swell-button" size="small" variant="secondary" onClick={() => (setAnswer(q.answer), setEditing(false))}>
-                Cancel
-              </K>
-            )}
-            <span className="grow" />
-            {q.status === "submitted" && (
-              <K as="swell-button" size="small" variant="secondary" loading={busy("hide")} onClick={() => act(q.id, { action: "hide" }, "Question hidden.")}>
-                Hide
-              </K>
-            )}
-          </div>
         </div>
       ) : (
-        <>
-          {q.answer && (
-            <div className="qa-answer">
-              <p className="muted small">Your answer</p>
-              <p className="pre">{q.answer}</p>
-            </div>
-          )}
-          <div className="row">
-            {q.status === "answered" && (
-              <K as="swell-button" size="small" variant="secondary" onClick={() => setEditing(true)}>
-                Edit answer
-              </K>
-            )}
-            {q.status === "answered" && (
-              <K as="swell-button" size="small" variant="secondary" loading={busy("hide")} onClick={() => act(q.id, { action: "hide" }, "Question hidden.")}>
-                Hide
-              </K>
-            )}
-            {q.status === "hidden" && (
-              <K as="swell-button" size="small" variant="secondary" loading={busy("restore")} onClick={() => act(q.id, { action: "restore" }, q.answer ? "Shown on your store again." : "Moved back to Waiting.")}>
-                {q.answer ? "Show again" : "Move to Waiting"}
-              </K>
-            )}
-            {q.status === "hidden" &&
-              (deleting ? (
-                <>
-                  <K as="swell-button" size="small" variant="destructive" loading={busy("delete")} onClick={() => act(q.id, { action: "delete" }, "Question deleted.")}>
-                    Delete for good
-                  </K>
-                  <K as="swell-button" size="small" variant="secondary" appearance="plain" onClick={() => setDeleting(false)}>
-                    Keep it
-                  </K>
-                </>
-              ) : (
-                <K as="swell-button" size="small" variant="destructive" appearance="plain" onClick={() => setDeleting(true)}>
-                  Delete
-                </K>
-              ))}
+        q.answer && (
+          <div>
+            <h3>Your answer</h3>
+            <p className="pre">{q.answer}</p>
           </div>
-        </>
+        )
       )}
-    </li>
+    </Panel>
   );
 }
