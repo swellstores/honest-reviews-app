@@ -1,6 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100">
-  <title>Honest Reviews</title>
-  <rect width="100" height="100" fill="#F5B53D"/>
-  <path d="M50 20 L57.05 40.29 L78.53 40.73 L61.41 53.71 L67.63 74.27 L50 62 L32.37 74.27 L38.59 53.71 L21.47 40.73 L42.95 40.29 Z" fill="none" stroke="#1C1A17" stroke-width="4.5" stroke-linejoin="round"/>
-  <path d="M50 20 L42.95 40.29 L21.47 40.73 L38.59 53.71 L32.37 74.27 L50 62 Z" fill="#1C1A17" stroke="#1C1A17" stroke-width="4.5" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 1024 1024">
+<title>Honest Reviews</title>
+<defs>
+<radialGradient id="bg" cx=".2" cy=".12" r="1.15">
+<stop offset="0" stop-color="#4d5365"/>
+<stop offset=".45" stop-color="#262935"/>
+<stop offset="1" stop-color="#0d0e15"/>
+</radialGradient>
+<linearGradient id="white" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff"/>
+<stop offset="1" stop-color="#e2e6ef"/>
+</linearGradient>
+<linearGradient id="acc" x1="0" y1="0" x2=".4" y2="1">
+<stop offset="0" stop-color="#ffd25e"/>
+<stop offset="1" stop-color="#ffb02e"/>
+</linearGradient>
+<filter id="s8" x="-30%" y="-30%" width="160%" height="160%">
+<feGaussianBlur stdDeviation="9"/>
+</filter>
+<linearGradient id="mid" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#cfd3de"/>
+<stop offset="1" stop-color="#a3a9b8"/>
+</linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<g transform="translate(512 548) scale(1.04)">
+<g transform="rotate(10 0 420) translate(0 420) scale(0.93) translate(0 -420)">
+<path d="M-238 -290H238Q270 -290 270 -258V138Q270 170 238 170H-238Q-270 170 -270 138V-258Q-270 -290 -238 -290Z" fill="#0a0a0e" opacity=".6" filter="url(#s8)" transform="translate(0 12)"/>
+<path d="M-238 -290H238Q270 -290 270 -258V138Q270 170 238 170H-238Q-270 170 -270 138V-258Q-270 -290 -238 -290Z" fill="url(#mid)" stroke="#e2e6ef" stroke-width="3" stroke-linejoin="round"/>
+</g>
+<g transform="rotate(-10 0 420) translate(0 420) scale(0.93) translate(0 -420)">
+<path d="M-238 -290H238Q270 -290 270 -258V138Q270 170 238 170H-238Q-270 170 -270 138V-258Q-270 -290 -238 -290Z" fill="#0a0a0e" opacity=".6" filter="url(#s8)" transform="translate(0 12)"/>
+<path d="M-238 -290H238Q270 -290 270 -258V138Q270 170 238 170H-238Q-270 170 -270 138V-258Q-270 -290 -238 -290Z" fill="url(#acc)" stroke="#ffe49a" stroke-width="3" stroke-linejoin="round"/>
+</g>
+<g transform="rotate(0 0 420)">
+<path d="M-238 -290H238Q270 -290 270 -258V138Q270 170 238 170H-58L-150 258Q-172 276 -172 248V170H-238Q-270 170 -270 138V-258Q-270 -290 -238 -290Z" fill="#0a0a0e" opacity=".6" filter="url(#s8)" transform="translate(0 12)"/>
+<path d="M-238 -290H238Q270 -290 270 -258V138Q270 170 238 170H-58L-150 258Q-172 276 -172 248V170H-238Q-270 170 -270 138V-258Q-270 -290 -238 -290Z" fill="url(#white)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+<path d="M0.0 -226.0L30.8 -146.4L116.0 -141.7L49.9 -87.8L71.7 -5.3L0.0 -51.5L-71.7 -5.3L-49.9 -87.8L-116.0 -141.7L-30.8 -146.4Z" fill="url(#acc)" stroke="url(#acc)" stroke-width="9.76" stroke-linejoin="round"/>
+<rect x="-150" y="58" width="300" height="30" rx="6" fill="#b3bacb"/>
+<rect x="-90" y="106" width="180" height="26" rx="6" fill="#b3bacb" opacity=".7"/>
+</g>
+</g>
 </svg>

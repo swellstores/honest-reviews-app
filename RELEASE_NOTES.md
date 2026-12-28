@@ -8,3 +8,4 @@ Honest Reviews now looks and works like the new Swell dashboard, also on a phone
 - **Import.** You can drop a file on the page. An import that stops says how far it got instead of "Done".
 - **On a phone.** Every page fits the screen.
 - **Products and customers.** The Reviews tab on a product or customer shows more reviews at a glance, and says when anonymizing a customer's reviews didn't work.
+- **New icon.** The app has a new icon in the dashboard and the App Store.
