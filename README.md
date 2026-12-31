@@ -89,6 +89,10 @@ published reviews (without photos or anything private) are readable through the 
 themselves, host them with `@swell/apps-sdk/blocks` and forward `/.swell/apps/*` on your domain to your Swell
 storefront address.
 
+Save your site's address on the storefront in your Swell dashboard. Reviews, votes and questions are accepted only from
+that address, so it must match exactly, including `www`, and use https. For a storefront in the test environment,
+forward to its own preview address (`<store>--<storefront id>--preview.swell.store`).
+
 ## License
 
 MIT. See [LICENSE](LICENSE). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
